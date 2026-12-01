@@ -6,13 +6,11 @@
 //
 
 import SwiftUI
-import Shake
 
 struct ContentView: View {
     let items: [ContentModel] = [
         ContentModel(title: String(localized: "SSH Setup"), iconName: "apple.terminal.fill", section: String(localized: "Remote Access")),
         ContentModel(title: String(localized: "About App"), iconName: "info.square.fill", section: String(localized: "Information")),
-        ContentModel(title: String(localized: "Feedback"), iconName: "questionmark.app.fill", section: String(localized: "Information"))
     ]
     
     private var sectionOrder: [String] {
@@ -37,16 +35,8 @@ struct ContentView: View {
                     ForEach(sectionOrder, id: \.self) { section in
                         Section(header: Text(section).textCase(nil)) {
                             ForEach(groupedItems[section] ?? [], id: \.title) { item in
-                                if item.title == String(localized: "Feedback") {
-                                    Button(action: {
-                                        Shake.show(.new)
-                                    }) {
-                                        Label(item.title, systemImage: item.iconName)
-                                    }
-                                } else {
-                                    NavigationLink(destination: destinationView(for: item.title)) {
-                                        Label(item.title, systemImage: item.iconName)
-                                    }
+                                NavigationLink(destination: destinationView(for: item.title)) {
+                                    Label(item.title, systemImage: item.iconName)
                                 }
                             }
                         }

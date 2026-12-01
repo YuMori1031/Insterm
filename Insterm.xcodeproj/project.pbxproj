@@ -9,12 +9,9 @@
 /* Begin PBXBuildFile section */
 		1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */; };
 		132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 132495362BB5667100B7C1A3 /* SwiftTerm */; };
-		1324953A2BB5667C00B7C1A3 /* NMSSH in Frameworks */ = {isa = PBXBuildFile; productRef = 132495392BB5667C00B7C1A3 /* NMSSH */; };
-		1324953D2BB566A500B7C1A3 /* libcrypto in Frameworks */ = {isa = PBXBuildFile; productRef = 1324953C2BB566A500B7C1A3 /* libcrypto */; };
-		1324953F2BB566A500B7C1A3 /* libgit2 in Frameworks */ = {isa = PBXBuildFile; productRef = 1324953E2BB566A500B7C1A3 /* libgit2 */; };
-		132495412BB566A500B7C1A3 /* libssh2 in Frameworks */ = {isa = PBXBuildFile; productRef = 132495402BB566A500B7C1A3 /* libssh2 */; };
-		132495432BB566A500B7C1A3 /* libssl in Frameworks */ = {isa = PBXBuildFile; productRef = 132495422BB566A500B7C1A3 /* libssl */; };
-		132495462BB566B000B7C1A3 /* Shake in Frameworks */ = {isa = PBXBuildFile; productRef = 132495452BB566B000B7C1A3 /* Shake */; };
+
+
+
 		1335F7712B78368C004BDECA /* NavigationBackButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1335F7702B78368C004BDECA /* NavigationBackButton.swift */; };
 		135823D72B184DEC00C91BFA /* SSHSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135823D62B184DEC00C91BFA /* SSHSetupView.swift */; };
 		1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1362C8982B8E7DC60010CDA6 /* ContentModel.swift */; };
@@ -37,6 +34,9 @@
 		DB750A852AF2F59800F7E8E5 /* InstermTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A842AF2F59800F7E8E5 /* InstermTests.swift */; };
 		DB750A922AF2F60400F7E8E5 /* InstermUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A912AF2F60400F7E8E5 /* InstermUITests.swift */; };
 		DB750A942AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A932AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift */; };
+		ACE030000000000000000002 /* NIOSSH in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000000000001 /* NIOSSH */; };
+		ACE030000000000100000002 /* NIOTransportServices in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000100000001 /* NIOTransportServices */; };
+		ACE030000000000200000002 /* NIOCore in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000200000001 /* NIOCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,7 +79,6 @@
 		AC641E832D67D22A00B6D3D9 /* UINavigationController+Gesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UINavigationController+Gesture.swift"; sourceTree = "<group>"; };
 		DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InstermApp.swift; sourceTree = "<group>"; };
 		DB750A632AF2E0E300F7E8E5 /* ContentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		DB750A672AF2E0FC00F7E8E5 /* Insterm.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Insterm.entitlements; sourceTree = "<group>"; };
 		DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		DB750A822AF2F59800F7E8E5 /* InstermTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InstermTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB750A842AF2F59800F7E8E5 /* InstermTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstermTests.swift; sourceTree = "<group>"; };
@@ -93,15 +92,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				132495412BB566A500B7C1A3 /* libssh2 in Frameworks */,
-				132495462BB566B000B7C1A3 /* Shake in Frameworks */,
-				1324953A2BB5667C00B7C1A3 /* NMSSH in Frameworks */,
 				1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */,
-				1324953D2BB566A500B7C1A3 /* libcrypto in Frameworks */,
 				AC9021152F136654005B4DB7 /* LicenseList in Frameworks */,
-				132495432BB566A500B7C1A3 /* libssl in Frameworks */,
+				ACE030000000000000000002 /* NIOSSH in Frameworks */,
+				ACE030000000000100000002 /* NIOTransportServices in Frameworks */,
+				ACE030000000000200000002 /* NIOCore in Frameworks */,
 				132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */,
-				1324953F2BB566A500B7C1A3 /* libgit2 in Frameworks */,
+
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -196,7 +193,6 @@
 				20A3FB1029369E59008E5FBB /* Info.plist */,
 				8DB339442BDF7928000E58FD /* InfoPlist.strings */,
 				8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */,
-				DB750A672AF2E0FC00F7E8E5 /* Insterm.entitlements */,
 				DB750A732AF2F47200F7E8E5 /* Preview Content */,
 			);
 			path = Insterm;
@@ -253,13 +249,10 @@
 			);
 			name = Insterm;
 			packageProductDependencies = (
+				ACE030000000000000000001 /* NIOSSH */,
+				ACE030000000000100000001 /* NIOTransportServices */,
+				ACE030000000000200000001 /* NIOCore */,
 				132495362BB5667100B7C1A3 /* SwiftTerm */,
-				132495392BB5667C00B7C1A3 /* NMSSH */,
-				1324953C2BB566A500B7C1A3 /* libcrypto */,
-				1324953E2BB566A500B7C1A3 /* libgit2 */,
-				132495402BB566A500B7C1A3 /* libssh2 */,
-				132495422BB566A500B7C1A3 /* libssl */,
-				132495452BB566B000B7C1A3 /* Shake */,
 				1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */,
 				AC9021142F136654005B4DB7 /* LicenseList */,
 			);
@@ -337,10 +330,10 @@
 			);
 			mainGroup = 20A3FAF629369E56008E5FBB;
 			packageReferences = (
+				ACE030000000000000000000 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */,
+				ACE030000000000100000000 /* XCRemoteSwiftPackageReference "swift-nio-transport-services" */,
+				ACE030000000000200000000 /* XCRemoteSwiftPackageReference "swift-nio" */,
 				132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
-				132495382BB5667C00B7C1A3 /* XCRemoteSwiftPackageReference "NMSSH" */,
-				1324953B2BB566A500B7C1A3 /* XCRemoteSwiftPackageReference "Libssh2Prebuild" */,
-				132495442BB566B000B7C1A3 /* XCRemoteSwiftPackageReference "shake-ios" */,
 				1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */,
 			);
@@ -581,8 +574,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2.0.3.1;
 				DEVELOPMENT_ASSET_PATHS = "\"Insterm/Preview Content\"";
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				EXCLUDED_ARCHS = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Insterm/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Insterm;
@@ -592,23 +583,17 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.3;
 				OTHER_LDFLAGS = (
-					"-fprofile-instr-generate",
+					"$(inherited)",
 					"-ObjC",
-					"-Wno-nullability-completeness",
-					"-Wno-nonnull",
-					"-Wl",
 				);
-				OTHER_SWIFT_FLAGS = "-Xcc -Wno-incomplete-umbrella";
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -616,7 +601,6 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				WARNING_CFLAGS = "-Wno-nullability-completeness";
 			};
 			name = Debug;
 		};
@@ -629,7 +613,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2.0.3.1;
 				DEVELOPMENT_ASSET_PATHS = "\"Insterm/Preview Content\"";
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Insterm/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Insterm;
@@ -639,23 +622,17 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.3;
 				OTHER_LDFLAGS = (
-					"-fprofile-instr-generate",
+					"$(inherited)",
 					"-ObjC",
-					"-Wno-nullability-completeness",
-					"-Wno-nonnull",
-					"-Wl",
 				);
-				OTHER_SWIFT_FLAGS = "-Xcc -Wno-incomplete-umbrella";
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -663,7 +640,6 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				WARNING_CFLAGS = "-Wno-nullability-completeness";
 			};
 			name = Release;
 		};
@@ -805,36 +781,36 @@
 				version = 1.2.1;
 			};
 		};
-		132495382BB5667C00B7C1A3 /* XCRemoteSwiftPackageReference "NMSSH" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/MidoriMinato/NMSSH";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.4.4;
-			};
-		};
-		1324953B2BB566A500B7C1A3 /* XCRemoteSwiftPackageReference "Libssh2Prebuild" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/MidoriMinato/Libssh2Prebuild";
-			requirement = {
-				branch = master;
-				kind = branch;
-			};
-		};
-		132495442BB566B000B7C1A3 /* XCRemoteSwiftPackageReference "shake-ios" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/shakebugs/shake-ios";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 16.2.3;
-			};
-		};
 		AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/cybozu/LicenseList.git";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 2.2.0;
+			};
+		};
+		ACE030000000000000000000 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-nio-ssh.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.15.3;
+			};
+		};
+		ACE030000000000100000000 /* XCRemoteSwiftPackageReference "swift-nio-transport-services" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-nio-transport-services.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.28.0;
+			};
+		};
+		ACE030000000000200000000 /* XCRemoteSwiftPackageReference "swift-nio" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-nio.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.83.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -850,40 +826,25 @@
 			package = 132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */;
 			productName = SwiftTerm;
 		};
-		132495392BB5667C00B7C1A3 /* NMSSH */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 132495382BB5667C00B7C1A3 /* XCRemoteSwiftPackageReference "NMSSH" */;
-			productName = NMSSH;
-		};
-		1324953C2BB566A500B7C1A3 /* libcrypto */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 1324953B2BB566A500B7C1A3 /* XCRemoteSwiftPackageReference "Libssh2Prebuild" */;
-			productName = libcrypto;
-		};
-		1324953E2BB566A500B7C1A3 /* libgit2 */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 1324953B2BB566A500B7C1A3 /* XCRemoteSwiftPackageReference "Libssh2Prebuild" */;
-			productName = libgit2;
-		};
-		132495402BB566A500B7C1A3 /* libssh2 */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 1324953B2BB566A500B7C1A3 /* XCRemoteSwiftPackageReference "Libssh2Prebuild" */;
-			productName = libssh2;
-		};
-		132495422BB566A500B7C1A3 /* libssl */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 1324953B2BB566A500B7C1A3 /* XCRemoteSwiftPackageReference "Libssh2Prebuild" */;
-			productName = libssl;
-		};
-		132495452BB566B000B7C1A3 /* Shake */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 132495442BB566B000B7C1A3 /* XCRemoteSwiftPackageReference "shake-ios" */;
-			productName = Shake;
-		};
 		AC9021142F136654005B4DB7 /* LicenseList */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */;
 			productName = LicenseList;
+		};
+		ACE030000000000000000001 /* NIOSSH */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ACE030000000000000000000 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */;
+			productName = NIOSSH;
+		};
+		ACE030000000000100000001 /* NIOTransportServices */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ACE030000000000100000000 /* XCRemoteSwiftPackageReference "swift-nio-transport-services" */;
+			productName = NIOTransportServices;
+		};
+		ACE030000000000200000001 /* NIOCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ACE030000000000200000000 /* XCRemoteSwiftPackageReference "swift-nio" */;
+			productName = NIOCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

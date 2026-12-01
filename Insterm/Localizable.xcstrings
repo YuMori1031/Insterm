@@ -93,13 +93,12 @@
         }
       }
     },
-    "Feedback" : {
-      "extractionState" : "manual",
+    "Enter a port between 1 and 65535." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フィードバック"
+            "value" : "ポート番号は1〜65535で入力してください。"
           }
         }
       }
@@ -228,6 +227,16 @@
         }
       }
     },
+    "SSH Session Ended" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSHセッションが終了しました"
+          }
+        }
+      }
+    },
     "SSH Setup" : {
       "localizations" : {
         "ja" : {
@@ -238,12 +247,102 @@
         }
       }
     },
+    "The server host key has changed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーのホスト鍵が変更されています。"
+          }
+        }
+      }
+    },
+    "The server rejected the PTY request." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーが疑似端末の要求を拒否しました。"
+          }
+        }
+      }
+    },
+    "The server rejected the shell request." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーがシェルの起動要求を拒否しました。"
+          }
+        }
+      }
+    },
+    "The SSH connection closed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH接続が終了しました。"
+          }
+        }
+      }
+    },
+    "The SSH request timed out." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSHの要求がタイムアウトしました。"
+          }
+        }
+      }
+    },
+    "Trust and Connect" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信頼して接続"
+          }
+        }
+      }
+    },
     "Username" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ユーザ名"
+          }
+        }
+      }
+    },
+    "Verify SSH Host" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSHホストの確認"
+          }
+        }
+      }
+    },
+    "Verify the server host key before connecting." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続する前にサーバーのホスト鍵を確認してください。"
+          }
+        }
+      }
+    },
+    "Verify this fingerprint with the server administrator before trusting the host." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホストを信頼する前に、このフィンガープリントをサーバー管理者に確認してください。"
           }
         }
       }
