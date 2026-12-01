@@ -6,10 +6,8 @@
 	<string>${ADMOB_ID}</string>
 	<key>GADBannerIdentifier</key>
 	<string>$(BANNER_ID)</string>
-	<key>SHAKE_CLIENT_ID</key>
-	<string>${SHAKE_CLIENT_ID}</string>
-	<key>SHAKE_CLIENT_SECRET</key>
-	<string>${SHAKE_CLIENT_SECRET}</string>
+
+
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

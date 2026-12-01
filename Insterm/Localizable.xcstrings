@@ -103,17 +103,6 @@
         }
       }
     },
-    "Feedback" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フィードバック"
-          }
-        }
-      }
-    },
     "Host" : {
       "localizations" : {
         "ja" : {

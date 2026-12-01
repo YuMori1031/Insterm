@@ -1,5 +1,5 @@
 {
-  "originHash" : "94746dca11d87d19a3419d05974d67b79d197eb344e7bb64930cdac08f234484",
+  "originHash" : "ab26a92aa7fb20d24a4ef5e1e9097b1ef5e1c61e2d1ff1c440770a733906c75b",
   "pins" : [
     {
       "identity" : "licenselist",
@@ -8,15 +8,6 @@
       "state" : {
         "revision" : "56f1b5724138e4d9f60453b555edc80e43805503",
         "version" : "2.2.0"
-      }
-    },
-    {
-      "identity" : "shake-ios",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/shakebugs/shake-ios",
-      "state" : {
-        "revision" : "5ae067621d4f1f7ac2255c252afcc510fbe38326",
-        "version" : "16.2.3"
       }
     },
     {

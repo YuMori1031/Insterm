@@ -12,7 +12,6 @@
 
 
 
-		132495462BB566B000B7C1A3 /* Shake in Frameworks */ = {isa = PBXBuildFile; productRef = 132495452BB566B000B7C1A3 /* Shake */; };
 		1335F7712B78368C004BDECA /* NavigationBackButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1335F7702B78368C004BDECA /* NavigationBackButton.swift */; };
 		135823D72B184DEC00C91BFA /* SSHSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135823D62B184DEC00C91BFA /* SSHSetupView.swift */; };
 		1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1362C8982B8E7DC60010CDA6 /* ContentModel.swift */; };
@@ -94,7 +93,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				132495462BB566B000B7C1A3 /* Shake in Frameworks */,
 				1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */,
 				AC9021152F136654005B4DB7 /* LicenseList in Frameworks */,
 				ACE030000000000000000002 /* NIOSSH in Frameworks */,
@@ -257,7 +255,6 @@
 				ACE030000000000100000001 /* NIOTransportServices */,
 				ACE030000000000200000001 /* NIOCore */,
 				132495362BB5667100B7C1A3 /* SwiftTerm */,
-				132495452BB566B000B7C1A3 /* Shake */,
 				1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */,
 				AC9021142F136654005B4DB7 /* LicenseList */,
 			);
@@ -339,7 +336,6 @@
 				ACE030000000000100000000 /* XCRemoteSwiftPackageReference "swift-nio-transport-services" */,
 				ACE030000000000200000000 /* XCRemoteSwiftPackageReference "swift-nio" */,
 				132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
-				132495442BB566B000B7C1A3 /* XCRemoteSwiftPackageReference "shake-ios" */,
 				1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */,
 			);
@@ -804,14 +800,6 @@
 				version = 1.2.1;
 			};
 		};
-		132495442BB566B000B7C1A3 /* XCRemoteSwiftPackageReference "shake-ios" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/shakebugs/shake-ios";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 16.2.3;
-			};
-		};
 		AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/cybozu/LicenseList.git";
@@ -856,11 +844,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */;
 			productName = SwiftTerm;
-		};
-		132495452BB566B000B7C1A3 /* Shake */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 132495442BB566B000B7C1A3 /* XCRemoteSwiftPackageReference "shake-ios" */;
-			productName = Shake;
 		};
 		AC9021142F136654005B4DB7 /* LicenseList */ = {
 			isa = XCSwiftPackageProductDependency;
