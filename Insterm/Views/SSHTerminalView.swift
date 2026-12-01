@@ -8,81 +8,90 @@
 import UIKit
 import SwiftUI
 import SwiftTerm
-import NMSSH
 
 struct SSHTerminalView: View {
     var model: SSHTerminalModel
+    @State private var ended = false
+    @State private var endMessage = ""
     
     var body: some View {
         VStack {
-            VStack {
-                AdmobBannerView()
-                NavigationStack {
-                    UIKitSSHTerminalViewWrapper(connection: model.connection)
-                }
-                .navigationBackButton()
-                .navigationBarTitle(Text(model.hostname), displayMode: .inline)
+            AdmobBannerView()
+            UIKitSSHTerminalViewWrapper(connection: model.connection) { error in
+                endMessage = error?.localizedDescription ?? SSHSessionError.disconnected.localizedDescription
+                ended = true
             }
+        }
+        .navigationBackButton()
+        .navigationBarTitle(Text(model.hostname), displayMode: .inline)
+        .alert("SSH Session Ended", isPresented: $ended) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(endMessage)
         }
     }
 }
 
 struct UIKitSSHTerminalViewWrapper: UIViewRepresentable {
     var connection: SSHConnection
-    
+    var didEnd: (Error?) -> Void
+
     func makeUIView(context: Context) -> UIKitSSHTerminalView {
-        let view = UIKitSSHTerminalView(connection: connection, frame: CGRect.zero)
-        view.connection = self.connection
+        let view = UIKitSSHTerminalView(connection: connection, frame: .zero)
+        view.start(didEnd: didEnd)
         return view
     }
-    
+
     func updateUIView(_ uiView: UIKitSSHTerminalView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: UIKitSSHTerminalView, coordinator: ()) {
+        uiView.stop()
+    }
 }
 
-class UIKitSSHTerminalView: TerminalView, TerminalViewDelegate, NMSSHChannelDelegate {
-    var connection: SSHConnection?
-    var isPreview: Bool { // プレビュー実行時の判定プロパティ
-        ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
-    }
-    
-    // 初期化処理
-    init(connection: SSHConnection?, frame: CGRect) {
-        super.init(frame: frame)
+class UIKitSSHTerminalView: TerminalView, TerminalViewDelegate {
+    private let connection: SSHConnection
+    private var sessionTask: Task<Void, Never>?
+    private var columns = 80
+    private var rows = 24
+
+    init(connection: SSHConnection, frame: CGRect) {
         self.connection = connection
-        terminalDelegate = self // TerminalViewDelegateを適用
-        connection?.session.channel.delegate = self // NMSSHChannelDelegateを適用
-        
-        // SSHシェルを実行　※プレビュー時にクラッシュするため、プレビュー環境のみ実行させない
-        if !isPreview {
-            connection?.startSSHShell()
-        }
-        
-        try? connection?.write(data: [0x08][...]) // バックスペースのASCIIコードをArraySliceに変換して書き込み
-        _ = becomeFirstResponder() // SwiftTermの拡張キーボードを表示
-        addGestureRecognizer(UIPinchGestureRecognizer(target: self, action: #selector(pinchInOut))) // ピンチ操作を適用
+        super.init(frame: frame)
+        terminalDelegate = self
+        addGestureRecognizer(UIPinchGestureRecognizer(target: self, action: #selector(pinchInOut)))
     }
-    
-    // Swiftの仕様でUIViewを継承したサブクラス（この場合はTerminalViewになる）で、上記のような初期化を定義すると下記メソッドの実装が必須となる模様
+
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
-    // SSHで受信したデータをターミナル上に非同期で表示する
-    func channel(_ channel: NMSSHChannel, didReadData message: String) {
-        DispatchQueue.main.sync {
-            self.feed(text: message)
+
+    func start(didEnd: @escaping (Error?) -> Void) {
+        sessionTask = Task { @MainActor [weak self, connection] in
+            guard let size = self.map({ ($0.columns, $0.rows) }) else { return }
+            defer { connection.disconnect() }
+            do {
+                let stream = try await connection.openShell(columns: size.0, rows: size.1)
+                if let self {
+                    connection.resize(columns: self.columns, rows: self.rows)
+                    _ = self.becomeFirstResponder()
+                }
+                for try await bytes in stream {
+                    self?.feed(byteArray: bytes[...])
+                }
+                if !Task.isCancelled { didEnd(nil) }
+            } catch {
+                if !Task.isCancelled { didEnd(error) }
+            }
         }
     }
-    
-    // データ受信時にエラーとなった場合に表示する
-    func channel(_ channel: NMSSHChannel, didReadError error: String) {
-        print("didReadError: \(error)")
+
+    func stop() {
+        sessionTask?.cancel()
+        sessionTask = nil
+        connection.disconnect()
     }
-    
-    func isConnected() -> Bool {
-        return connection?.isConnected() ?? false
-    }
-    
+
     // ピンチイン・アウトでフォントサイズを変更
     @objc func pinchInOut(_ gestureRecognizer: UIPinchGestureRecognizer) {
         guard gestureRecognizer.state == .began || gestureRecognizer.state == .changed else { return }
@@ -100,17 +109,16 @@ class UIKitSSHTerminalView: TerminalView, TerminalViewDelegate, NMSSHChannelDele
     public func setTerminalTitle(source: TerminalView, title: String) {}
     
     public func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
-        _ = connection?.requestTerminalSize(width: UInt(newCols), height: UInt(newRows))
+        guard newCols > 0, newRows > 0 else { return }
+        columns = newCols
+        rows = newRows
+        connection.resize(columns: newCols, rows: newRows)
     }
     
     public func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
     
     public func send(source: TerminalView, data: ArraySlice<UInt8>) {
-        do {
-            try connection?.write(data: data)
-        } catch {
-            print(error)
-        }
+        connection.send(data)
     }
     
     public func clipboardCopy(source: SwiftTerm.TerminalView, content: Data) {
@@ -130,13 +138,4 @@ class UIKitSSHTerminalView: TerminalView, TerminalViewDelegate, NMSSHChannelDele
     }
     
     func rangeChanged(source: SwiftTerm.TerminalView, startY: Int, endY: Int) {}
-}
-
-#Preview {
-    let dummyCredentials = SSHSetupModel(hostname: "192.168.0.1", port: 22, username: "test", password: "***")
-    let dummyConnection = SSHConnection(credentials: dummyCredentials)
-    let model = SSHTerminalModel(connection: dummyConnection, hostname: "Test Host")
-    NavigationStack {
-        SSHTerminalView(model: model)
-    }
 }
