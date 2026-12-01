@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+// 接続先と認証情報を入力し、ホスト鍵の確認と認証結果を画面に反映する。
+// 認証が成功した接続を端末画面に渡す。対話シェルの開始は端末画面が担当する。
 struct SSHSetupView: View {
     @State private var hostname: String = ""
     @State private var port: String = "22"
@@ -19,6 +21,7 @@ struct SSHSetupView: View {
     @State private var alertMessage = ""
     @State private var isConnecting = false
     @State private var connectionTask: Task<Void, Never>?
+    // 初回接続の確認ダイアログに使う状態。指紋と一緒に元の入力を保持し、承認後の再接続に使う。
     @State private var pendingHost: (credentials: SSHSetupModel, fingerprint: String)?
     
     private enum Field: Hashable {
@@ -30,16 +33,20 @@ struct SSHSetupView: View {
     var body: some View {
         ZStack {
             formView
+                // ホームから引き継いだナビゲーションスタック上で、認証済みの接続を使って端末へ進む。
                 .navigationDestination(isPresented: $isShowingTerminal, destination: {
                     if let sshConnection = connection {
                         let model = SSHTerminalModel(connection: sshConnection, hostname: hostname)
                         SSHTerminalView(model: model)
+                            // 端末画面から戻ったときに接続を閉じ、次の接続に備える。
                             .onDisappear {
                                 sshConnection.disconnect()
                                 connection = nil
                             }
                     }
                 })
+                // 未確認の鍵は指紋を提示し、管理者から得た値と照合してもらう。
+                // 鍵の変更や通信・認証エラーは、信頼を確定する選択肢のない通常のエラーとして表示する。
                 .alert(isPresented: $showAlert) {
                     if let pendingHost {
                         Alert(
@@ -47,6 +54,7 @@ struct SSHSetupView: View {
                             message: Text(verbatim: String(localized: "Verify this fingerprint with the server administrator before trusting the host.")
                                 + "\n\n\(pendingHost.credentials.hostname):\(pendingHost.credentials.port)\n\(pendingHost.fingerprint)"),
                             primaryButton: .default(Text("Trust and Connect")) {
+                                // ユーザーが確認した鍵を保存し、その鍵との照合を有効にして再接続する。
                                 UserDefaults.standard.set(pendingHost.fingerprint, forKey: pendingHost.credentials.hostKeyID)
                                 self.pendingHost = nil
                                 connectToSSH(pendingHost.credentials)
@@ -81,6 +89,7 @@ struct SSHSetupView: View {
             }
         }
         .onDisappear {
+            // 設定画面を離れたあとに、接続結果で画面が遷移しないようにする。
             connectionTask?.cancel()
         }
     }
@@ -182,6 +191,7 @@ struct SSHSetupView: View {
         Button(String(localized: "Connect")) {
             focusedField = nil
             if isValidInput() {
+                // 空欄はSSHの既定ポート22として扱う。数字が入っていても、接続前に利用可能な範囲を確認する。
                 let portNumber = port.isEmpty ? 22 : Int(port)
                 guard let portNumber, (1...65535).contains(portNumber) else {
                     updateAlert(message: SSHSessionError.invalidPort.localizedDescription)
@@ -202,7 +212,10 @@ struct SSHSetupView: View {
         .padding()
     }
     
+    // ローディング表示から認証結果の反映までを管理する。
+    // 新しいホスト鍵が提示された接続は一旦失敗で終わり、ユーザーが確認した場合に新しい接続を開始する。
     private func connectToSSH(_ credentials: SSHSetupModel) {
+        // 連続タップで接続を重複して開始しない。成功・失敗・キャンセルのいずれでも終了時に状態を解除する。
         guard !isConnecting else { return }
         isConnecting = true
         connectionTask = Task { @MainActor in

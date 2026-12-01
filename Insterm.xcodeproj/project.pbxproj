@@ -79,7 +79,6 @@
 		AC641E832D67D22A00B6D3D9 /* UINavigationController+Gesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UINavigationController+Gesture.swift"; sourceTree = "<group>"; };
 		DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InstermApp.swift; sourceTree = "<group>"; };
 		DB750A632AF2E0E300F7E8E5 /* ContentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		DB750A672AF2E0FC00F7E8E5 /* Insterm.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Insterm.entitlements; sourceTree = "<group>"; };
 		DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		DB750A822AF2F59800F7E8E5 /* InstermTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InstermTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB750A842AF2F59800F7E8E5 /* InstermTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstermTests.swift; sourceTree = "<group>"; };
@@ -194,7 +193,6 @@
 				20A3FB1029369E59008E5FBB /* Info.plist */,
 				8DB339442BDF7928000E58FD /* InfoPlist.strings */,
 				8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */,
-				DB750A672AF2E0FC00F7E8E5 /* Insterm.entitlements */,
 				DB750A732AF2F47200F7E8E5 /* Preview Content */,
 			);
 			path = Insterm;
@@ -576,8 +574,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2.0.3.1;
 				DEVELOPMENT_ASSET_PATHS = "\"Insterm/Preview Content\"";
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				EXCLUDED_ARCHS = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Insterm/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Insterm;
@@ -587,23 +583,17 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.3;
 				OTHER_LDFLAGS = (
-					"-fprofile-instr-generate",
+					"$(inherited)",
 					"-ObjC",
-					"-Wno-nullability-completeness",
-					"-Wno-nonnull",
-					"-Wl",
 				);
-				OTHER_SWIFT_FLAGS = "-Xcc -Wno-incomplete-umbrella";
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -611,7 +601,6 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				WARNING_CFLAGS = "-Wno-nullability-completeness";
 			};
 			name = Debug;
 		};
@@ -624,7 +613,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2.0.3.1;
 				DEVELOPMENT_ASSET_PATHS = "\"Insterm/Preview Content\"";
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Insterm/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Insterm;
@@ -634,23 +622,17 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.3;
 				OTHER_LDFLAGS = (
-					"-fprofile-instr-generate",
+					"$(inherited)",
 					"-ObjC",
-					"-Wno-nullability-completeness",
-					"-Wno-nonnull",
-					"-Wl",
 				);
-				OTHER_SWIFT_FLAGS = "-Xcc -Wno-incomplete-umbrella";
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -658,7 +640,6 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				WARNING_CFLAGS = "-Wno-nullability-completeness";
 			};
 			name = Release;
 		};
@@ -813,7 +794,7 @@
 			repositoryURL = "https://github.com/apple/swift-nio-ssh.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.15.2;
+				minimumVersion = 0.15.3;
 			};
 		};
 		ACE030000000000100000000 /* XCRemoteSwiftPackageReference "swift-nio-transport-services" */ = {
