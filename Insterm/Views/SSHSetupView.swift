@@ -28,7 +28,12 @@ struct SSHSetupView: View {
         case hostname, port, username, password
     }
     
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @FocusState private var focusedField: Field?
+
+    private var isEditingInCompactHeight: Bool {
+        verticalSizeClass == .compact && focusedField != nil
+    }
     
     var body: some View {
         ZStack {
@@ -96,7 +101,6 @@ struct SSHSetupView: View {
 
     var formView: some View {
         VStack {
-            AdmobBannerView()
             Form {
                 Section(header: Text(String(localized: "SSH Server")).textCase(nil)) {
                     HStack {
@@ -148,18 +152,28 @@ struct SSHSetupView: View {
             .navigationBackButton()
             .navigationBarTitle(String(localized: "SSH Setup"), displayMode: .inline)
             .toolbar {
-                ToolbarItem(placement: .keyboard) {
-                    HStack {
+                ToolbarItemGroup(placement: .keyboard) {
+                    if verticalSizeClass != .compact {
                         Spacer()
-                        Button(String(localized: "Done")) {
-                            focusedField = nil
-                        }
+                        Button("Done") { focusedField = nil }
                     }
                 }
             }
+            // 狭い画面では、編集中の行がナビゲーションバーに隠れないようにする。
+            .toolbar(isEditingInCompactHeight ? .hidden : .visible, for: .navigationBar)
             .scrollDismissesKeyboard(.interactively)
-            connectButton
+            HStack(spacing: 0) {
+                connectButton
+                if isEditingInCompactHeight {
+                    // 横向きでは接続とキーボードを閉じる操作を同じ行に置く。
+                    Button("Done") { focusedField = nil }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .padding(.trailing)
+                }
+            }
         }
+        .preference(key: HideBannerForEditingKey.self, value: isEditingInCompactHeight)
     }
 
     var passwordField: some View {

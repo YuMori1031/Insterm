@@ -10,6 +10,8 @@ import WebKit
 import LicenseList
 
 struct AppInfoView: View {
+    @EnvironmentObject private var advertising: AdvertisingConsent
+    @State private var privacyError = false
     let items: [AppInfoModel] = [
         AppInfoModel(title: String(localized: "Write a Review"), iconName: "pencil.circle.fill", destinationView: nil, url: URL(string: "https://apps.apple.com/app/id6742595334?action=write-review")),
         AppInfoModel(title: String(localized: "Developer"), iconName: "person.fill", destinationView: AnyView(WebViewContainer(url: URL(string:"https://www.yumori.dev")!, title: String(localized: "Developer"))), url: nil),
@@ -18,25 +20,24 @@ struct AppInfoView: View {
     ]
     
     var body: some View {
-        NavigationStack {
-            VStack {
-                AdmobBannerView()
-                HStack {
-                    Image("Logo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 80)
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(verbatim: "Insterm")
-                            .font(.headline)
-                        Text(verbatim: "\(getAppVersion())")
-                            .font(.caption)
-                        Text(verbatim: "© 2023 Yusuke Mori")
-                            .font(.caption)
-                    }
+        VStack {
+            HStack {
+                Image("Logo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 80)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(verbatim: "Insterm")
+                        .font(.headline)
+                    Text(verbatim: "\(getAppVersion())")
+                        .font(.caption)
+                    Text(verbatim: "© 2023 Yusuke Mori")
+                        .font(.caption)
                 }
-                .padding()
-                List(items) { item in
+            }
+            .padding()
+            List {
+                ForEach(items) { item in
                     if let url = item.url {
                         Button(action: {
                             UIApplication.shared.open(url)
@@ -49,9 +50,25 @@ struct AppInfoView: View {
                         }
                     }
                 }
-                .navigationBackButton()
-                .navigationBarTitle(String(localized: "About App"), displayMode: .inline)
-                .listStyle(GroupedListStyle())
+                if advertising.requiresPrivacyOptions {
+                    Button {
+                        Task {
+                            do {
+                                try await advertising.showPrivacyOptions()
+                            } catch {
+                                privacyError = true
+                            }
+                        }
+                    } label: {
+                        Label("Ad Privacy Options", systemImage: "hand.raised")
+                    }
+                }
+            }
+            .navigationBackButton()
+            .navigationBarTitle(String(localized: "About App"), displayMode: .inline)
+            .listStyle(GroupedListStyle())
+            .alert("Could not open ad privacy options.", isPresented: $privacyError) {
+                Button("OK", role: .cancel) {}
             }
         }
     }
@@ -75,7 +92,6 @@ struct WebViewContainer: View {
     var title: String
 
     var body: some View {
-        AdmobBannerView()
         WebView(url: url)
             .navigationBackButton()
             .navigationBarTitle(Text(title), displayMode: .inline)
@@ -85,10 +101,8 @@ struct WebViewContainer: View {
 struct LibraryView: View {
     var body: some View {
         VStack {
-            AdmobBannerView()
             List(Library.libraries, id: \.name) { library in
                 NavigationLink(destination: VStack {
-                    AdmobBannerView()
                     LicenseView(library: library)
                         .navigationBackButton()
                 }) {
@@ -108,5 +122,5 @@ private func getAppVersion() -> String {
 }
 
 #Preview {
-    AppInfoView()
+    AppInfoView().environmentObject(AdvertisingConsent())
 }
