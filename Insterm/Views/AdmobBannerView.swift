@@ -21,14 +21,14 @@ struct AdmobBannerView: View {
 
 struct BannerView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        return GADBannerViewController()
+        return AdmobBannerViewController()
     }
 
     func updateUIViewController(_: UIViewController, context _: Context) {}
 }
 
-class GADBannerViewController: UIViewController, GADBannerViewDelegate {
-    var bannerView: GADBannerView!
+class AdmobBannerViewController: UIViewController, BannerViewDelegate {
+    var bannerView: GoogleMobileAds.BannerView!
     let adModel = AdmobBannerModel()
     
     override func viewDidLoad() {
@@ -37,7 +37,7 @@ class GADBannerViewController: UIViewController, GADBannerViewDelegate {
     }
 
     private func setupBannerView() {
-        bannerView = GADBannerView(adSize: GADAdSizeBanner)
+        bannerView = GoogleMobileAds.BannerView(adSize: AdSizeBanner)
         bannerView.adUnitID = adModel.adUnitID
         bannerView.delegate = self
         bannerView.rootViewController = self
@@ -45,7 +45,7 @@ class GADBannerViewController: UIViewController, GADBannerViewDelegate {
         setAdView(bannerView)
     }
 
-    private func setAdView(_ view: GADBannerView) {
+    private func setAdView(_ view: GoogleMobileAds.BannerView) {
         self.view.addSubview(view)
         view.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -56,25 +56,25 @@ class GADBannerViewController: UIViewController, GADBannerViewDelegate {
         ])
     }
     
-    // MARK: - GADBannerViewDelegate Methods
+    // MARK: - BannerViewDelegate Methods
     
     /// 広告が正常にロードされたとき
-    func bannerViewDidReceiveAd(_ bannerView: GADBannerView) {
+    func bannerViewDidReceiveAd(_ bannerView: GoogleMobileAds.BannerView) {
         print("AdMob: Ad successfully received.")
     }
     
     /// 広告のロードが失敗したとき
-    func bannerView(_ bannerView: GADBannerView, didFailToReceiveAdWithError error: Error) {
+    func bannerView(_ bannerView: GoogleMobileAds.BannerView, didFailToReceiveAdWithError error: Error) {
         print("AdMob Error: \(error.localizedDescription)")
     }
     
     /// 広告がクリックされたとき
-    func bannerViewDidRecordClick(_ bannerView: GADBannerView) {
+    func bannerViewDidRecordClick(_ bannerView: GoogleMobileAds.BannerView) {
         print("AdMob: Ad clicked.")
     }
     
     /// ユーザーが広告を閉じたとき
-    func bannerViewWillDismissScreen(_ bannerView: GADBannerView) {
+    func bannerViewWillDismissScreen(_ bannerView: GoogleMobileAds.BannerView) {
         print("AdMob: Ad dismissed.")
     }
 }
