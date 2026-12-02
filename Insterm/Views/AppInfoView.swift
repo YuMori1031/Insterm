@@ -50,6 +50,7 @@ struct AppInfoView: View {
                         }
                     }
                 }
+                // UMPの判定に応じて、同意をあとから変更・撤回できる入口を表示する。
                 if advertising.requiresPrivacyOptions {
                     Button {
                         Task {

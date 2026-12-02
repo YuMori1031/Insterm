@@ -58,6 +58,7 @@ final class SSHConnection {
         // TCP接続の完了とは別に、SSHのユーザー認証が完了するまで待つ。
         let authentication = group.next().makePromise(of: Void.self)
         let client = SSHAuthentication(credentials: credentials, trustedFingerprint: hostKey, result: authentication)
+        // TCP接続が成立するまでは、画面を取り消してもこの待機が接続タイムアウトまで続く場合がある。
         let channel = try await NIOTSConnectionBootstrap(group: group)
             .connectTimeout(.seconds(15))
             // 通信を開始する前に、SSHプロトコル処理と、認証結果を待機側に伝えるハンドラーをこの順で登録する。

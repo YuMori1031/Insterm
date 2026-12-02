@@ -19,7 +19,8 @@ struct SSHSetupView: View {
     @State private var isShowingPassword: Bool = false
     @State private var showAlert = false
     @State private var alertMessage = ""
-    @State private var isConnecting = false
+    // 進行中の試行を識別する。キャンセル直後に再試行しても、古い結果を区別できる。
+    @State private var connectionAttemptID: UUID?
     @State private var connectionTask: Task<Void, Never>?
     // 初回接続の確認ダイアログに使う状態。指紋と一緒に元の入力を保持し、承認後の再接続に使う。
     @State private var pendingHost: (credentials: SSHSetupModel, fingerprint: String)?
@@ -30,6 +31,7 @@ struct SSHSetupView: View {
     
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @FocusState private var focusedField: Field?
+    // 最初の接続操作までは入力を促すエラーを出さず、その後は各欄の修正に合わせて更新する。
     @State private var didAttemptConnection = false
 
     // 空欄の場合はSSHの既定ポートを使う。入力がある場合は接続可能な範囲を確認する。
@@ -39,72 +41,49 @@ struct SSHSetupView: View {
         return number
     }
 
+    // 横向きなど高さが限られる場合だけ、入力中に広告枠とナビゲーションバーの領域を空ける。
     private var isEditingInCompactHeight: Bool {
         verticalSizeClass == .compact && focusedField != nil
     }
     
     var body: some View {
-        ZStack {
-            formView
-                // ホームから引き継いだナビゲーションスタック上で、認証済みの接続を使って端末へ進む。
-                .navigationDestination(isPresented: $isShowingTerminal, destination: {
-                    if let sshConnection = connection {
-                        let model = SSHTerminalModel(connection: sshConnection, hostname: hostname)
-                        SSHTerminalView(model: model)
-                            // 端末画面から戻ったときに接続を閉じ、次の接続に備える。
-                            .onDisappear {
-                                sshConnection.disconnect()
-                                connection = nil
-                            }
-                    }
-                })
-                // 未確認の鍵は指紋を提示し、管理者から得た値と照合してもらう。
-                // 鍵の変更や通信・認証エラーは、信頼を確定する選択肢のない通常のエラーとして表示する。
-                .alert(isPresented: $showAlert) {
-                    if let pendingHost {
-                        Alert(
-                            title: Text("Verify SSH Host"),
-                            message: Text(verbatim: String(localized: "Verify this fingerprint with the server administrator before trusting the host.")
-                                + "\n\n\(pendingHost.credentials.hostname):\(pendingHost.credentials.port)\n\(pendingHost.fingerprint)"),
-                            primaryButton: .default(Text("Trust and Connect")) {
-                                // ユーザーが確認した鍵を保存し、その鍵との照合を有効にして再接続する。
-                                UserDefaults.standard.set(pendingHost.fingerprint, forKey: pendingHost.credentials.hostKeyID)
-                                self.pendingHost = nil
-                                connectToSSH(pendingHost.credentials)
-                            },
-                            secondaryButton: .cancel { self.pendingHost = nil }
-                        )
-                    } else {
-                        Alert(title: Text("Connection Error"), message: Text(alertMessage), dismissButton: .default(Text("OK")))
-                    }
+        formView
+            // ホームから引き継いだナビゲーションスタック上で、認証済みの接続を使って端末へ進む。
+            .navigationDestination(isPresented: $isShowingTerminal, destination: {
+                if let sshConnection = connection {
+                    let model = SSHTerminalModel(connection: sshConnection, hostname: hostname)
+                    SSHTerminalView(model: model)
+                        // 端末画面から戻ったときに接続を閉じ、次の接続に備える。
+                        .onDisappear {
+                            sshConnection.disconnect()
+                            connection = nil
+                        }
                 }
-                .opacity(isConnecting ? 0.5 : 1.0)
-            
-            // isConnectingがtrueの場合にのみProgressViewを表示
-            if isConnecting {
-                ZStack {
-                    Color.black.opacity(0.5) // 背景を半透明の黒に
-                        .edgesIgnoringSafeArea(.all) // 画面の端まで広げる
-                    
-                    VStack {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                            .scaleEffect(1.5) // インジケータのサイズを調整
-                        
-                        Text(String(localized: "Connecting...")) // インジケータの下にテキストを表示
-                            .foregroundColor(.white)
-                            .padding(.top, 20) // テキストとインジケータの間隔
-                    }
-                    .frame(width: 150, height: 150) // VStackのサイズを設定
-                    .background(Color.black.opacity(0.8)) // VStackの背景を黒に
-                    .cornerRadius(20) // 角を丸くする
+            })
+            // 未確認の鍵は指紋を提示し、管理者から得た値と照合してもらう。
+            // 鍵の変更や通信・認証エラーは、信頼を確定する選択肢のない通常のエラーとして表示する。
+            .alert(isPresented: $showAlert) {
+                if let pendingHost {
+                    Alert(
+                        title: Text("Verify SSH Host"),
+                        message: Text(verbatim: String(localized: "Verify this fingerprint with the server administrator before trusting the host.")
+                            + "\n\n\(pendingHost.credentials.hostname):\(pendingHost.credentials.port)\n\(pendingHost.fingerprint)"),
+                        primaryButton: .default(Text("Trust and Connect")) {
+                            // ユーザーが確認した鍵を保存し、その鍵との照合を有効にして再接続する。
+                            UserDefaults.standard.set(pendingHost.fingerprint, forKey: pendingHost.credentials.hostKeyID)
+                            self.pendingHost = nil
+                            connectToSSH(pendingHost.credentials)
+                        },
+                        secondaryButton: .cancel { self.pendingHost = nil }
+                    )
+                } else {
+                    Alert(title: Text("Connection Error"), message: Text(alertMessage), dismissButton: .default(Text("OK")))
                 }
             }
-        }
-        .onDisappear {
-            // 設定画面を離れたあとに、接続結果で画面が遷移しないようにする。
-            connectionTask?.cancel()
-        }
+            .onDisappear {
+                // 画面を離れた接続試行から、遅れて画面遷移やエラーが発生しないようにする。
+                cancelConnection()
+            }
     }
 
     var formView: some View {
@@ -163,6 +142,8 @@ struct SSHSetupView: View {
                     }
                 }
             }
+            // 試行中の接続先と認証情報を保持する。キャンセルはフォーム外から操作できる。
+            .disabled(connectionAttemptID != nil)
             .navigationBackButton()
             .navigationBarTitle(String(localized: "SSH Setup"), displayMode: .inline)
             .toolbar {
@@ -179,14 +160,31 @@ struct SSHSetupView: View {
             .submitLabel(.done)
             .onSubmit { focusedField = nil }
             .scrollDismissesKeyboard(.interactively)
-            HStack(spacing: 0) {
-                connectButton
-                if verticalSizeClass == .compact && focusedField == .port {
-                    // 横向きでは接続とキーボードを閉じる操作を同じ行に置く。
-                    Button("Done") { focusedField = nil }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
-                        .padding(.trailing)
+            if connectionAttemptID != nil {
+                // 文字の拡大や狭いウインドウで横並びが収まらない場合は縦に並べる。
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        connectionProgress
+                        Spacer()
+                        cancelButton
+                    }
+                    VStack(alignment: .leading) {
+                        connectionProgress
+                        cancelButton
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+            } else {
+                HStack(spacing: 0) {
+                    connectButton
+                    if verticalSizeClass == .compact && focusedField == .port {
+                        // 横向きでは接続とキーボードを閉じる操作を同じ行に置く。
+                        Button("Done") { focusedField = nil }
+                            .buttonStyle(.bordered)
+                            .controlSize(.large)
+                            .padding(.trailing)
+                    }
                 }
             }
         }
@@ -227,6 +225,7 @@ struct SSHSetupView: View {
     var connectButton: some View {
         Button {
             didAttemptConnection = true
+            // 入力に問題があれば通信を始めず、フォームの先頭から最初の修正対象にフォーカスする。
             guard !hostname.isEmpty else {
                 focusedField = .hostname
                 return
@@ -254,29 +253,57 @@ struct SSHSetupView: View {
         .padding()
     }
 
-    // ローディング表示から認証結果の反映までを管理する。
-    // 新しいホスト鍵が提示された接続は一旦失敗で終わり、ユーザーが確認した場合に新しい接続を開始する。
+    // 認証完了までの割合は分からないため、進行中であることだけを表示する。
+    private var connectionProgress: some View {
+        ProgressView("Connecting...")
+            .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var cancelButton: some View {
+        Button("Cancel Connection", role: .cancel, action: cancelConnection)
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+    }
+
+    // 新しいホスト鍵は確認後に別の試行で接続する。
     private func connectToSSH(_ credentials: SSHSetupModel) {
-        // 連続タップで接続を重複して開始しない。成功・失敗・キャンセルのいずれでも終了時に状態を解除する。
-        guard !isConnecting else { return }
-        isConnecting = true
+        guard connectionAttemptID == nil else { return }
+        let attemptID = UUID()
+        connectionAttemptID = attemptID
+
         connectionTask = Task { @MainActor in
             defer {
-                isConnecting = false
-                connectionTask = nil
+                // 取り消した試行の終了処理で、再試行の進捗表示を消さない。
+                if connectionAttemptID == attemptID {
+                    connectionAttemptID = nil
+                    connectionTask = nil
+                }
             }
             do {
-                connection = try await SSHConnection.connect(credentials)
+                let result = try await SSHConnection.connect(credentials)
+                guard !Task.isCancelled, connectionAttemptID == attemptID else {
+                    // キャンセルと接続成功が前後した場合は、端末を開かず成功した接続を閉じる。
+                    result.disconnect()
+                    return
+                }
+                connection = result
                 isShowingTerminal = true
             } catch SSHSessionError.untrustedHost(let fingerprint) {
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, connectionAttemptID == attemptID else { return }
                 pendingHost = (credentials, fingerprint)
                 showAlert = true
             } catch {
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, connectionAttemptID == attemptID else { return }
                 updateAlert(message: error.localizedDescription)
             }
         }
+    }
+
+    private func cancelConnection() {
+        // 先に試行を無効化して入力へ戻す。TCP接続待ちなどで通信側の終了が遅れても、古い結果は表示しない。
+        connectionAttemptID = nil
+        connectionTask?.cancel()
+        connectionTask = nil
     }
 
     private func updateAlert(message: String) {

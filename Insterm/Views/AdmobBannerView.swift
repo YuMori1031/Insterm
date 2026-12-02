@@ -41,6 +41,7 @@ private struct LoadedAdmobBanner: View {
     @State private var hasLoadedAd = false
 
     var body: some View {
+        // 広告を取得済みでも、狭い画面でのSSH入力中は枠を閉じる。素材は保持して入力後に戻す。
         let showsAd = hasLoadedAd && !isSuppressed
 
         // 高さが0の間もSDKのビューを保持し、読み込みや自動更新の結果を受け取る。
@@ -54,6 +55,7 @@ private struct LoadedAdmobBanner: View {
     }
 }
 
+// UIKitで受け取る広告取得結果を、SwiftUI側の表示枠の高さに反映する。
 private struct BannerView: UIViewControllerRepresentable {
     let adSize: AdSize
     @Binding var hasLoadedAd: Bool
@@ -66,6 +68,7 @@ private struct BannerView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: AdmobBannerViewController, context: Context) {
+        // SwiftUIがビューを更新したら、現在の表示状態を参照するBindingに結び直す。
         controller.onLoadStateChange = { hasLoadedAd = $0 }
     }
 }

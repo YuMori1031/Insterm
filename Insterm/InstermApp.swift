@@ -18,6 +18,7 @@ struct InstermApp: App {
         WindowGroup {
             InstermRootView(canDisplayAds: advertising.canDisplayAds)
             .environmentObject(advertising)
+            // 同意フォームを表示できるよう、アプリが操作可能になってから準備する。
             .task(id: scenePhase == .active) {
                 guard scenePhase == .active else { return }
                 await advertising.prepare()
@@ -45,6 +46,8 @@ private struct InstermRootView: View {
     }
 }
 
+// SSH設定からウインドウのルートへ、編集中だけ広告枠を詰める指示を伝える。
+// 設定画面がスタックから外れると既定値に戻るため、復帰時に表示状態を持ち越さない。
 struct HideBannerForEditingKey: PreferenceKey {
     static let defaultValue = false
 
@@ -58,6 +61,7 @@ final class AdvertisingConsent: ObservableObject {
     @Published private(set) var canDisplayAds = false
     @Published private(set) var requiresPrivacyOptions = false
 
+    // シーンが再びアクティブになっても、同じアプリ起動中に初回の同意案内を繰り返さない。
     private var didRequestConsent = false
     private var didStartMobileAds = false
 
@@ -78,12 +82,15 @@ final class AdvertisingConsent: ObservableObject {
         updateAdvertising()
     }
 
+    // 選択を変更して閉じたあと、広告を要求できるかと設定の入口が必要かを読み直す。
     func showPrivacyOptions() async throws {
         guard requiresPrivacyOptions else { return }
         defer { updateAdvertising() }
         try await ConsentForm.presentPrivacyOptionsForm(from: nil)
     }
 
+    // 同意フォームを表示したかどうかにかかわらず、広告要求の可否はUMPの判定に従う。
+    // 広告SDKの初期化は、最初に要求可能になった時点で一度だけ行う。
     private func updateAdvertising() {
         let consent = ConsentInformation.shared
         requiresPrivacyOptions = consent.privacyOptionsRequirementStatus == .required

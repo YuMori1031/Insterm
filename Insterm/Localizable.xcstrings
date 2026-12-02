@@ -52,6 +52,16 @@
         }
       }
     },
+    "Cancel Connection" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続をキャンセル"
+          }
+        }
+      }
+    },
     "Connect" : {
       "localizations" : {
         "ja" : {
