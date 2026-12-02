@@ -33,7 +33,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     private func requestTrackingAuthorization() {
         ATTrackingManager.requestTrackingAuthorization { status in
             // AdMob SDKの初期化
-            GADMobileAds.sharedInstance().start(completionHandler: nil)
+            MobileAds.shared.start(completionHandler: nil)
         }
     }
 }

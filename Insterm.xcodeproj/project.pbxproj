@@ -9,9 +9,6 @@
 /* Begin PBXBuildFile section */
 		1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */; };
 		132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 132495362BB5667100B7C1A3 /* SwiftTerm */; };
-
-
-
 		1335F7712B78368C004BDECA /* NavigationBackButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1335F7702B78368C004BDECA /* NavigationBackButton.swift */; };
 		135823D72B184DEC00C91BFA /* SSHSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135823D62B184DEC00C91BFA /* SSHSetupView.swift */; };
 		1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1362C8982B8E7DC60010CDA6 /* ContentModel.swift */; };
@@ -28,15 +25,15 @@
 		8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339442BDF7928000E58FD /* InfoPlist.strings */; };
 		AC641E842D67D22A00B6D3D9 /* UINavigationController+Gesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC641E832D67D22A00B6D3D9 /* UINavigationController+Gesture.swift */; };
 		AC9021152F136654005B4DB7 /* LicenseList in Frameworks */ = {isa = PBXBuildFile; productRef = AC9021142F136654005B4DB7 /* LicenseList */; };
+		ACE030000000000000000002 /* NIOSSH in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000000000001 /* NIOSSH */; };
+		ACE030000000000100000002 /* NIOTransportServices in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000100000001 /* NIOTransportServices */; };
+		ACE030000000000200000002 /* NIOCore in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000200000001 /* NIOCore */; };
 		DB750A622AF2E0D700F7E8E5 /* InstermApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */; };
 		DB750A642AF2E0E300F7E8E5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A632AF2E0E300F7E8E5 /* ContentView.swift */; };
 		DB750A752AF2F47200F7E8E5 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */; };
 		DB750A852AF2F59800F7E8E5 /* InstermTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A842AF2F59800F7E8E5 /* InstermTests.swift */; };
 		DB750A922AF2F60400F7E8E5 /* InstermUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A912AF2F60400F7E8E5 /* InstermUITests.swift */; };
 		DB750A942AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A932AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift */; };
-		ACE030000000000000000002 /* NIOSSH in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000000000001 /* NIOSSH */; };
-		ACE030000000000100000002 /* NIOTransportServices in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000100000001 /* NIOTransportServices */; };
-		ACE030000000000200000002 /* NIOCore in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000200000001 /* NIOCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -98,7 +95,6 @@
 				ACE030000000000100000002 /* NIOTransportServices in Frameworks */,
 				ACE030000000000200000002 /* NIOCore in Frameworks */,
 				132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */,
-
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -770,15 +766,15 @@
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 11.2.0;
+				minimumVersion = 13.13.0;
 			};
 		};
 		132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/migueldeicaza/SwiftTerm.git";
 			requirement = {
-				kind = exactVersion;
-				version = 1.2.1;
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.99.4;
 			};
 		};
 		AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */ = {
@@ -786,7 +782,7 @@
 			repositoryURL = "https://github.com/cybozu/LicenseList.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.2.0;
+				minimumVersion = 2.5.0;
 			};
 		};
 		ACE030000000000000000000 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */ = {
@@ -810,7 +806,7 @@
 			repositoryURL = "https://github.com/apple/swift-nio.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.83.0;
+				minimumVersion = 2.105.3;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
