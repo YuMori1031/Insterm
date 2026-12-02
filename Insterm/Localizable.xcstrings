@@ -93,12 +93,52 @@
         }
       }
     },
+    "Enter a hostname." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホスト名を入力してください。"
+          }
+        }
+      }
+    },
+    "Enter a password." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを入力してください。"
+          }
+        }
+      }
+    },
     "Enter a port between 1 and 65535." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ポート番号は1〜65535で入力してください。"
+          }
+        }
+      }
+    },
+    "Enter a username." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザー名を入力してください。"
+          }
+        }
+      }
+    },
+    "Hide password" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを非表示"
           }
         }
       }
@@ -213,6 +253,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リモートアクセス"
+          }
+        }
+      }
+    },
+    "Show password" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを表示"
           }
         }
       }

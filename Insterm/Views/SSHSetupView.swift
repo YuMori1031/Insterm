@@ -29,6 +29,14 @@ struct SSHSetupView: View {
     }
     
     @FocusState private var focusedField: Field?
+    @State private var didAttemptConnection = false
+
+    // 空欄の場合はSSHの既定ポートを使う。入力がある場合は接続可能な範囲を確認する。
+    private var validPort: Int? {
+        if port.isEmpty { return 22 }
+        guard let number = Int(port), (1...65535).contains(number) else { return nil }
+        return number
+    }
     
     var body: some View {
         ZStack {
@@ -99,61 +107,60 @@ struct SSHSetupView: View {
             AdmobBannerView()
             Form {
                 Section(header: Text(String(localized: "SSH Server")).textCase(nil)) {
-                    HStack {
-                        Text(String(localized: "Host"))
-                            .frame(width: 80, alignment: .leading)
-                        TextField(String(localized: "IP or domain"), text: $hostname)
-                            .textFieldStyle(.roundedBorder)
-                            .multilineTextAlignment(.leading)
-                            .autocapitalization(.none)
-                            .padding()
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Host")
+                        TextField("Host", text: $hostname, prompt: Text("IP or domain"))
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
                             .focused($focusedField, equals: .hostname)
+                            .accessibilityLabel(Text("Host"))
+                        if didAttemptConnection && hostname.isEmpty {
+                            validationMessage("Enter a hostname.")
+                        }
                     }
-                    HStack {
-                        Text(String(localized: "Port"))
-                            .frame(width: 80, alignment: .leading)
-                        TextField(String("22"), text: $port)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Port")
+                        TextField("Port", text: $port, prompt: Text(verbatim: "22"))
                             .keyboardType(.numberPad)
-                            .textFieldStyle(.roundedBorder)
-                            .multilineTextAlignment(.leading)
-                            .padding()
                             .focused($focusedField, equals: .port)
+                            .accessibilityLabel(Text("Port"))
                             .onChange(of: port) {
-                                // 数字のみかつ5桁以内の文字列に制限
-                                let filtered = port.filter { "0123456789".contains($0) }
-                                if filtered != port || filtered.count > 5 {
-                                    port = String(filtered.prefix(5))
-                                }
+                                let filtered = String(port.filter { "0123456789".contains($0) }.prefix(5))
+                                if filtered != port { port = filtered }
                             }
+                        if didAttemptConnection && validPort == nil {
+                            validationMessage("Enter a port between 1 and 65535.")
+                        }
                     }
                 }
-                Section(header: Text(String(localized: "Authentication")).textCase(nil)) {
-                    HStack {
-                        Text(String(localized: "Username"))
-                        .frame(width: 80, alignment: .leading)
-                        TextField(String("admin"), text: $username)
-                            .textFieldStyle(.roundedBorder)
-                            .multilineTextAlignment(.leading)
-                            .autocapitalization(.none)
-                            .padding()
+                Section(header: Text("Authentication").textCase(nil)) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Username")
+                        TextField("Username", text: $username, prompt: Text(verbatim: "admin"))
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
                             .focused($focusedField, equals: .username)
+                            .accessibilityLabel(Text("Username"))
+                        if didAttemptConnection && username.isEmpty {
+                            validationMessage("Enter a username.")
+                        }
                     }
-                    HStack {
-                        Text(String(localized: "Password"))
-                        .frame(width: 80, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Password")
                         passwordField
+                        if didAttemptConnection && password.isEmpty {
+                            validationMessage("Enter a password.")
+                        }
                     }
                 }
             }
             .navigationBackButton()
             .navigationBarTitle(String(localized: "SSH Setup"), displayMode: .inline)
             .toolbar {
-                ToolbarItem(placement: .keyboard) {
-                    HStack {
+                ToolbarItemGroup(placement: .keyboard) {
+                    if focusedField == .port {
                         Spacer()
-                        Button(String(localized: "Done")) {
-                            focusedField = nil
-                        }
+                        Button("Done") { focusedField = nil }
                     }
                 }
             }
@@ -162,56 +169,67 @@ struct SSHSetupView: View {
         }
     }
 
+    private func validationMessage(_ message: LocalizedStringKey) -> some View {
+        Text(message)
+            .font(.footnote)
+            .foregroundStyle(.red)
+    }
+
     var passwordField: some View {
-        Group {
-            if isShowingPassword {
-                TextField(String(""), text: $password)
-                    .textFieldStyle(.roundedBorder)
-                    .multilineTextAlignment(.leading)
-                    .autocapitalization(.none)
-                    .padding()
-                    .focused($focusedField, equals: .password)
-            } else {
-                SecureField(String(""), text: $password)
-                    .textFieldStyle(.roundedBorder)
-                    .multilineTextAlignment(.leading)
-                    .autocapitalization(.none)
-                    .padding()
-                    .focused($focusedField, equals: .password)
+        HStack {
+            Group {
+                if isShowingPassword {
+                    TextField("Password", text: $password)
+                } else {
+                    SecureField("Password", text: $password)
+                }
             }
-            Button(action: { isShowingPassword.toggle() }, label: {
-                Image(systemName: isShowingPassword ? "eye" : "eye.slash")
-            })
-            .buttonStyle(.plain)
-            .foregroundColor(.blue)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .focused($focusedField, equals: .password)
+            .accessibilityLabel(Text("Password"))
+            Button {
+                isShowingPassword.toggle()
+            } label: {
+                Image(systemName: isShowingPassword ? "eye.slash" : "eye")
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(isShowingPassword ? Text("Hide password") : Text("Show password"))
         }
     }
 
     var connectButton: some View {
-        Button(String(localized: "Connect")) {
-            focusedField = nil
-            if isValidInput() {
-                // 空欄はSSHの既定ポート22として扱う。数字が入っていても、接続前に利用可能な範囲を確認する。
-                let portNumber = port.isEmpty ? 22 : Int(port)
-                guard let portNumber, (1...65535).contains(portNumber) else {
-                    updateAlert(message: SSHSessionError.invalidPort.localizedDescription)
-                    return
-                }
-                connectToSSH(SSHSetupModel(hostname: hostname, port: portNumber, username: username, password: password))
-            } else {
-                alertMessage = String(localized: "Hostname, Username and Password are required.")
-                showAlert = true
+        Button {
+            didAttemptConnection = true
+            guard !hostname.isEmpty else {
+                focusedField = .hostname
+                return
             }
+            guard let portNumber = validPort else {
+                focusedField = .port
+                return
+            }
+            guard !username.isEmpty else {
+                focusedField = .username
+                return
+            }
+            guard !password.isEmpty else {
+                focusedField = .password
+                return
+            }
+            focusedField = nil
+            connectToSSH(SSHSetupModel(hostname: hostname, port: portNumber, username: username, password: password))
+        } label: {
+            Text("Connect")
+                .frame(maxWidth: .infinity)
         }
-        .font(.system(size: 24, weight: .bold, design: .default))
-        .padding()
-        .frame(minWidth: 0, maxWidth: .infinity)
-        .background(Color.blue)
-        .cornerRadius(9)
-        .foregroundColor(Color.white)
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
         .padding()
     }
-    
+
     // ローディング表示から認証結果の反映までを管理する。
     // 新しいホスト鍵が提示された接続は一旦失敗で終わり、ユーザーが確認した場合に新しい接続を開始する。
     private func connectToSSH(_ credentials: SSHSetupModel) {
@@ -242,9 +260,6 @@ struct SSHSetupView: View {
         showAlert = true
     }
 
-    func isValidInput() -> Bool {
-        !hostname.isEmpty && !username.isEmpty && !password.isEmpty
-    }
 }
      
 #Preview {
