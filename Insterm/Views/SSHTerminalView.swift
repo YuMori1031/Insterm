@@ -9,22 +9,57 @@ import UIKit
 import SwiftUI
 import SwiftTerm
 
+// セッション内だけで使用する。既定値はSwiftTermの現在の標準サイズに合わせる。
+private enum TerminalTextSize {
+    static let standard: CGFloat = 12
+    static let limits: ClosedRange<CGFloat> = 10...40
+    static let menuStep: CGFloat = 2
+
+    static func clamped(_ size: CGFloat) -> CGFloat {
+        min(max(size, limits.lowerBound), limits.upperBound)
+    }
+}
+
 // 接続済みホストの名前と端末を表示するSwiftUI画面。
 // リモートの終了やシェル起動の失敗はUIKit側から受け取り、画面で通知する。
 struct SSHTerminalView: View {
     var model: SSHTerminalModel
+    // メニューとピンチの両方がこの値を書き換えるため、操作方法を切り替えても同じサイズを基準にする。
+    @State private var terminalTextSize = TerminalTextSize.standard
     @State private var ended = false
     @State private var endMessage = ""
     
     var body: some View {
         VStack {
-            UIKitSSHTerminalViewWrapper(connection: model.connection) { error in
+            UIKitSSHTerminalViewWrapper(connection: model.connection, textSize: $terminalTextSize) { error in
                 endMessage = error?.localizedDescription ?? SSHSessionError.disconnected.localizedDescription
                 ended = true
             }
         }
         .navigationBackButton()
         .navigationBarTitle(Text(model.hostname), displayMode: .inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Increase Text Size", systemImage: "plus.magnifyingglass") {
+                        terminalTextSize = TerminalTextSize.clamped(terminalTextSize + TerminalTextSize.menuStep)
+                    }
+                    .disabled(terminalTextSize >= TerminalTextSize.limits.upperBound)
+
+                    Button("Decrease Text Size", systemImage: "minus.magnifyingglass") {
+                        terminalTextSize = TerminalTextSize.clamped(terminalTextSize - TerminalTextSize.menuStep)
+                    }
+                    .disabled(terminalTextSize <= TerminalTextSize.limits.lowerBound)
+
+                    Button("Reset Text Size", systemImage: "arrow.counterclockwise") {
+                        terminalTextSize = TerminalTextSize.standard
+                    }
+                    .disabled(terminalTextSize == TerminalTextSize.standard)
+                } label: {
+                    Label("Terminal Text Size", systemImage: "textformat.size")
+                }
+            }
+        }
         .alert("SSH Session Ended", isPresented: $ended) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -37,15 +72,26 @@ struct SSHTerminalView: View {
 // ビュー生成時にシェルを開始し、SwiftUIの再描画では接続を作り直さず、ビューの破棄時に停止する。
 struct UIKitSSHTerminalViewWrapper: UIViewRepresentable {
     var connection: SSHConnection
+    @Binding var textSize: CGFloat
     var didEnd: (Error?) -> Void
 
     func makeUIView(context: Context) -> UIKitSSHTerminalView {
         let view = UIKitSSHTerminalView(connection: connection, frame: .zero)
+        updateUIView(view, context: context)
         view.start(didEnd: didEnd)
         return view
     }
 
-    func updateUIView(_ uiView: UIKitSSHTerminalView, context: Context) {}
+    func updateUIView(_ uiView: UIKitSSHTerminalView, context: Context) {
+        uiView.onPinchScale = { scale in
+            textSize = TerminalTextSize.clamped(textSize * scale)
+        }
+        // 同じサイズでフォントを設定し直すとSwiftTermが選択を解除するため、変更時だけ反映する。
+        // 列・行の変更は従来どおりSwiftTermのデリゲートからSSHへ送る。
+        if uiView.font.pointSize != textSize {
+            uiView.font = uiView.font.withSize(textSize)
+        }
+    }
 
     static func dismantleUIView(_ uiView: UIKitSSHTerminalView, coordinator: ()) {
         uiView.stop()
@@ -59,6 +105,7 @@ class UIKitSSHTerminalView: TerminalView, TerminalViewDelegate {
     private var sessionTask: Task<Void, Never>?
     private var columns = 80
     private var rows = 24
+    var onPinchScale: ((CGFloat) -> Void)?
 
     init(connection: SSHConnection, frame: CGRect) {
         self.connection = connection
@@ -103,17 +150,14 @@ class UIKitSSHTerminalView: TerminalView, TerminalViewDelegate {
         connection.disconnect()
     }
 
-    // ピンチイン・アウトでフォントサイズを変更
-    @objc func pinchInOut(_ gestureRecognizer: UIPinchGestureRecognizer) {
+    // 直前のイベントからの倍率だけを通知し、SwiftUI側の現在の文字サイズに反映する。
+    @objc private func pinchInOut(_ gestureRecognizer: UIPinchGestureRecognizer) {
         guard gestureRecognizer.state == .began || gestureRecognizer.state == .changed else { return }
-        let newSize = font.pointSize * gestureRecognizer.scale
-        gestureRecognizer.scale = 1.0
-        
-        if newSize >= 10 && newSize <= 40  {
-            font = UIFont.monospacedSystemFont(ofSize: newSize, weight: .regular)
-        }
+        let scale = gestureRecognizer.scale
+        gestureRecognizer.scale = 1
+        onPinchScale?(scale)
     }
-    
+
     // 以下はTerminalViewDelegate適用時に実装する必要のある各種メソッド
     public func scrolled(source: TerminalView, position: Double) {}
     
