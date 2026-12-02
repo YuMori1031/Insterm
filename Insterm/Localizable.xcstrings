@@ -103,6 +103,16 @@
         }
       }
     },
+    "Decrease Text Size" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字を小さくする"
+          }
+        }
+      }
+    },
     "Developer" : {
       "localizations" : {
         "ja" : {
@@ -190,6 +200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ホスト名、ユーザ名、パスワードは必須項目です。"
+          }
+        }
+      }
+    },
+    "Increase Text Size" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字を大きくする"
           }
         }
       }
@@ -297,6 +317,16 @@
         }
       }
     },
+    "Reset Text Size" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字サイズをリセット"
+          }
+        }
+      }
+    },
     "SSH Server" : {
       "localizations" : {
         "ja" : {
@@ -323,6 +353,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SSH設定"
+          }
+        }
+      }
+    },
+    "Terminal Text Size" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末の文字サイズ"
           }
         }
       }
