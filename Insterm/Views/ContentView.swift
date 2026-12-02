@@ -30,7 +30,6 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             VStack {
-                AdmobBannerView()
                 List {
                     ForEach(sectionOrder, id: \.self) { section in
                         Section(header: Text(section).textCase(nil)) {
@@ -62,5 +61,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView().environmentObject(AdvertisingConsent())
 }
