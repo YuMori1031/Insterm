@@ -108,7 +108,9 @@ struct SSHSetupView: View {
             Form {
                 Section(header: Text(String(localized: "SSH Server")).textCase(nil)) {
                     VStack(alignment: .leading, spacing: 6) {
+                        // 入力欄に同じ名前があるため、画面上の見出しはVoiceOverの移動先に含めない。
                         Text("Host")
+                            .accessibilityHidden(true)
                         TextField("Host", text: $hostname, prompt: Text("IP or domain"))
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -120,6 +122,7 @@ struct SSHSetupView: View {
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Port")
+                            .accessibilityHidden(true)
                         TextField("Port", text: $port, prompt: Text(verbatim: "22"))
                             .keyboardType(.numberPad)
                             .focused($focusedField, equals: .port)
@@ -136,6 +139,7 @@ struct SSHSetupView: View {
                 Section(header: Text("Authentication").textCase(nil)) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Username")
+                            .accessibilityHidden(true)
                         TextField("Username", text: $username, prompt: Text(verbatim: "admin"))
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -147,6 +151,7 @@ struct SSHSetupView: View {
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Password")
+                            .accessibilityHidden(true)
                         passwordField
                         if didAttemptConnection && password.isEmpty {
                             validationMessage("Enter a password.")
@@ -179,9 +184,9 @@ struct SSHSetupView: View {
         HStack {
             Group {
                 if isShowingPassword {
-                    TextField("Password", text: $password)
+                    TextField("Password", text: $password, prompt: Text(verbatim: ""))
                 } else {
-                    SecureField("Password", text: $password)
+                    SecureField("Password", text: $password, prompt: Text(verbatim: ""))
                 }
             }
             .textInputAutocapitalization(.never)
