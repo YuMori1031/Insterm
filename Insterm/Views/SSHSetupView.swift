@@ -28,6 +28,7 @@ struct SSHSetupView: View {
         case hostname, port, username, password
     }
     
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @FocusState private var focusedField: Field?
     @State private var didAttemptConnection = false
 
@@ -36,6 +37,10 @@ struct SSHSetupView: View {
         if port.isEmpty { return 22 }
         guard let number = Int(port), (1...65535).contains(number) else { return nil }
         return number
+    }
+
+    private var isEditingInCompactHeight: Bool {
+        verticalSizeClass == .compact && focusedField != nil
     }
     
     var body: some View {
@@ -104,7 +109,6 @@ struct SSHSetupView: View {
 
     var formView: some View {
         VStack {
-            AdmobBannerView()
             Form {
                 Section(header: Text(String(localized: "SSH Server")).textCase(nil)) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -163,15 +167,30 @@ struct SSHSetupView: View {
             .navigationBarTitle(String(localized: "SSH Setup"), displayMode: .inline)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
-                    if focusedField == .port {
+                    if focusedField == .port && verticalSizeClass != .compact {
                         Spacer()
                         Button("Done") { focusedField = nil }
                     }
                 }
             }
+            // 狭い画面では、編集中の行がナビゲーションバーに隠れないようにする。
+            .toolbar(isEditingInCompactHeight ? .hidden : .visible, for: .navigationBar)
+            // 文字キーボードでは標準の「完了」を使い、数字キーボードだけ閉じる操作を補う。
+            .submitLabel(.done)
+            .onSubmit { focusedField = nil }
             .scrollDismissesKeyboard(.interactively)
-            connectButton
+            HStack(spacing: 0) {
+                connectButton
+                if verticalSizeClass == .compact && focusedField == .port {
+                    // 横向きでは接続とキーボードを閉じる操作を同じ行に置く。
+                    Button("Done") { focusedField = nil }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .padding(.trailing)
+                }
+            }
         }
+        .preference(key: HideBannerForEditingKey.self, value: isEditingInCompactHeight)
     }
 
     private func validationMessage(_ message: LocalizedStringKey) -> some View {

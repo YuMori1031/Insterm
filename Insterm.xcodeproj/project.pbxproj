@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = ACE034000000000000000001 /* GoogleUserMessagingPlatform */; };
 		1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */; };
 		132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 132495362BB5667100B7C1A3 /* SwiftTerm */; };
 		1335F7712B78368C004BDECA /* NavigationBackButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1335F7702B78368C004BDECA /* NavigationBackButton.swift */; };
@@ -89,6 +90,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */,
 				1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */,
 				AC9021152F136654005B4DB7 /* LicenseList in Frameworks */,
 				ACE030000000000000000002 /* NIOSSH in Frameworks */,
@@ -249,6 +251,7 @@
 				ACE030000000000100000001 /* NIOTransportServices */,
 				ACE030000000000200000001 /* NIOCore */,
 				132495362BB5667100B7C1A3 /* SwiftTerm */,
+				ACE034000000000000000001 /* GoogleUserMessagingPlatform */,
 				1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */,
 				AC9021142F136654005B4DB7 /* LicenseList */,
 			);
@@ -330,6 +333,7 @@
 				ACE030000000000100000000 /* XCRemoteSwiftPackageReference "swift-nio-transport-services" */,
 				ACE030000000000200000000 /* XCRemoteSwiftPackageReference "swift-nio" */,
 				132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
+				ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
 				1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */,
 			);
@@ -809,6 +813,14 @@
 				minimumVersion = 2.105.3;
 			};
 		};
+		ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -841,6 +853,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = ACE030000000000200000000 /* XCRemoteSwiftPackageReference "swift-nio" */;
 			productName = NIOCore;
+		};
+		ACE034000000000000000001 /* GoogleUserMessagingPlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
+			productName = GoogleUserMessagingPlatform;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

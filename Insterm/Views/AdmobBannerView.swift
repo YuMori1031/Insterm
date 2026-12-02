@@ -10,26 +10,71 @@ import UIKit
 import GoogleMobileAds
 
 struct AdmobBannerView: View {
+    var isSuppressed = false
+    @State private var availableWidth: CGFloat = 0
+
     var body: some View {
-        VStack {
-            BannerView()
-                .frame(height: 50)
-                .padding(.horizontal)
+        Group {
+            if availableWidth > 0 {
+                let adSize = largeAnchoredAdaptiveBanner(width: availableWidth)
+                LoadedAdmobBanner(adSize: adSize, isSuppressed: isSuppressed)
+                    // 幅が変わったら新しい広告を要求し、前の取得状態を引き継がない。
+                    .id(availableWidth)
+            } else {
+                Color.clear.frame(height: 0)
+            }
+        }
+        // 現在の広告より狭いウインドウでも、親から渡された幅を計測する。
+        .frame(minWidth: 0, maxWidth: .infinity)
+        .clipped()
+        .onGeometryChange(for: CGFloat.self) { geometry in
+            geometry.size.width.rounded(.down)
+        } action: {
+            availableWidth = $0
         }
     }
 }
 
-struct BannerView: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController {
-        return AdmobBannerViewController()
-    }
+private struct LoadedAdmobBanner: View {
+    let adSize: AdSize
+    let isSuppressed: Bool
+    @State private var hasLoadedAd = false
 
-    func updateUIViewController(_: UIViewController, context _: Context) {}
+    var body: some View {
+        let showsAd = hasLoadedAd && !isSuppressed
+
+        // 高さが0の間もSDKのビューを保持し、読み込みや自動更新の結果を受け取る。
+        BannerView(adSize: adSize, hasLoadedAd: $hasLoadedAd)
+            .frame(width: adSize.size.width, height: adSize.size.height)
+            .frame(height: showsAd ? adSize.size.height : 0, alignment: .top)
+            .clipped()
+            .allowsHitTesting(showsAd)
+            .accessibilityHidden(!showsAd)
+            .frame(maxWidth: .infinity)
+    }
 }
 
-class AdmobBannerViewController: UIViewController, BannerViewDelegate {
+private struct BannerView: UIViewControllerRepresentable {
+    let adSize: AdSize
+    @Binding var hasLoadedAd: Bool
+
+    func makeUIViewController(context: Context) -> AdmobBannerViewController {
+        let controller = AdmobBannerViewController()
+        controller.adSize = adSize
+        updateUIViewController(controller, context: context)
+        return controller
+    }
+
+    func updateUIViewController(_ controller: AdmobBannerViewController, context: Context) {
+        controller.onLoadStateChange = { hasLoadedAd = $0 }
+    }
+}
+
+private final class AdmobBannerViewController: UIViewController, BannerViewDelegate {
+    var adSize: AdSize = AdSizeBanner
     var bannerView: GoogleMobileAds.BannerView!
     let adModel = AdmobBannerModel()
+    var onLoadStateChange: ((Bool) -> Void)?
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -37,12 +82,12 @@ class AdmobBannerViewController: UIViewController, BannerViewDelegate {
     }
 
     private func setupBannerView() {
-        bannerView = GoogleMobileAds.BannerView(adSize: AdSizeBanner)
+        bannerView = GoogleMobileAds.BannerView(adSize: adSize)
         bannerView.adUnitID = adModel.adUnitID
         bannerView.delegate = self
         bannerView.rootViewController = self
-        bannerView.load(adModel.createAdRequest())
         setAdView(bannerView)
+        bannerView.load(adModel.createAdRequest())
     }
 
     private func setAdView(_ view: GoogleMobileAds.BannerView) {
@@ -56,15 +101,24 @@ class AdmobBannerViewController: UIViewController, BannerViewDelegate {
         ])
     }
     
+    private func updateLoadState(_ hasLoadedAd: Bool) {
+        // 無効な広告IDなどでload中に結果が返っても、SwiftUIの更新中はBindingを書き換えない。
+        DispatchQueue.main.async { [weak self] in
+            self?.onLoadStateChange?(hasLoadedAd)
+        }
+    }
+
     // MARK: - BannerViewDelegate Methods
     
     /// 広告が正常にロードされたとき
     func bannerViewDidReceiveAd(_ bannerView: GoogleMobileAds.BannerView) {
+        updateLoadState(true)
         print("AdMob: Ad successfully received.")
     }
     
     /// 広告のロードが失敗したとき
     func bannerView(_ bannerView: GoogleMobileAds.BannerView, didFailToReceiveAdWithError error: Error) {
+        updateLoadState(false)
         print("AdMob Error: \(error.localizedDescription)")
     }
     
@@ -81,6 +135,4 @@ class AdmobBannerViewController: UIViewController, BannerViewDelegate {
 
 #Preview {
     AdmobBannerView()
-        .frame(height: 50)
-        .background(Color.gray.opacity(0.1))
 }

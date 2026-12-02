@@ -7,33 +7,90 @@
 
 import SwiftUI
 import GoogleMobileAds
-import AppTrackingTransparency
+import UserMessagingPlatform
 
 @main
 struct InstermApp: App {
-    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var advertising = AdvertisingConsent()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            InstermRootView(canDisplayAds: advertising.canDisplayAds)
+            .environmentObject(advertising)
+            .task(id: scenePhase == .active) {
+                guard scenePhase == .active else { return }
+                await advertising.prepare()
+            }
         }
     }
 }
 
-class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
-        // ATT許可リクエスト
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            self.requestTrackingAuthorization()
+// ナビゲーションと広告をウインドウごとに管理する。
+private struct InstermRootView: View {
+    let canDisplayAds: Bool
+    @State private var hideBannerForEditing = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // バナーをナビゲーションの外に置き、タイトルより上に表示する。
+            if canDisplayAds {
+                AdmobBannerView(isSuppressed: hideBannerForEditing)
+            }
+            ContentView()
         }
-        
-        return true
+        .onPreferenceChange(HideBannerForEditingKey.self) {
+            hideBannerForEditing = $0
+        }
     }
-    
-    // ATT許可をリクエストする関数
-    private func requestTrackingAuthorization() {
-        ATTrackingManager.requestTrackingAuthorization { status in
-            // AdMob SDKの初期化
+}
+
+struct HideBannerForEditingKey: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
+
+@MainActor
+final class AdvertisingConsent: ObservableObject {
+    @Published private(set) var canDisplayAds = false
+    @Published private(set) var requiresPrivacyOptions = false
+
+    private var didRequestConsent = false
+    private var didStartMobileAds = false
+
+    func prepare() async {
+        guard !didRequestConsent,
+              ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else { return }
+        didRequestConsent = true
+
+        // 同意状態は起動時に更新し、必要なフォームの完了まで広告の読み込みを待つ。
+        // ATTの案内が必要な場合は、AdMobで設定したIDFAメッセージをUMPが表示する。
+        do {
+            try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters())
+            try await ConsentForm.loadAndPresentIfRequired(from: nil)
+        } catch {
+            // 取得に失敗しても、前回の状態で広告を出せるかはUMPが判断する。
+            print("AdMob consent: \(error.localizedDescription)")
+        }
+        updateAdvertising()
+    }
+
+    func showPrivacyOptions() async throws {
+        guard requiresPrivacyOptions else { return }
+        defer { updateAdvertising() }
+        try await ConsentForm.presentPrivacyOptionsForm(from: nil)
+    }
+
+    private func updateAdvertising() {
+        let consent = ConsentInformation.shared
+        requiresPrivacyOptions = consent.privacyOptionsRequirementStatus == .required
+        if consent.canRequestAds && !didStartMobileAds {
+            didStartMobileAds = true
             MobileAds.shared.start(completionHandler: nil)
         }
+        canDisplayAds = consent.canRequestAds
     }
 }

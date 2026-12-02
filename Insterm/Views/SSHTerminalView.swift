@@ -18,7 +18,6 @@ struct SSHTerminalView: View {
     
     var body: some View {
         VStack {
-            AdmobBannerView()
             UIKitSSHTerminalViewWrapper(connection: model.connection) { error in
                 endMessage = error?.localizedDescription ?? SSHSessionError.disconnected.localizedDescription
                 ended = true
