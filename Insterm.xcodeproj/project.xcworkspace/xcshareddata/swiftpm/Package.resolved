@@ -1,5 +1,5 @@
 {
-  "originHash" : "69154b70dd6672e3c8a8cadd9488ed0b8394be03605e4154107f95e824e1d885",
+  "originHash" : "75a138c14155dc3da5d5d192e5994eff03b7e8cb3047a14db4bce0350dd7fa23",
   "pins" : [
     {
       "identity" : "h",
@@ -17,15 +17,6 @@
       "state" : {
         "revision" : "ee1e897acb2c8f3061fca4434cb702e8ddb7a72c",
         "version" : "2.5.0"
-      }
-    },
-    {
-      "identity" : "pathworks",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/RuiNelson/PathWorks.git",
-      "state" : {
-        "revision" : "e52356bcbf7d7103fd14938924e87bfc46bcac6a",
-        "version" : "2.1.0"
       }
     },
     {
@@ -62,15 +53,6 @@
       "state" : {
         "revision" : "2d17c6c51c098628574c0383f1119892655a73a2",
         "version" : "4.5.2"
-      }
-    },
-    {
-      "identity" : "swiftsftp",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/RuiNelson/SwiftSFTP.git",
-      "state" : {
-        "revision" : "27e567eb89042997f06b93344b49750e830c62ba",
-        "version" : "4.1.1"
       }
     },
     {

@@ -100,9 +100,32 @@ struct WebViewContainer: View {
 }
 
 struct LibraryView: View {
+    private var libraries: [Library] {
+        // LicenseListは解決済みのパッケージも列挙する。現行SwiftTermのiOS製品には
+        // 非Apple向けのPNG・CRC処理と、termcast用の引数パーサーは組み込まれない。
+        let swiftTermNonAppDependencies: Set<String> = [
+            "/rarestype/h", "/apple/swift-argument-parser", "/tayloraswift/swift-png"
+        ]
+        let automatic = Library.libraries.filter { library in
+            guard let url = library.url, url.host?.lowercased() == "github.com" else { return true }
+            return !swiftTermNonAppDependencies.contains(url.deletingPathExtension().path.lowercased())
+        }
+        // LicenseListはリモートのチェックアウトを読むため、Xcodeで同梱したローカル依存のLICENSEを補う。
+        let local = [
+            ("libssh2", "https://github.com/libssh2/libssh2"),
+            ("OpenSSL", "https://openssl-library.org/")
+        ].compactMap { (name, url) -> Library? in
+            guard !automatic.contains(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }),
+                  let file = Bundle.main.url(forResource: "LICENSE", withExtension: nil, subdirectory: "Licenses/\(name)"),
+                  let text = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+            return Library(name: name, url: url, licenseBody: text)
+        }
+        return (automatic + local).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
     var body: some View {
         VStack {
-            List(Library.libraries, id: \.name) { library in
+            List(libraries, id: \.name) { library in
                 NavigationLink(destination: VStack {
                     LicenseView(library: library)
                         .navigationBackButton()

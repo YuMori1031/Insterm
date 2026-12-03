@@ -102,10 +102,11 @@ final class InstermTests: XCTestCase {
         let usage = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "NSLocalNetworkUsageDescription") as? String)
         XCTAssertFalse(usage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
-        let notices = try XCTUnwrap(Bundle.main.url(forResource: "SSH Dependency Notices", withExtension: "txt"))
-        let text = try String(contentsOf: notices, encoding: .utf8)
-        for dependency in ["SwiftSFTP", "OpenSSL", "libssh2", "PathWorks"] {
-            XCTAssertTrue(text.contains(dependency), "Missing notice: \(dependency)")
+        // アプリ情報のライブラリ画面と同じ場所に、2つの公式ライセンスが別ファイルで入っていることを確かめる。
+        for (name, notice) in [("libssh2", "Redistribution and use"), ("OpenSSL", "Apache License")] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "LICENSE", withExtension: nil, subdirectory: "Licenses/\(name)"))
+            let text = try String(contentsOf: url, encoding: .utf8)
+            XCTAssertTrue(text.contains(notice), "Missing license text: \(name)")
         }
     }
 

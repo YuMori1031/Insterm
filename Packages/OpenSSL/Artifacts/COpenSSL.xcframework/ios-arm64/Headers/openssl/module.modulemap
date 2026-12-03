@@ -1,0 +1,4 @@
+module COpenSSL {
+    header "crypto.h"
+    export *
+}

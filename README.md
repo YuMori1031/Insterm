@@ -61,9 +61,11 @@ Xcodeで実行先にiOSシミュレータを選び、Testナビゲータから `
 
 ターミナルエミュレーションを行うためのライブラリです。
 
-- *SwiftSFTP*
+- *libssh2・OpenSSL*（ローカルSwiftパッケージ）
 
-同梱されるlibssh2で、SSHのホスト鍵検証、パスワード・秘密鍵ファイルによる認証、対話シェルを扱います。libssh2とOpenSSLはSwiftPMがソースからビルドします。通信の暗号はAES-GCMとAES-CTRに限定します。鍵交換・サーバーのホスト鍵署名・MACにはSHA-1を許可しません。ユーザーのRSA鍵認証ではRSA SHA-2を優先します。
+libssh2がSSH接続・認証・対話シェルを扱い、OpenSSLが暗号処理を提供します。XcodeはそれぞれのXCFrameworkをリポジトリから読み込みます。上流ソースの管理と再生成の手順は [SSH依存ライブラリのREADME](Packages/README.md) を参照してください。
+
+通信の暗号はAES-GCMとAES-CTRに限定します。鍵交換・サーバーのホスト鍵署名・MACにはSHA-1を許可しません。ユーザーのRSA鍵認証ではRSA SHA-2を優先します。
 
 - *GoogleMobileAds*
 
