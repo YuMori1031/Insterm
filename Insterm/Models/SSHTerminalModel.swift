@@ -6,6 +6,6 @@
 //
 
 struct SSHTerminalModel {
-    var connection: SSHConnection
+    var connection: any SSHSession
     var hostname: String
 }

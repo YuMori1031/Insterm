@@ -14,10 +14,20 @@ SSHを使用してリモートアクセスできるシンプルなSSHクライ�
 
 - *git clone https://github.com/YuMori1031/Insterm.git*
 
-2. Swift Package Managerで依存関係を解決 
+2. Swift Package Managerで依存関係を解決
 
 - `Insterm.xcodeproj` をXcodeで開くと、`Package.resolved` に記録された依存関係が解決されます。
 - 初回ビルドでLicenseListの `PrepareLicenseList` を有効にする確認が表示された場合は、配布元を確認してから `Trust & Enable` を選択してください。
+
+## SSH回帰テスト
+
+`xcrun simctl list devices available` でiOSシミュレータのUDIDを確認し、リポジトリのルートで実行します。
+
+```sh
+./Scripts/test-ssh-regression.sh <iOSシミュレータのUDID>
+```
+
+ローカルのテスト用SSHサーバーと一時鍵を使い、未確認・変更済みのホスト鍵、誤ったパスフレーズ、正しいRSA鍵での対話シェルを確認します。
 
 ## 開発情報
 
@@ -36,13 +46,9 @@ SSHを使用してリモートアクセスできるシンプルなSSHクライ�
 
 ターミナルエミュレーションを行うためのライブラリです。
 
-- *SwiftNIO SSH*
+- *SwiftSFTP*
 
-ホスト鍵の検証、パスワード認証、対話シェルに使用します。
-
-- *SwiftNIO Transport Services*
-
-Network.frameworkを使ってSSH接続のTCP通信を行います。
+同梱されるlibssh2で、SSHのホスト鍵検証、パスワード・秘密鍵ファイルによる認証、対話シェルを扱います。libssh2とOpenSSLはSwiftPMがソースからビルドします。通信の暗号はAES-GCMとAES-CTRに限定します。鍵交換・サーバーのホスト鍵署名・MACにはSHA-1を許可しません。ユーザーのRSA鍵認証ではRSA SHA-2を優先します。
 
 - *GoogleMobileAds*
 

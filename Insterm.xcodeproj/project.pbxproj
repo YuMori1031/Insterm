@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ACE042000000000000000006 /* SSH Dependency Notices.txt in Resources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000007 /* SSH Dependency Notices.txt */; };
+		ACE042000000000000000001 /* SSHConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000002 /* SSHConnection.swift */; };
+		ACE042000000000000000004 /* SwiftSFTPStatic in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000003 /* SwiftSFTPStatic */; };
 		ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = ACE034000000000000000001 /* GoogleUserMessagingPlatform */; };
 		1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */; };
 		132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 132495362BB5667100B7C1A3 /* SwiftTerm */; };
@@ -26,9 +29,6 @@
 		8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339442BDF7928000E58FD /* InfoPlist.strings */; };
 		AC641E842D67D22A00B6D3D9 /* UINavigationController+Gesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC641E832D67D22A00B6D3D9 /* UINavigationController+Gesture.swift */; };
 		AC9021152F136654005B4DB7 /* LicenseList in Frameworks */ = {isa = PBXBuildFile; productRef = AC9021142F136654005B4DB7 /* LicenseList */; };
-		ACE030000000000000000002 /* NIOSSH in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000000000001 /* NIOSSH */; };
-		ACE030000000000100000002 /* NIOTransportServices in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000100000001 /* NIOTransportServices */; };
-		ACE030000000000200000002 /* NIOCore in Frameworks */ = {isa = PBXBuildFile; productRef = ACE030000000000200000001 /* NIOCore */; };
 		DB750A622AF2E0D700F7E8E5 /* InstermApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */; };
 		DB750A642AF2E0E300F7E8E5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A632AF2E0E300F7E8E5 /* ContentView.swift */; };
 		DB750A752AF2F47200F7E8E5 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */; };
@@ -55,6 +55,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		ACE042000000000000000007 /* SSH Dependency Notices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "SSH Dependency Notices.txt"; path = "Insterm/SSH Dependency Notices.txt"; sourceTree = SOURCE_ROOT; };
+		ACE042000000000000000002 /* SSHConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConnection.swift; sourceTree = "<group>"; };
 		1335F7702B78368C004BDECA /* NavigationBackButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationBackButton.swift; sourceTree = "<group>"; };
 		135823D62B184DEC00C91BFA /* SSHSetupView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SSHSetupView.swift; sourceTree = "<group>"; };
 		1362C8982B8E7DC60010CDA6 /* ContentModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentModel.swift; sourceTree = "<group>"; };
@@ -93,10 +95,8 @@
 				ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */,
 				1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */,
 				AC9021152F136654005B4DB7 /* LicenseList in Frameworks */,
-				ACE030000000000000000002 /* NIOSSH in Frameworks */,
-				ACE030000000000100000002 /* NIOTransportServices in Frameworks */,
-				ACE030000000000200000002 /* NIOCore in Frameworks */,
 				132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */,
+				ACE042000000000000000004 /* SwiftSFTPStatic in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,6 +131,7 @@
 				1362C8982B8E7DC60010CDA6 /* ContentModel.swift */,
 				138032B02B9512B30014E9EA /* AppInfoModel.swift */,
 				139E261B2BB214D80047C294 /* SSHSetupModel.swift */,
+				ACE042000000000000000002 /* SSHConnection.swift */,
 				13B935AA2BC9DD0B009D2949 /* SSHTerminalModel.swift */,
 				1387E5382BCDC6ED00191CE0 /* AdmobBannerModel.swift */,
 			);
@@ -189,6 +190,7 @@
 				13893B8D2B3902C90037F0E7 /* LaunchScreen.storyboard */,
 				20A3FB0B29369E59008E5FBB /* Assets.xcassets */,
 				20A3FB1029369E59008E5FBB /* Info.plist */,
+				ACE042000000000000000007 /* SSH Dependency Notices.txt */,
 				8DB339442BDF7928000E58FD /* InfoPlist.strings */,
 				8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */,
 				DB750A732AF2F47200F7E8E5 /* Preview Content */,
@@ -247,10 +249,8 @@
 			);
 			name = Insterm;
 			packageProductDependencies = (
-				ACE030000000000000000001 /* NIOSSH */,
-				ACE030000000000100000001 /* NIOTransportServices */,
-				ACE030000000000200000001 /* NIOCore */,
 				132495362BB5667100B7C1A3 /* SwiftTerm */,
+				ACE042000000000000000003 /* SwiftSFTPStatic */,
 				ACE034000000000000000001 /* GoogleUserMessagingPlatform */,
 				1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */,
 				AC9021142F136654005B4DB7 /* LicenseList */,
@@ -329,10 +329,8 @@
 			);
 			mainGroup = 20A3FAF629369E56008E5FBB;
 			packageReferences = (
-				ACE030000000000000000000 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */,
-				ACE030000000000100000000 /* XCRemoteSwiftPackageReference "swift-nio-transport-services" */,
-				ACE030000000000200000000 /* XCRemoteSwiftPackageReference "swift-nio" */,
 				132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
+				ACE042000000000000000005 /* XCRemoteSwiftPackageReference "SwiftSFTP" */,
 				ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
 				1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */,
@@ -355,6 +353,7 @@
 			files = (
 				DB750A752AF2F47200F7E8E5 /* Preview Assets.xcassets in Resources */,
 				13893B8E2B3902C90037F0E7 /* LaunchScreen.storyboard in Resources */,
+				ACE042000000000000000006 /* SSH Dependency Notices.txt in Resources */,
 				8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */,
 				20A3FB0C29369E59008E5FBB /* Assets.xcassets in Resources */,
 				8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */,
@@ -393,6 +392,7 @@
 				DB750A642AF2E0E300F7E8E5 /* ContentView.swift in Sources */,
 				135823D72B184DEC00C91BFA /* SSHSetupView.swift in Sources */,
 				139E261C2BB214D80047C294 /* SSHSetupModel.swift in Sources */,
+				ACE042000000000000000001 /* SSHConnection.swift in Sources */,
 				DB750A622AF2E0D700F7E8E5 /* InstermApp.swift in Sources */,
 				1387E5392BCDC6ED00191CE0 /* AdmobBannerModel.swift in Sources */,
 			);
@@ -588,9 +588,11 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.3;
+				/* Remove -Wl,-w when SwiftSFTP fixes the OpenSSL ARM64 mixin debug-note warning. */
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
+					"-Wl,-w",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -765,6 +767,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		ACE042000000000000000005 /* XCRemoteSwiftPackageReference "SwiftSFTP" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RuiNelson/SwiftSFTP.git";
+			requirement = {
+				kind = exactVersion;
+				version = 4.1.1;
+			};
+		};
 		1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
@@ -789,30 +799,6 @@
 				minimumVersion = 2.5.0;
 			};
 		};
-		ACE030000000000000000000 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-nio-ssh.git";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 0.15.3;
-			};
-		};
-		ACE030000000000100000000 /* XCRemoteSwiftPackageReference "swift-nio-transport-services" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-nio-transport-services.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.28.0;
-			};
-		};
-		ACE030000000000200000000 /* XCRemoteSwiftPackageReference "swift-nio" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-nio.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.105.3;
-			};
-		};
 		ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
@@ -824,6 +810,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		ACE042000000000000000003 /* SwiftSFTPStatic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ACE042000000000000000005 /* XCRemoteSwiftPackageReference "SwiftSFTP" */;
+			productName = SwiftSFTPStatic;
+		};
 		1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
@@ -838,21 +829,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */;
 			productName = LicenseList;
-		};
-		ACE030000000000000000001 /* NIOSSH */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = ACE030000000000000000000 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */;
-			productName = NIOSSH;
-		};
-		ACE030000000000100000001 /* NIOTransportServices */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = ACE030000000000100000000 /* XCRemoteSwiftPackageReference "swift-nio-transport-services" */;
-			productName = NIOTransportServices;
-		};
-		ACE030000000000200000001 /* NIOCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = ACE030000000000200000000 /* XCRemoteSwiftPackageReference "swift-nio" */;
-			productName = NIOCore;
 		};
 		ACE034000000000000000001 /* GoogleUserMessagingPlatform */ = {
 			isa = XCSwiftPackageProductDependency;
