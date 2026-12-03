@@ -7,9 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		ACE042000000000000000006 /* SSH Dependency Notices.txt in Resources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000007 /* SSH Dependency Notices.txt */; };
+		ACE046000000000000000002 /* libssh2 LICENSE in Copy Files */ = {isa = PBXBuildFile; fileRef = ACE046000000000000000004 /* libssh2 LICENSE */; };
+		ACE046000000000000000003 /* OpenSSL LICENSE in Copy Files */ = {isa = PBXBuildFile; fileRef = ACE046000000000000000005 /* OpenSSL LICENSE */; };
+		ACE042000000000000000009 /* OpenSSL in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000008 /* OpenSSL */; };
 		ACE042000000000000000001 /* SSHConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000002 /* SSHConnection.swift */; };
-		ACE042000000000000000004 /* SwiftSFTPStatic in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000003 /* SwiftSFTPStatic */; };
+		ACE042000000000000000004 /* libssh2 in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000003 /* libssh2 */; };
 		ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = ACE034000000000000000001 /* GoogleUserMessagingPlatform */; };
 		1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */; };
 		132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 132495362BB5667100B7C1A3 /* SwiftTerm */; };
@@ -54,8 +56,30 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		ACE046000000000000000006 /* Copy libssh2 LICENSE */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Licenses/libssh2;
+			dstSubfolderSpec = 7;
+			files = (ACE046000000000000000002 /* libssh2 LICENSE in Copy Files */,);
+			name = "Copy libssh2 LICENSE";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ACE046000000000000000007 /* Copy OpenSSL LICENSE */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Licenses/OpenSSL;
+			dstSubfolderSpec = 7;
+			files = (ACE046000000000000000003 /* OpenSSL LICENSE in Copy Files */,);
+			name = "Copy OpenSSL LICENSE";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
-		ACE042000000000000000007 /* SSH Dependency Notices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "SSH Dependency Notices.txt"; path = "Insterm/SSH Dependency Notices.txt"; sourceTree = SOURCE_ROOT; };
+		ACE046000000000000000004 /* libssh2 LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; name = "libssh2 LICENSE"; path = Packages/libssh2/LICENSE; sourceTree = SOURCE_ROOT; };
+		ACE046000000000000000005 /* OpenSSL LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; name = "OpenSSL LICENSE"; path = Packages/OpenSSL/LICENSE; sourceTree = SOURCE_ROOT; };
 		ACE042000000000000000002 /* SSHConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConnection.swift; sourceTree = "<group>"; };
 		1335F7702B78368C004BDECA /* NavigationBackButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationBackButton.swift; sourceTree = "<group>"; };
 		135823D62B184DEC00C91BFA /* SSHSetupView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SSHSetupView.swift; sourceTree = "<group>"; };
@@ -96,7 +120,8 @@
 				1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */,
 				AC9021152F136654005B4DB7 /* LicenseList in Frameworks */,
 				132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */,
-				ACE042000000000000000004 /* SwiftSFTPStatic in Frameworks */,
+				ACE042000000000000000004 /* libssh2 in Frameworks */,
+				ACE042000000000000000009 /* OpenSSL in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -190,7 +215,6 @@
 				13893B8D2B3902C90037F0E7 /* LaunchScreen.storyboard */,
 				20A3FB0B29369E59008E5FBB /* Assets.xcassets */,
 				20A3FB1029369E59008E5FBB /* Info.plist */,
-				ACE042000000000000000007 /* SSH Dependency Notices.txt */,
 				8DB339442BDF7928000E58FD /* InfoPlist.strings */,
 				8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */,
 				DB750A732AF2F47200F7E8E5 /* Preview Content */,
@@ -242,6 +266,8 @@
 				20A3FAFB29369E56008E5FBB /* Sources */,
 				20A3FAFC29369E56008E5FBB /* Frameworks */,
 				20A3FAFD29369E56008E5FBB /* Resources */,
+				ACE046000000000000000006 /* Copy libssh2 LICENSE */,
+				ACE046000000000000000007 /* Copy OpenSSL LICENSE */,
 			);
 			buildRules = (
 			);
@@ -250,7 +276,8 @@
 			name = Insterm;
 			packageProductDependencies = (
 				132495362BB5667100B7C1A3 /* SwiftTerm */,
-				ACE042000000000000000003 /* SwiftSFTPStatic */,
+				ACE042000000000000000003 /* libssh2 */,
+				ACE042000000000000000008 /* OpenSSL */,
 				ACE034000000000000000001 /* GoogleUserMessagingPlatform */,
 				1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */,
 				AC9021142F136654005B4DB7 /* LicenseList */,
@@ -330,7 +357,8 @@
 			mainGroup = 20A3FAF629369E56008E5FBB;
 			packageReferences = (
 				132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
-				ACE042000000000000000005 /* XCRemoteSwiftPackageReference "SwiftSFTP" */,
+				ACE042000000000000000005 /* XCLocalSwiftPackageReference "Packages/libssh2" */,
+				ACE046000000000000000001 /* XCLocalSwiftPackageReference "Packages/OpenSSL" */,
 				ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
 				1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */,
@@ -351,9 +379,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ACE042000000000000000006 /* Licenses in Resources */,
 				DB750A752AF2F47200F7E8E5 /* Preview Assets.xcassets in Resources */,
 				13893B8E2B3902C90037F0E7 /* LaunchScreen.storyboard in Resources */,
-				ACE042000000000000000006 /* SSH Dependency Notices.txt in Resources */,
 				8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */,
 				20A3FB0C29369E59008E5FBB /* Assets.xcassets in Resources */,
 				8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */,
@@ -588,11 +616,9 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.3;
-				/* Remove -Wl,-w when SwiftSFTP fixes the OpenSSL ARM64 mixin debug-note warning. */
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
-					"-Wl,-w",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -766,15 +792,18 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		ACE042000000000000000005 /* XCRemoteSwiftPackageReference "SwiftSFTP" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/RuiNelson/SwiftSFTP.git";
-			requirement = {
-				kind = exactVersion;
-				version = 4.1.1;
-			};
+/* Begin XCLocalSwiftPackageReference section */
+		ACE042000000000000000005 /* XCLocalSwiftPackageReference "Packages/libssh2" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/libssh2;
 		};
+		ACE046000000000000000001 /* XCLocalSwiftPackageReference "Packages/OpenSSL" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/OpenSSL;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
 		1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
@@ -810,10 +839,15 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		ACE042000000000000000003 /* SwiftSFTPStatic */ = {
+		ACE042000000000000000008 /* OpenSSL */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = ACE042000000000000000005 /* XCRemoteSwiftPackageReference "SwiftSFTP" */;
-			productName = SwiftSFTPStatic;
+			package = ACE046000000000000000001 /* XCLocalSwiftPackageReference "Packages/OpenSSL" */;
+			productName = OpenSSL;
+		};
+		ACE042000000000000000003 /* libssh2 */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ACE042000000000000000005 /* XCLocalSwiftPackageReference "Packages/libssh2" */;
+			productName = libssh2;
 		};
 		1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */ = {
 			isa = XCSwiftPackageProductDependency;

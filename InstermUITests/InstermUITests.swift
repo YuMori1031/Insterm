@@ -112,13 +112,23 @@ final class InstermUITests: XCTestCase {
 
         // ビルド時に生成されたライセンス一覧から、実際に組み込んでいる依存ライブラリの詳細を開く。
         XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: 5))
-        let swiftTerm = app.staticTexts["SwiftTerm"]
-        for _ in 0..<3 where !swiftTerm.isHittable {
-            app.swipeUp()
+        // SwiftPMが解決してもiOS製品にリンクされないパッケージは、利用中のライブラリ一覧に出さない。
+        for name in ["h", "swift-argument-parser", "swift-png"] {
+            XCTAssertFalse(app.staticTexts[name].exists, "Unexpected license row: \(name)")
         }
-        XCTAssertTrue(swiftTerm.isHittable)
-        swiftTerm.tap()
-        XCTAssertTrue(app.navigationBars["SwiftTerm"].waitForExistence(timeout: 5))
+        // ローカル依存をそれぞれ開き、自動生成された既存ライブラリの詳細にも引き続き移動できることを確認する。
+        for name in ["libssh2", "OpenSSL", "SwiftTerm"] {
+            let row = app.staticTexts[name]
+            for _ in 0..<3 where !row.isHittable {
+                app.swipeUp()
+            }
+            XCTAssertTrue(row.isHittable, "Missing license row: \(name)")
+            row.tap()
+            let detail = app.navigationBars[name]
+            XCTAssertTrue(detail.waitForExistence(timeout: 5))
+            detail.buttons.firstMatch.tap()
+            XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: 5))
+        }
     }
 
     @MainActor
