@@ -10,7 +10,7 @@ import SwiftUI
 import SwiftTerm
 
 // セッション内だけで使用する。既定値はSwiftTermの現在の標準サイズに合わせる。
-private enum TerminalTextSize {
+enum TerminalTextSize {
     static let standard: CGFloat = 12
     static let limits: ClosedRange<CGFloat> = 10...40
     static let menuStep: CGFloat = 2

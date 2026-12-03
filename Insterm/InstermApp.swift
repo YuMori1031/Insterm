@@ -66,6 +66,10 @@ final class AdvertisingConsent: ObservableObject {
     private var didStartMobileAds = false
 
     func prepare() async {
+        #if DEBUG
+        // UIテストは広告の取得や同意フォームに左右されず、アプリの操作を確認する。
+        if ProcessInfo.processInfo.arguments.contains("-skip-advertising-for-ui-tests") { return }
+        #endif
         guard !didRequestConsent,
               ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else { return }
         didRequestConsent = true
