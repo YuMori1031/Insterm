@@ -2,13 +2,20 @@
 set -euo pipefail
 
 packages=$(cd "$(dirname "$0")/../Packages" && pwd)
+source_dir=${INSTERM_SSH_SOURCE_DIR:-"$HOME/Library/Mobile Documents/com~apple~CloudDocs/iOS/Insterm SSH Sources"}
 openssl_version=3.5.10
 libssh2_revision=373022ad26bb8f6e446fcfe9dbcfee405f25d0bb
 jobs=${INSTERM_SSH_BUILD_JOBS:-3}
 command -v cmake >/dev/null || { echo "CMake is required to rebuild the SSH framework." >&2; exit 1; }
 
-# 同梱したアーカイブを照合してから展開する。ライブラリのソースをネットワークから取得しない。
-(cd "$packages" && shasum -a 256 -c SSH-SHA256SUMS)
+# 通常のXcodeビルドはソースを使わない。再生成する場合だけ、保管先のアーカイブを照合する。
+if [[ ! -d $source_dir ]]; then
+    echo "SSH source archive directory not found: $source_dir" >&2
+    echo "Set INSTERM_SSH_SOURCE_DIR to the archive directory described in Packages/README.md." >&2
+    exit 1
+fi
+source_dir=$(cd "$source_dir" && pwd)
+(cd "$source_dir" && shasum -a 256 -c "$packages/SSH-SHA256SUMS")
 work=$(mktemp -d "${TMPDIR:-/tmp}/insterm-ssh-build.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 export ZERO_AR_DATE=1
@@ -21,8 +28,8 @@ build_slice() (
     sdkroot=$(xcrun --sdk "$sdk" --show-sdk-path)
     clang=$(xcrun --sdk "$sdk" --find clang)
     mkdir -p "$slice"
-    tar -xf "$packages/OpenSSL/Vendor/openssl-$openssl_version.tar.gz" -C "$slice"
-    tar -xf "$packages/libssh2/Vendor/libssh2-$libssh2_revision.tar.gz" -C "$slice"
+    tar -xf "$source_dir/OpenSSL/Vendor/openssl-$openssl_version.tar.gz" -C "$slice"
+    tar -xf "$source_dir/libssh2/Vendor/libssh2-$libssh2_revision.tar.gz" -C "$slice"
 
     cd "$slice/openssl-$openssl_version"
     # 共通のC実装を使うことで、Appleのリンカーが警告していたARM64アセンブリのデバッグ情報を生成しない。

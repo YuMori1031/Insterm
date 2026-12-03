@@ -73,3 +73,7 @@ fastlane/test_output
 ### direnv ###
 .envrc
 .env
+
+# SSH source archives are stored outside the repository.
+/Packages/libssh2/Vendor/*.tar.gz
+/Packages/OpenSSL/Vendor/*.tar.gz
