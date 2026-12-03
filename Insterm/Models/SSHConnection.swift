@@ -1,7 +1,7 @@
 import CryptoKit
 import Darwin
 import Foundation
-import libssh2
+import CLibSSH2
 
 // libssh2のセッションとソケットは専用キューで直列に扱う。UIのメインスレッドでは待機しない。
 final class SSHConnection: SSHSession, @unchecked Sendable {
@@ -18,9 +18,10 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
     private var readTimer: DispatchSourceTimer?
     private var output: AsyncThrowingStream<[UInt8], Error>.Continuation?
 
+    // ホスト鍵はアプリで保存し、この接続試行で照合する指紋を読み取る。
     @MainActor
     static func connect(_ credentials: SSHSetupModel) async throws -> SSHConnection {
-        // 初回接続の承認と再接続で使う設定。保存した指紋はユーザー認証の前に照合する。
+        guard (1...65535).contains(credentials.port) else { throw SSHSessionError.invalidPort }
         let fingerprint = UserDefaults.standard.string(forKey: credentials.hostKeyID)
         let connection = SSHConnection()
         return try await withTaskCancellationHandler {
