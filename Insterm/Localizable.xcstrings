@@ -41,6 +41,16 @@
         }
       }
     },
+    "Authentication Method" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "認証方式"
+          }
+        }
+      }
+    },
     "Authentication with host failed." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -58,6 +68,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接続をキャンセル"
+          }
+        }
+      }
+    },
+    "Change Private Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵を変更"
+          }
+        }
+      }
+    },
+    "Choose a private key to connect." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続するには秘密鍵を選択してください。"
+          }
+        }
+      }
+    },
+    "Choose Private Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵を選択"
           }
         }
       }
@@ -235,6 +275,16 @@
         }
       }
     },
+    "Key Passphrase (Optional)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鍵のパスフレーズ（任意）"
+          }
+        }
+      }
+    },
     "Library" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -296,6 +346,26 @@
         }
       }
     },
+    "Public Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開鍵"
+          }
+        }
+      }
+    },
+    "Public key authentication failed. Check the key and passphrase." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開鍵認証に失敗しました。秘密鍵とパスフレーズを確認してください。"
+          }
+        }
+      }
+    },
     "Remote Access" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -303,6 +373,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リモートアクセス"
+          }
+        }
+      }
+    },
+    "Choose a private key in OpenSSH or PEM format." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenSSHまたはPEM形式の秘密鍵を選択してください。"
           }
         }
       }
@@ -363,6 +443,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "端末の文字サイズ"
+          }
+        }
+      }
+    },
+    "The private key file could not be read." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵ファイルを読み込めませんでした。"
+          }
+        }
+      }
+    },
+    "The connection to the server timed out. Check your network and the server address and port." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーへの接続がタイムアウトしました。ネットワークと接続先のアドレス・ポートを確認してください。"
+          }
+        }
+      }
+    },
+    "The server was reached, but SSH key exchange timed out." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーには到達しましたが、SSHの鍵交換がタイムアウトしました。"
           }
         }
       }

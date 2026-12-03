@@ -7,3 +7,4 @@
 */
 
 NSUserTrackingUsageDescription = "If you allow it, it will be used to serve you personalized ads.";
+NSLocalNetworkUsageDescription = "Insterm uses the local network to connect to SSH servers on your network.";

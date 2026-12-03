@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Insterm uses the local network to connect to SSH servers on your network.</string>
+
 	<key>GADApplicationIdentifier</key>
 	<string>${ADMOB_ID}</string>
 	<key>GADBannerIdentifier</key>

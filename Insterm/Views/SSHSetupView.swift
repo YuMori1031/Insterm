@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 // 接続先と認証情報を入力し、ホスト鍵の確認と認証結果を画面に反映する。
 // 認証が成功した接続を端末画面に渡す。対話シェルの開始は端末画面が担当する。
@@ -14,7 +15,17 @@ struct SSHSetupView: View {
     @State private var port: String = "22"
     @State private var username: String = ""
     @State private var password: String = ""
-    @State private var connection: SSHConnection?
+    @State private var authenticationMethod: AuthenticationMethod = .password
+    // 鍵は設定画面のメモリに保持する。読み込んだ秘密鍵のURLや内容は設定に書き込まない。
+    @State private var importedKey: (name: String, data: Data)?
+    @State private var keyPassphrase = ""
+    @State private var isImportingKey = false
+    @State private var keyImportError: String?
+
+    private enum AuthenticationMethod: Hashable {
+        case password, publicKey
+    }
+    @State private var connection: (any SSHSession)?
     @State private var isShowingTerminal = false
     @State private var isShowingPassword: Bool = false
     @State private var showAlert = false
@@ -26,7 +37,7 @@ struct SSHSetupView: View {
     @State private var pendingHost: (credentials: SSHSetupModel, fingerprint: String)?
     
     private enum Field: Hashable {
-        case hostname, port, username, password
+        case hostname, port, username, password, passphrase
     }
     
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -132,12 +143,40 @@ struct SSHSetupView: View {
                             validationMessage("Enter a username.")
                         }
                     }
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Password")
-                            .accessibilityHidden(true)
-                        passwordField
-                        if didAttemptConnection && password.isEmpty {
-                            validationMessage("Enter a password.")
+                    Picker("Authentication Method", selection: $authenticationMethod) {
+                        Text("Password").tag(AuthenticationMethod.password)
+                        Text("Public Key").tag(AuthenticationMethod.publicKey)
+                    }
+                    .onChange(of: authenticationMethod) {
+                        // 方式変更で隠れたパスワード欄に、キーボードのフォーカスを残さない。
+                        focusedField = nil
+                    }
+                    if authenticationMethod == .password {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Password")
+                                .accessibilityHidden(true)
+                            passwordField
+                            if didAttemptConnection && password.isEmpty {
+                                validationMessage("Enter a password.")
+                            }
+                        }
+                    } else {
+                        Button {
+                            focusedField = nil
+                            isImportingKey = true
+                        } label: {
+                            Text(importedKey == nil ? "Choose Private Key" : "Change Private Key")
+                        }
+                        if let importedKey {
+                            Text(importedKey.name)
+                            SecureField("Key Passphrase (Optional)", text: $keyPassphrase)
+                                .focused($focusedField, equals: .passphrase)
+                                .submitLabel(.done)
+                        }
+                        if let keyImportError {
+                            Text(keyImportError).font(.footnote).foregroundStyle(.red)
+                        } else if didAttemptConnection && importedKey == nil {
+                            validationMessage("Choose a private key to connect.")
                         }
                     }
                 }
@@ -186,6 +225,18 @@ struct SSHSetupView: View {
                             .padding(.trailing)
                     }
                 }
+            }
+        }
+        .fileImporter(isPresented: $isImportingKey, allowedContentTypes: [.item]) { result in
+            do {
+                let url = try result.get()
+                let data = try OpenSSHClientKey.read(from: url)
+                importedKey = (url.lastPathComponent, data)
+                // 鍵の差し替え後に、前の鍵のパスフレーズを新しい鍵へ使わないよう入力を消す。
+                keyPassphrase = ""
+                keyImportError = nil
+            } catch {
+                keyImportError = error.localizedDescription
             }
         }
         .preference(key: HideBannerForEditingKey.self, value: isEditingInCompactHeight)
@@ -238,12 +289,21 @@ struct SSHSetupView: View {
                 focusedField = .username
                 return
             }
-            guard !password.isEmpty else {
-                focusedField = .password
-                return
+            // 選択中の認証情報を確定させる。初回のホスト鍵承認後も同じ値で再接続する。
+            let authentication: SSHSetupModel.Authentication
+            switch authenticationMethod {
+            case .password:
+                guard !password.isEmpty else {
+                    focusedField = .password
+                    return
+                }
+                authentication = .password(password)
+            case .publicKey:
+                guard let importedKey else { return }
+                authentication = .fileKey(importedKey.data, passphrase: keyPassphrase)
             }
             focusedField = nil
-            connectToSSH(SSHSetupModel(hostname: hostname, port: portNumber, username: username, password: password))
+            connectToSSH(SSHSetupModel(hostname: hostname, port: portNumber, username: username, authentication: authentication))
         } label: {
             Text("Connect")
                 .frame(maxWidth: .infinity)

@@ -71,7 +71,7 @@ struct SSHTerminalView: View {
 // UIKitで動くSwiftTermをSwiftUIに組み込む。
 // ビュー生成時にシェルを開始し、SwiftUIの再描画では接続を作り直さず、ビューの破棄時に停止する。
 struct UIKitSSHTerminalViewWrapper: UIViewRepresentable {
-    var connection: SSHConnection
+    var connection: any SSHSession
     @Binding var textSize: CGFloat
     var didEnd: (Error?) -> Void
 
@@ -101,13 +101,13 @@ struct UIKitSSHTerminalViewWrapper: UIViewRepresentable {
 // SwiftTermの入力とリサイズをSSHへ送り、SSHの出力をSwiftTermに渡す。
 // 画面の初期レイアウトでサイズがまだ得られない場合は80列×24行で開始する。
 class UIKitSSHTerminalView: TerminalView, TerminalViewDelegate {
-    private let connection: SSHConnection
+    private let connection: any SSHSession
     private var sessionTask: Task<Void, Never>?
     private var columns = 80
     private var rows = 24
     var onPinchScale: ((CGFloat) -> Void)?
 
-    init(connection: SSHConnection, frame: CGRect) {
+    init(connection: any SSHSession, frame: CGRect) {
         self.connection = connection
         super.init(frame: frame)
         terminalDelegate = self
