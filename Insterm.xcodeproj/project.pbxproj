@@ -7,15 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		ACE046000000000000000002 /* libssh2 LICENSE in Copy Files */ = {isa = PBXBuildFile; fileRef = ACE046000000000000000004 /* libssh2 LICENSE */; };
-		ACE046000000000000000003 /* OpenSSL LICENSE in Copy Files */ = {isa = PBXBuildFile; fileRef = ACE046000000000000000005 /* OpenSSL LICENSE */; };
+		ACE050000000000000000004 /* NativeTerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE050000000000000000003 /* NativeTerminalView.swift */; };
+		ACE050000000000000000002 /* TerminalScreenModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE050000000000000000001 /* TerminalScreenModel.swift */; };
 		ACE042000000000000000009 /* OpenSSL in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000008 /* OpenSSL */; };
-		ACE042000000000000000001 /* SSHConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000002 /* SSHConnection.swift */; };
+		ACE042000000000000000001 /* SSHConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000002 /* SSHConnectionModel.swift */; };
 		ACE042000000000000000004 /* libssh2 in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000003 /* libssh2 */; };
 		ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = ACE034000000000000000001 /* GoogleUserMessagingPlatform */; };
 		1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */; };
-		132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 132495362BB5667100B7C1A3 /* SwiftTerm */; };
-		1335F7712B78368C004BDECA /* NavigationBackButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1335F7702B78368C004BDECA /* NavigationBackButton.swift */; };
 		135823D72B184DEC00C91BFA /* SSHSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135823D62B184DEC00C91BFA /* SSHSetupView.swift */; };
 		1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1362C8982B8E7DC60010CDA6 /* ContentModel.swift */; };
 		137A2F472B4C8819001BA0E4 /* SSHTerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 137A2F462B4C8819001BA0E4 /* SSHTerminalView.swift */; };
@@ -29,7 +27,6 @@
 		20A3FB0C29369E59008E5FBB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20A3FB0B29369E59008E5FBB /* Assets.xcassets */; };
 		8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */; };
 		8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339442BDF7928000E58FD /* InfoPlist.strings */; };
-		AC641E842D67D22A00B6D3D9 /* UINavigationController+Gesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC641E832D67D22A00B6D3D9 /* UINavigationController+Gesture.swift */; };
 		AC9021152F136654005B4DB7 /* LicenseList in Frameworks */ = {isa = PBXBuildFile; productRef = AC9021142F136654005B4DB7 /* LicenseList */; };
 		DB750A622AF2E0D700F7E8E5 /* InstermApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */; };
 		DB750A642AF2E0E300F7E8E5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A632AF2E0E300F7E8E5 /* ContentView.swift */; };
@@ -56,32 +53,10 @@
 		};
 /* End PBXContainerItemProxy section */
 
-/* Begin PBXCopyFilesBuildPhase section */
-		ACE046000000000000000006 /* Copy libssh2 LICENSE */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = Licenses/libssh2;
-			dstSubfolderSpec = 7;
-			files = (ACE046000000000000000002 /* libssh2 LICENSE in Copy Files */,);
-			name = "Copy libssh2 LICENSE";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		ACE046000000000000000007 /* Copy OpenSSL LICENSE */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = Licenses/OpenSSL;
-			dstSubfolderSpec = 7;
-			files = (ACE046000000000000000003 /* OpenSSL LICENSE in Copy Files */,);
-			name = "Copy OpenSSL LICENSE";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
-		ACE046000000000000000004 /* libssh2 LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; name = "libssh2 LICENSE"; path = Packages/libssh2/LICENSE; sourceTree = SOURCE_ROOT; };
-		ACE046000000000000000005 /* OpenSSL LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; name = "OpenSSL LICENSE"; path = Packages/OpenSSL/LICENSE; sourceTree = SOURCE_ROOT; };
-		ACE042000000000000000002 /* SSHConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConnection.swift; sourceTree = "<group>"; };
-		1335F7702B78368C004BDECA /* NavigationBackButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationBackButton.swift; sourceTree = "<group>"; };
+		ACE050000000000000000003 /* NativeTerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTerminalView.swift; sourceTree = "<group>"; };
+		ACE050000000000000000001 /* TerminalScreenModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalScreenModel.swift; sourceTree = "<group>"; };
+		ACE042000000000000000002 /* SSHConnectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConnectionModel.swift; sourceTree = "<group>"; };
 		135823D62B184DEC00C91BFA /* SSHSetupView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SSHSetupView.swift; sourceTree = "<group>"; };
 		1362C8982B8E7DC60010CDA6 /* ContentModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentModel.swift; sourceTree = "<group>"; };
 		137A2F462B4C8819001BA0E4 /* SSHTerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTerminalView.swift; sourceTree = "<group>"; };
@@ -100,7 +75,6 @@
 		8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		8DB339452BDF7928000E58FD /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		8DB339472BDF796C000E58FD /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		AC641E832D67D22A00B6D3D9 /* UINavigationController+Gesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UINavigationController+Gesture.swift"; sourceTree = "<group>"; };
 		DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InstermApp.swift; sourceTree = "<group>"; };
 		DB750A632AF2E0E300F7E8E5 /* ContentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -119,7 +93,6 @@
 				ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */,
 				1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */,
 				AC9021152F136654005B4DB7 /* LicenseList in Frameworks */,
-				132495372BB5667100B7C1A3 /* SwiftTerm in Frameworks */,
 				ACE042000000000000000004 /* libssh2 in Frameworks */,
 				ACE042000000000000000009 /* OpenSSL in Frameworks */,
 			);
@@ -142,21 +115,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		1335F76B2B782319004BDECA /* Extension */ = {
-			isa = PBXGroup;
-			children = (
-				AC641E832D67D22A00B6D3D9 /* UINavigationController+Gesture.swift */,
-			);
-			path = Extension;
-			sourceTree = "<group>";
-		};
 		1362C8862B8D2AF90010CDA6 /* Models */ = {
 			isa = PBXGroup;
 			children = (
 				1362C8982B8E7DC60010CDA6 /* ContentModel.swift */,
 				138032B02B9512B30014E9EA /* AppInfoModel.swift */,
 				139E261B2BB214D80047C294 /* SSHSetupModel.swift */,
-				ACE042000000000000000002 /* SSHConnection.swift */,
+				ACE042000000000000000002 /* SSHConnectionModel.swift */,
+				ACE050000000000000000001 /* TerminalScreenModel.swift */,
 				13B935AA2BC9DD0B009D2949 /* SSHTerminalModel.swift */,
 				1387E5382BCDC6ED00191CE0 /* AdmobBannerModel.swift */,
 			);
@@ -170,17 +136,10 @@
 				138032B22B9512FF0014E9EA /* AppInfoView.swift */,
 				135823D62B184DEC00C91BFA /* SSHSetupView.swift */,
 				137A2F462B4C8819001BA0E4 /* SSHTerminalView.swift */,
+				ACE050000000000000000003 /* NativeTerminalView.swift */,
 				1387E53A2BCDC76300191CE0 /* AdmobBannerView.swift */,
 			);
 			path = Views;
-			sourceTree = "<group>";
-		};
-		1387E5352BC9E46200191CE0 /* Modifiers */ = {
-			isa = PBXGroup;
-			children = (
-				1335F7702B78368C004BDECA /* NavigationBackButton.swift */,
-			);
-			path = Modifiers;
 			sourceTree = "<group>";
 		};
 		20A3FAF629369E56008E5FBB = {
@@ -209,8 +168,6 @@
 				DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */,
 				1362C8862B8D2AF90010CDA6 /* Models */,
 				1362C88C2B8D2CDB0010CDA6 /* Views */,
-				1387E5352BC9E46200191CE0 /* Modifiers */,
-				1335F76B2B782319004BDECA /* Extension */,
 				7044394D2D1D278B007623F5 /* Config */,
 				13893B8D2B3902C90037F0E7 /* LaunchScreen.storyboard */,
 				20A3FB0B29369E59008E5FBB /* Assets.xcassets */,
@@ -266,8 +223,7 @@
 				20A3FAFB29369E56008E5FBB /* Sources */,
 				20A3FAFC29369E56008E5FBB /* Frameworks */,
 				20A3FAFD29369E56008E5FBB /* Resources */,
-				ACE046000000000000000006 /* Copy libssh2 LICENSE */,
-				ACE046000000000000000007 /* Copy OpenSSL LICENSE */,
+				ACE050000000000000000005 /* Embed License Resources */,
 			);
 			buildRules = (
 			);
@@ -275,7 +231,6 @@
 			);
 			name = Insterm;
 			packageProductDependencies = (
-				132495362BB5667100B7C1A3 /* SwiftTerm */,
 				ACE042000000000000000003 /* libssh2 */,
 				ACE042000000000000000008 /* OpenSSL */,
 				ACE034000000000000000001 /* GoogleUserMessagingPlatform */,
@@ -356,7 +311,6 @@
 			);
 			mainGroup = 20A3FAF629369E56008E5FBB;
 			packageReferences = (
-				132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
 				ACE042000000000000000005 /* XCLocalSwiftPackageReference "Packages/libssh2" */,
 				ACE046000000000000000001 /* XCLocalSwiftPackageReference "Packages/OpenSSL" */,
 				ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
@@ -379,7 +333,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				ACE042000000000000000006 /* Licenses in Resources */,
+
 				DB750A752AF2F47200F7E8E5 /* Preview Assets.xcassets in Resources */,
 				13893B8E2B3902C90037F0E7 /* LaunchScreen.storyboard in Resources */,
 				8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */,
@@ -404,23 +358,45 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		ACE050000000000000000005 /* Embed License Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/Packages/libssh2/LICENSE",
+				"$(SRCROOT)/Packages/OpenSSL/LICENSE",
+				"$(PROJECT_FILE_PATH)/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+			);
+			name = "Embed License Resources";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Licenses/libssh2/LICENSE",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Licenses/OpenSSL/LICENSE",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Licenses/Package.resolved",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\n# Use the upstream LICENSE files from the local packages as the single source.\nmkdir -p \"$(dirname \"$SCRIPT_OUTPUT_FILE_0\")\" \"$(dirname \"$SCRIPT_OUTPUT_FILE_1\")\"\ncp \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"\ncp \"$SCRIPT_INPUT_FILE_1\" \"$SCRIPT_OUTPUT_FILE_1\"\n# Match generated license entries against the resolved dependency graph.\ncp \"$SCRIPT_INPUT_FILE_2\" \"$SCRIPT_OUTPUT_FILE_2\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		20A3FAFB29369E56008E5FBB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				1387E53B2BCDC76300191CE0 /* AdmobBannerView.swift in Sources */,
-				AC641E842D67D22A00B6D3D9 /* UINavigationController+Gesture.swift in Sources */,
 				138032B12B9512B30014E9EA /* AppInfoModel.swift in Sources */,
 				138032B32B9512FF0014E9EA /* AppInfoView.swift in Sources */,
 				137A2F472B4C8819001BA0E4 /* SSHTerminalView.swift in Sources */,
-				1335F7712B78368C004BDECA /* NavigationBackButton.swift in Sources */,
+				ACE050000000000000000004 /* NativeTerminalView.swift in Sources */,
+				ACE050000000000000000002 /* TerminalScreenModel.swift in Sources */,
 				13B935AB2BC9DD0B009D2949 /* SSHTerminalModel.swift in Sources */,
 				1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */,
 				DB750A642AF2E0E300F7E8E5 /* ContentView.swift in Sources */,
 				135823D72B184DEC00C91BFA /* SSHSetupView.swift in Sources */,
 				139E261C2BB214D80047C294 /* SSHSetupModel.swift in Sources */,
-				ACE042000000000000000001 /* SSHConnection.swift in Sources */,
+				ACE042000000000000000001 /* SSHConnectionModel.swift in Sources */,
 				DB750A622AF2E0D700F7E8E5 /* InstermApp.swift in Sources */,
 				1387E5392BCDC6ED00191CE0 /* AdmobBannerModel.swift in Sources */,
 			);
@@ -608,7 +584,6 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "If you allow it, it will be used to serve you personalized ads.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -616,10 +591,6 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.3;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -647,7 +618,6 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "If you allow it, it will be used to serve you personalized ads.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -655,10 +625,6 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 2.0.3;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -678,13 +644,9 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.InstermTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -699,10 +661,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.InstermTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -718,13 +677,9 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.InstermUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -738,10 +693,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.InstermUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -812,14 +764,6 @@
 				minimumVersion = 13.13.0;
 			};
 		};
-		132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/migueldeicaza/SwiftTerm.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.99.4;
-			};
-		};
 		AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/cybozu/LicenseList.git";
@@ -853,11 +797,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
-		};
-		132495362BB5667100B7C1A3 /* SwiftTerm */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 132495352BB5667100B7C1A3 /* XCRemoteSwiftPackageReference "SwiftTerm" */;
-			productName = SwiftTerm;
 		};
 		AC9021142F136654005B4DB7 /* LicenseList */ = {
 			isa = XCSwiftPackageProductDependency;

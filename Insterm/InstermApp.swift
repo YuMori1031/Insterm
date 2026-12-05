@@ -30,25 +30,62 @@ struct InstermApp: App {
 // ナビゲーションと広告をウインドウごとに管理する。
 private struct InstermRootView: View {
     let canDisplayAds: Bool
-    @State private var hideBannerForEditing = false
+    @State private var hideBanner = false
 
     var body: some View {
         VStack(spacing: 0) {
-            // バナーをナビゲーションの外に置き、タイトルより上に表示する。
-            if canDisplayAds {
-                AdmobBannerView(isSuppressed: hideBannerForEditing)
-            }
+            // バナーとナビゲーションを縦に並べ、遅れて届いた広告もタイトルより上に置く。
+            banner
             ContentView()
         }
-        .onPreferenceChange(HideBannerForEditingKey.self) {
-            hideBannerForEditing = $0
+        .onPreferenceChange(HideBannerKey.self) {
+            hideBanner = $0
         }
+    }
+
+    @ViewBuilder
+    private var banner: some View {
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-simulate-delayed-banner-for-ui-tests") {
+            DelayedBannerForUITests(isSuppressed: hideBanner)
+        } else if canDisplayAds {
+            AdmobBannerView(isSuppressed: hideBanner)
+        }
+        #else
+        if canDisplayAds {
+            AdmobBannerView(isSuppressed: hideBanner)
+        }
+        #endif
     }
 }
 
-// SSH設定からウインドウのルートへ、編集中だけ広告枠を詰める指示を伝える。
-// 設定画面がスタックから外れると既定値に戻るため、復帰時に表示状態を持ち越さない。
-struct HideBannerForEditingKey: PreferenceKey {
+#if DEBUG && targetEnvironment(simulator)
+// 配信や同意画面に依存せず、起動後に高さゼロの枠へバナーが届く流れを再現する。
+private struct DelayedBannerForUITests: View {
+    let isSuppressed: Bool
+    @State private var hasLoaded = false
+
+    var body: some View {
+        Group {
+            if hasLoaded && !isSuppressed {
+                Text("Test banner").frame(maxWidth: .infinity, minHeight: 100)
+            } else {
+                Color.clear.frame(height: 0)
+            }
+        }
+        .task {
+            do {
+                try await Task.sleep(for: .seconds(2))
+                hasLoaded = true
+            } catch {}
+        }
+    }
+}
+#endif
+
+// SSH設定の狭い画面での入力中と、ターミナル画面の表示中はルートの広告枠を閉じる。
+// 画面がスタックから外れると既定値に戻るため、復帰時に表示状態を持ち越さない。
+struct HideBannerKey: PreferenceKey {
     static let defaultValue = false
 
     static func reduce(value: inout Bool, nextValue: () -> Bool) {
@@ -104,4 +141,10 @@ final class AdvertisingConsent: ObservableObject {
         }
         canDisplayAds = consent.canRequestAds
     }
+}
+
+
+#Preview("アプリのルートと広告枠") {
+    InstermRootView(canDisplayAds: true)
+        .environmentObject(AdvertisingConsent())
 }

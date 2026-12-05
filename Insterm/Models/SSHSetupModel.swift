@@ -1,3 +1,10 @@
+//
+//  SSHSetupModel.swift
+//  Insterm
+//
+//  Created by Yusuke Mori on 2024/12/27.
+//
+
 import Foundation
 
 // 設定画面の入力を接続ボタンを押した時点でまとめた値。
@@ -63,6 +70,7 @@ enum OpenSSHClientKey {
 enum SSHSessionError: LocalizedError {
     case invalidPort, authorizationFailed, hostKeyChanged, disconnected, timedOut
     case tcpConnectionTimedOut, handshakeTimedOut
+    case handshakeFailed(Int32), channelReadFailed(Int32), remoteShellClosed
     case untrustedHost(String), ptyRejected, shellRejected, fileKeyAuthenticationFailed
 
     var errorDescription: String? {
@@ -76,6 +84,12 @@ enum SSHSessionError: LocalizedError {
             return String(localized: "The connection to the server timed out. Check your network and the server address and port.")
         case .handshakeTimedOut:
             return String(localized: "The server was reached, but SSH key exchange timed out.")
+        case .handshakeFailed(let code):
+            return String(localized: "SSH negotiation failed before authentication (code \(Int(code))).")
+        case .channelReadFailed(let code):
+            return String(localized: "The SSH channel stopped receiving data (code \(Int(code))).")
+        case .remoteShellClosed:
+            return String(localized: "The remote shell ended after authentication.")
         case .timedOut: return String(localized: "The SSH request timed out.")
         case .untrustedHost: return String(localized: "Verify the server host key before connecting.")
         case .ptyRejected: return String(localized: "The server rejected the PTY request.")

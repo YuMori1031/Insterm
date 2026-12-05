@@ -9,6 +9,7 @@ import SwiftUI
 import WebKit
 import LicenseList
 
+// アプリのバージョン、サポート情報、ライセンスおよび広告のプライバシー設定をまとめる。
 struct AppInfoView: View {
     @EnvironmentObject private var advertising: AdvertisingConsent
     @State private var privacyError = false
@@ -65,7 +66,6 @@ struct AppInfoView: View {
                     }
                 }
             }
-            .navigationBackButton()
             .navigationBarTitle(String(localized: "About App"), displayMode: .inline)
             .listStyle(GroupedListStyle())
             .alert("Could not open ad privacy options.", isPresented: $privacyError) {
@@ -94,21 +94,35 @@ struct WebViewContainer: View {
 
     var body: some View {
         WebView(url: url)
-            .navigationBackButton()
             .navigationBarTitle(Text(title), displayMode: .inline)
     }
 }
 
 struct LibraryView: View {
+    // Package.resolvedのバージョンやハッシュは不要。表示の照合に使う取得元だけを読み取る。
+    private struct ResolvedPackages: Decodable {
+        struct Pin: Decodable {
+            let location: URL
+        }
+        let pins: [Pin]
+    }
+
+    private static func repositoryID(_ url: URL) -> String {
+        // 同じリポジトリが末尾の.gitや大文字・小文字の違いで除外されないようにする。
+        let repository = url.pathExtension.lowercased() == "git" ? url.deletingPathExtension() : url
+        return (repository.host ?? "").lowercased() + repository.path.lowercased()
+    }
+
     private var libraries: [Library] {
-        // LicenseListは解決済みのパッケージも列挙する。現行SwiftTermのiOS製品には
-        // 非Apple向けのPNG・CRC処理と、termcast用の引数パーサーは組み込まれない。
-        let swiftTermNonAppDependencies: Set<String> = [
-            "/rarestype/h", "/apple/swift-argument-parser", "/tayloraswift/swift-png"
-        ]
+        // LicenseListの生成元にはXcodeが過去に取得した依存が残ることがある。
+        // このビルドの固定ファイルを基準に、現在の依存に対応するライセンスだけを表示する。
+        let manifest = Bundle.main.url(forResource: "Package", withExtension: "resolved", subdirectory: "Licenses")
+        let resolved = manifest.flatMap { try? Data(contentsOf: $0) }
+            .flatMap { try? JSONDecoder().decode(ResolvedPackages.self, from: $0) }
+        let repositories = Set(resolved?.pins.map { Self.repositoryID($0.location) } ?? [])
         let automatic = Library.libraries.filter { library in
-            guard let url = library.url, url.host?.lowercased() == "github.com" else { return true }
-            return !swiftTermNonAppDependencies.contains(url.deletingPathExtension().path.lowercased())
+            guard let url = library.url else { return false }
+            return repositories.contains(Self.repositoryID(url))
         }
         // LicenseListはリモートのチェックアウトを読むため、Xcodeで同梱したローカル依存のLICENSEを補う。
         let local = [
@@ -126,14 +140,10 @@ struct LibraryView: View {
     var body: some View {
         VStack {
             List(libraries, id: \.name) { library in
-                NavigationLink(destination: VStack {
-                    LicenseView(library: library)
-                        .navigationBackButton()
-                }) {
+                NavigationLink(destination: LicenseView(library: library)) {
                     Text(library.name)
                 }
             }
-            .navigationBackButton()
             .navigationBarTitle(String(localized: "Library"), displayMode: .inline)
             .listStyle(GroupedListStyle())
         }
@@ -145,6 +155,27 @@ private func getAppVersion() -> String {
     return "Version \(versionNumber)"
 }
 
-#Preview {
-    AppInfoView().environmentObject(AdvertisingConsent())
+#Preview("このアプリについて") {
+    NavigationStack { AppInfoView() }
+        .environmentObject(AdvertisingConsent())
+}
+
+
+#Preview("ライブラリ") {
+    NavigationStack { LibraryView() }
+}
+
+// WebKitの表示確認に使うローカルページ。キャンバスから開発者サイトへの通信は発生しない。
+private let previewWebPage = URL(string: "data:text/html;charset=utf-8," +
+    "%3Cmeta%20name%3Dviewport%20content%3Dwidth%3Ddevice-width%3E%3Ch1%3EInsterm%3C%2Fh1%3E%3Cp%3EPreview%3C%2Fp%3E")!
+
+#Preview("Webページ") {
+    NavigationStack {
+        WebViewContainer(url: previewWebPage, title: "Insterm")
+    }
+}
+
+
+#Preview("WebView単体") {
+    WebView(url: previewWebPage)
 }

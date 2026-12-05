@@ -41,17 +41,34 @@ private struct LoadedAdmobBanner: View {
     @State private var hasLoadedAd = false
 
     var body: some View {
-        // 広告を取得済みでも、狭い画面でのSSH入力中は枠を閉じる。素材は保持して入力後に戻す。
-        let showsAd = hasLoadedAd && !isSuppressed
+        // 表示を抑制する画面では枠の高さをゼロにする。取得済みの広告は再表示に備えて保持する。
+        let showsAd = (hasLoadedAd || isPreview) && !isSuppressed
 
         // 高さが0の間もSDKのビューを保持し、読み込みや自動更新の結果を受け取る。
-        BannerView(adSize: adSize, hasLoadedAd: $hasLoadedAd)
+        bannerContent
             .frame(width: adSize.size.width, height: adSize.size.height)
             .frame(height: showsAd ? adSize.size.height : 0, alignment: .top)
             .clipped()
             .allowsHitTesting(showsAd)
             .accessibilityHidden(!showsAd)
             .frame(maxWidth: .infinity)
+    }
+
+    // キャンバスではSDKの通信を行わず、読み込み済み広告と同じ高さで枠を描画する。
+    private var isPreview: Bool {
+        ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+    }
+
+    @ViewBuilder
+    private var bannerContent: some View {
+        if isPreview {
+            Text(verbatim: "AdMob Preview")
+                .font(.caption)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.secondary.opacity(0.15))
+        } else {
+            BannerView(adSize: adSize, hasLoadedAd: $hasLoadedAd)
+        }
     }
 }
 
@@ -136,6 +153,16 @@ private final class AdmobBannerViewController: UIViewController, BannerViewDeleg
     }
 }
 
-#Preview {
-    AdmobBannerView()
+#Preview("広告バナー") {
+    VStack(spacing: 0) {
+        AdmobBannerView()
+        Color(uiColor: .systemGroupedBackground)
+    }
+}
+
+#Preview("広告を隠した状態") {
+    VStack(spacing: 0) {
+        AdmobBannerView(isSuppressed: true)
+        Color(uiColor: .systemGroupedBackground)
+    }
 }

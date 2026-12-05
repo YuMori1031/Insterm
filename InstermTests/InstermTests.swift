@@ -7,6 +7,9 @@
 
 import Foundation
 import XCTest
+
+import UIKit
+
 @testable import Insterm
 
 final class InstermTests: XCTestCase {
@@ -125,6 +128,7 @@ final class InstermTests: XCTestCase {
             throw XCTSkip("Run Scripts/test-ssh-regression.sh to start the local SSH server.")
         }
         let fixture = try JSONDecoder().decode(SSHFixture.self, from: Data(fixtureJSON.utf8))
+        let requiresLegacy = ProcessInfo.processInfo.environment["INSTERM_SSH_TEST_LEGACY"] == "1"
         func configuration(passphrase: String) -> SSHSetupModel {
             SSHSetupModel(hostname: "127.0.0.1", port: fixture.port, username: fixture.username,
                           authentication: .fileKey(fixture.key, passphrase: passphrase))
@@ -137,8 +141,16 @@ final class InstermTests: XCTestCase {
 
         // 初回接続では、未承認の鍵で認証を続けずサーバーの指紋を返す。
         defaults.removeObject(forKey: storageKey)
+        // 旧式だけを提示するサーバーは現行方式だけでは認証へ進めない。以後は本番と同じ自動再試行で検証する。
+        if requiresLegacy {
+            do {
+                let unexpected = try await SSHConnectionModel.connect(credentials, allowLegacyFallback: false)
+                unexpected.disconnect()
+                XCTFail("Legacy negotiation succeeded with fallback disabled.")
+            } catch SSHSessionError.handshakeFailed {}
+        }
         do {
-            let unexpected = try await SSHConnection.connect(credentials)
+            let unexpected = try await SSHConnectionModel.connect(credentials)
             unexpected.disconnect()
             XCTFail("An unverified host connected without approval.")
         } catch SSHSessionError.untrustedHost(let fingerprint) {
@@ -149,7 +161,7 @@ final class InstermTests: XCTestCase {
         // 同じ接続先に古い指紋が保存されている場合、初回の確認とは区別して拒否する。
         defaults.set("SHA256:previous-fixture-key", forKey: storageKey)
         do {
-            let unexpected = try await SSHConnection.connect(credentials)
+            let unexpected = try await SSHConnectionModel.connect(credentials)
             unexpected.disconnect()
             XCTFail("A host with a changed key was accepted.")
         } catch SSHSessionError.hostKeyChanged {}
@@ -157,24 +169,290 @@ final class InstermTests: XCTestCase {
         // ホストを信頼した後も、秘密鍵を復号できないパスフレーズでは認証できない。
         defaults.set(fixture.fingerprint, forKey: storageKey)
         do {
-            let unexpected = try await SSHConnection.connect(configuration(passphrase: "wrong-test-passphrase"))
+            let unexpected = try await SSHConnectionModel.connect(configuration(passphrase: "wrong-test-passphrase"))
             unexpected.disconnect()
             XCTFail("The encrypted key was accepted with a wrong passphrase.")
         } catch SSHSessionError.fileKeyAuthenticationFailed {}
 
         // 同じ鍵とサーバーで正しいパスフレーズが通ることまで確認し、接続障害による偽陽性を避ける。
-        let connection = try await SSHConnection.connect(credentials)
+        let connection = try await SSHConnectionModel.connect(credentials)
         defer { connection.disconnect() }
         let shell = try await connection.openShell(columns: 80, rows: 24)
         // 本番と同じチャネルに端末サイズの変更と入力を送り、サーバーが受け取った値を出力で照合する。
         connection.resize(columns: 101, rows: 31)
         connection.send(Array("insterm-test-input\n".utf8)[...])
         var output: [UInt8] = []
+
+        var prototype = TerminalScreenModel(columns: 101, rows: 31)
+
         for try await chunk in shell {
             output.append(contentsOf: chunk)
+
+            prototype.feed(chunk)
+
         }
+
+        // 実際のSSH出力も受信単位のまま端末の画面モデルに渡す。
+        let rendered = prototype.lines.map { $0.compactMap(\.text).joined() }.joined(separator: "\n")
+        XCTAssertTrue(rendered.contains("INPUT:insterm-test-input"), rendered)
+
         let transcript = String(decoding: output, as: UTF8.self)
         XCTAssertTrue(transcript.contains("PTY:31 101"), transcript)
         XCTAssertTrue(transcript.contains("INPUT:insterm-test-input"), transcript)
     }
+}
+
+extension InstermTests {
+    func testPrototypeTerminalDecodesFragmentedUTF8AndColorSequences() {
+        var screen = TerminalScreenModel(columns: 8, rows: 2)
+        let bytes = Array("\u{1B}[31m日A".utf8)
+        // SSHの受信境界が、制御列や日本語のUTF-8の途中に来ても同じ結果になる。
+        for byte in bytes { screen.feed([byte]) }
+        XCTAssertEqual(screen.lines[0][0].text, "日")
+        XCTAssertNil(screen.lines[0][1].text)
+        XCTAssertEqual(screen.lines[0][2].text, "A")
+        XCTAssertEqual(screen.lines[0][0].style.foreground, .indexed(1))
+        XCTAssertEqual(screen.cursor.column, 3)
+    }
+
+    func testPrototypeTerminalUpdatesLinesAndRestoresPrimaryScreen() {
+        var screen = TerminalScreenModel(columns: 8, rows: 3)
+        screen.feed("prompt\r\nstatus".utf8)
+        // カーソル位置指定と行末消去で、同じ行を短い内容に更新する。
+        screen.feed("\u{1B}[2;1HOK\u{1B}[K".utf8)
+        XCTAssertEqual(screen.lines[1].compactMap(\.text).joined(), "OK      ")
+
+        screen.feed("\u{1B}[?1049hfull".utf8)
+        XCTAssertTrue(screen.usesAlternateScreen)
+        XCTAssertEqual(screen.lines[0].compactMap(\.text).joined(), "full    ")
+        screen.resize(columns: 10, rows: 4)
+        screen.feed("\u{1B}[?1049l".utf8)
+        XCTAssertFalse(screen.usesAlternateScreen)
+        XCTAssertEqual(screen.lines[0].compactMap(\.text).joined(), "prompt    ")
+        XCTAssertEqual(screen.lines[1].compactMap(\.text).joined(), "OK        ")
+    }
+
+    func testPrototypeTerminalScrollsAndAnswersCursorQueries() {
+        var screen = TerminalScreenModel(columns: 8, rows: 2)
+        screen.feed("first\r\nsecond\r\nthird\u{1B}[6n".utf8)
+        XCTAssertEqual(screen.history.first?.compactMap(\.text).joined(), "first   ")
+        XCTAssertEqual(screen.lines[0].compactMap(\.text).joined(), "second  ")
+        XCTAssertEqual(screen.lines[1].compactMap(\.text).joined(), "third   ")
+        XCTAssertEqual(String(decoding: screen.takeResponses(), as: UTF8.self), "\u{1B}[2;6R")
+        XCTAssertTrue(screen.takeResponses().isEmpty)
+    }
+
+    func testPrototypeTerminalIgnoresUnsupportedControlStrings() {
+        var screen = TerminalScreenModel(columns: 16, rows: 2)
+        // OSCを途中で分け、本文や終端が画面へ漏れないことを確認する。
+        screen.feed("A\u{1B}]0;ignored".utf8)
+        screen.feed("\u{1B}\\B".utf8)
+        screen.feed(("\u{1B}[" + String(repeating: "1", count: 90) + "mC").utf8)
+        XCTAssertEqual(screen.lines[0].compactMap(\.text).joined(), "ABC             ")
+    }
+
+    // キーボードが画面を狭めても入力中のプロンプトを残し、押し出された行は読み返せるよう履歴に移す。
+    func testTerminalShrinkingKeepsPromptAndScrollback() {
+        var screen = TerminalScreenModel(columns: 20, rows: 4)
+        screen.feed("first\r\nsecond\r\nthird\r\n$ command".utf8)
+
+        screen.resize(columns: 20, rows: 2)
+
+        XCTAssertEqual(screen.cursor.row, 1)
+        XCTAssertEqual(screen.cursor.column, 9)
+        XCTAssertTrue(screen.lines[1].compactMap(\.text).joined().hasPrefix("$ command"))
+        XCTAssertEqual(screen.history.map { $0.compactMap(\.text).joined().trimmingCharacters(in: .whitespaces) },
+                       ["first", "second"])
+    }
+
+    // 1バイトずつ受信しても日本語を壊さず、接続中の設定切替後に未完データが混ざらないことを確かめる。
+    func testTerminalOutputEncodingPreservesSplitCharactersAndControlBytes() throws {
+        for encoding in [TerminalEncoding.shiftJIS, .eucJP] {
+            var decoder = TerminalOutputDecoder()
+            decoder.encoding = encoding
+            // SSHが1バイトずつ分けて届けても、日本語とANSI制御コードを元の順序で復元する。
+            let text = "\u{1B}[31m日本語\r\n"
+            let encoded = try XCTUnwrap(text.data(using: encoding.foundationEncoding))
+            let decoded = encoded.flatMap { decoder.decode([$0]) }
+            XCTAssertEqual(String(decoding: decoded, as: UTF8.self), text)
+
+            let partial = try XCTUnwrap("日".data(using: encoding.foundationEncoding)?.first)
+            XCTAssertTrue(decoder.decode([partial]).isEmpty)
+            decoder.encoding = .utf8
+            XCTAssertEqual(decoder.decode(Array("新".utf8)), Array("新".utf8))
+        }
+    }
+
+    @MainActor
+    func testPrototypeSurfaceRendersAndSendsTerminalInput() async throws {
+        let session = PrototypeTerminalSession()
+        let surface = NativeTerminalSurface(connection: session)
+        surface.frame = CGRect(x: 0, y: 0, width: 320, height: 240)
+        surface.layoutIfNeeded()
+        defer { surface.stop() }
+
+        surface.start { error in
+            if let error { XCTFail(error.localizedDescription) }
+        }
+        await fulfillment(of: [session.started], timeout: 5)
+        // UIKitの入力・削除をSSHに送る。改行はリモート端末のReturnとしてCRにする。
+        surface.insertText("pwd\n")
+        surface.deleteBackward()
+        XCTAssertEqual(session.sent, Array("pwd\r\u{7F}".utf8))
+        XCTAssertNotNil(session.dimensions)
+
+        // 同じセッションの出力が、実際のUIKit表示まで届くことを確認する。
+        session.output?.yield(Array("native terminal ready".utf8))
+        let textView = try XCTUnwrap(surface.subviews.compactMap { $0 as? UITextView }.first)
+        let deadline = ContinuousClock.now + .seconds(3)
+        while textView.text?.contains("native terminal ready") != true, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertTrue(textView.text?.contains("native terminal ready") == true)
+
+        // マウス選択の範囲だけがハイライトされ、Command+Cで同じ文字列がコピーされることを確認する。
+        let selected = (textView.text as NSString).range(of: "terminal")
+        guard selected.location != NSNotFound else {
+            XCTFail("The selected test output did not render.")
+            return
+        }
+        let originalColor = textView.textStorage.attribute(.backgroundColor, at: selected.location, effectiveRange: nil) as? UIColor
+        surface.setPointerSelection(selected)
+        XCTAssertEqual(textView.textStorage.attribute(.backgroundColor, at: selected.location, effectiveRange: nil) as? UIColor,
+                       UIColor.systemBlue)
+        let clipboard = UIPasteboard.general
+        let previousClipboardItems = clipboard.items
+        defer { clipboard.items = previousClipboardItems }
+        let inputForCopy = try XCTUnwrap(surface.subviews.compactMap { $0 as? UITextField }.first)
+        let copy = try XCTUnwrap(inputForCopy.keyCommands?.last { $0.input == "c" && $0.modifierFlags == .command })
+        XCTAssertTrue(UIApplication.shared.sendAction(try XCTUnwrap(copy.action), to: inputForCopy, from: copy, for: nil))
+        XCTAssertEqual(clipboard.string, "terminal")
+        // 指の長押しに対応する座標からも、同じ単語を選んでコピーできる。
+        let wordMiddle = try XCTUnwrap(textView.position(from: textView.beginningOfDocument,
+                                                        offset: selected.location + 3))
+        let caret = textView.caretRect(for: wordMiddle)
+        surface.selectWord(at: CGPoint(x: caret.midX, y: caret.midY))
+        surface.copyPointerSelection()
+        XCTAssertEqual(clipboard.string, "terminal")
+        // 開始・終了のハンドルを動かす処理で、選択範囲が広がり、その後に縮まる。
+        surface.moveSelectionBoundary(to: selected.location - 7, movesStart: true)
+        surface.copyPointerSelection()
+        XCTAssertEqual(clipboard.string, "native terminal")
+        surface.moveSelectionBoundary(to: selected.location - 1, movesStart: false)
+        surface.copyPointerSelection()
+        XCTAssertEqual(clipboard.string, "native")
+        surface.setPointerSelection(nil)
+        XCTAssertEqual(textView.textStorage.attribute(.backgroundColor, at: selected.location, effectiveRange: nil) as? UIColor,
+                       originalColor)
+
+
+        // 画面を超える改行の後も、スクロールの末尾に追従して入力位置が表示範囲に残る。
+        session.output?.yield(Array((String(repeating: "\r\n", count: 80) + "end of scrollback").utf8))
+        let scrollDeadline = ContinuousClock.now + .seconds(3)
+        while !textView.text.contains("end of scrollback"), ContinuousClock.now < scrollDeadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertTrue(textView.text.contains("end of scrollback"))
+        XCTAssertGreaterThan(textView.contentOffset.y, 0)
+        XCTAssertGreaterThanOrEqual(textView.contentOffset.y + textView.bounds.height, textView.contentSize.height - 1)
+
+        // サーバーから応答がない状態で、通常入力・Return・削除のいずれも履歴から直ちに復帰する。
+        let inputField = try XCTUnwrap(surface.subviews.compactMap { $0 as? UITextField }.first)
+        let inputActions: [() -> Void] = [
+            { surface.insertText("a") },
+            { _ = surface.textFieldShouldReturn(inputField) },
+            { surface.deleteBackward() }
+        ]
+        let expectedOffset = textView.contentOffset.y
+        for action in inputActions {
+            textView.setContentOffset(.zero, animated: false)
+            XCTAssertEqual(textView.contentOffset.y, 0)
+            action()
+            XCTAssertEqual(textView.contentOffset.y, expectedOffset, accuracy: 1)
+        }
+
+        // 特殊キーを通常のボタン操作として発火させ、SSHへ渡すバイト列と修飾キーの1回限りの動作を検証する。
+        func buttons(in view: UIView) -> [UIButton] {
+            view.subviews.flatMap { child in
+                if let button = child as? UIButton { return [button] }
+                return buttons(in: child)
+            }
+        }
+        func press(_ title: String) throws {
+            let button = try XCTUnwrap(buttons(in: surface).first { $0.configuration?.title == title })
+            button.sendActions(for: .touchUpInside)
+        }
+        let startOfKeys = session.sent.count
+        // 物理Tabのキーコマンドがフォーカス移動より優先され、画面上のTabと同じバイトを送る。
+        let hardwareTab = try XCTUnwrap(inputField.keyCommands?.last { $0.input == "\t" })
+        XCTAssertTrue(hardwareTab.wantsPriorityOverSystemBehavior)
+        XCTAssertTrue(UIApplication.shared.sendAction(try XCTUnwrap(hardwareTab.action), to: inputField, from: hardwareTab, for: nil))
+        try press("Tab")
+        try press("|")
+        try press("Ctrl")
+        surface.insertText("c")
+        surface.insertText("x")
+        try press("Alt")
+        surface.insertText("b")
+        surface.insertText("y")
+        try press("^]")
+        try press("^S")
+        try press("^Z")
+        XCTAssertEqual(Array(session.sent.dropFirst(startOfKeys)), [0x09, 0x09, 0x7C, 0x03, 0x78, 0x1B, 0x62, 0x79, 0x1D, 0x13, 0x1A])
+
+        // 同じ接続の描画済みテキストと、変更後の送受信に新設定が反映される。
+        var settings = TerminalSettings()
+        settings.foreground = .red
+        settings.background = .blue
+        settings.inputEncoding = .shiftJIS
+        settings.outputEncoding = .eucJP
+        surface.applySettings(settings)
+        surface.insertText("日")
+        let encodedInput = try XCTUnwrap("日".data(using: .shiftJIS))
+        XCTAssertEqual(Array(session.sent.suffix(encodedInput.count)), Array(encodedInput))
+
+        // 送信先の文字コードで表現できない入力は、別の文字へ置き換えてコマンドとして送らない。
+        var rejectedInput = false
+        surface.didRejectInput = { rejectedInput = true }
+        let beforeRejectedInput = session.sent
+        surface.insertText("😀")
+        XCTAssertTrue(rejectedInput)
+        XCTAssertEqual(session.sent, beforeRejectedInput)
+        let encodedOutput = try XCTUnwrap("\r\n確認".data(using: .japaneseEUC))
+        session.output?.yield(Array(encodedOutput))
+        let settingsDeadline = ContinuousClock.now + .seconds(3)
+        while !textView.text.contains("確認"), ContinuousClock.now < settingsDeadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertTrue(textView.text.contains("確認"))
+        XCTAssertEqual(textView.backgroundColor, UIColor(settings.background))
+        let earlierOutput = (textView.text as NSString).range(of: "end of scrollback")
+        if earlierOutput.location != NSNotFound {
+            XCTAssertEqual(textView.attributedText.attribute(.foregroundColor, at: earlierOutput.location,
+                                                             effectiveRange: nil) as? UIColor, UIColor(settings.foreground))
+        } else {
+            XCTFail("The existing terminal output should remain visible in the scrollback.")
+        }
+    }
+}
+
+// XCTestではソケットやサーバーを起動せず、端末ビューとSSHSessionの境界だけを検証する。
+@MainActor
+private final class PrototypeTerminalSession: SSHSession {
+    let started = XCTestExpectation(description: "Native terminal opened its shell")
+    var output: AsyncThrowingStream<[UInt8], Error>.Continuation?
+    var sent: [UInt8] = []
+    var dimensions: (Int, Int)?
+
+    func openShell(columns: Int, rows: Int) async throws -> AsyncThrowingStream<[UInt8], Error> {
+        dimensions = (columns, rows)
+        let (stream, continuation) = AsyncThrowingStream<[UInt8], Error>.makeStream()
+        output = continuation
+        started.fulfill()
+        return stream
+    }
+
+    func send(_ bytes: ArraySlice<UInt8>) { sent.append(contentsOf: bytes) }
+    func resize(columns: Int, rows: Int) { dimensions = (columns, rows) }
+    func disconnect() { output?.finish() }
 }

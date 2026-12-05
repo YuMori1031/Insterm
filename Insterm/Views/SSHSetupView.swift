@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 // 接続先と認証情報を入力し、ホスト鍵の確認と認証結果を画面に反映する。
 // 認証が成功した接続を端末画面に渡す。対話シェルの開始は端末画面が担当する。
 struct SSHSetupView: View {
+    @State private var formTopOffset: CGFloat = 0
     @State private var hostname: String = ""
     @State private var port: String = "22"
     @State private var username: String = ""
@@ -91,11 +92,37 @@ struct SSHSetupView: View {
                     Alert(title: Text("Connection Error"), message: Text(alertMessage), dismissButton: .default(Text("OK")))
                 }
             }
+            #if DEBUG && targetEnvironment(simulator)
+            .onAppear(perform: loadSimulatorTerminalFixture)
+            #endif
             .onDisappear {
                 // 画面を離れた接続試行から、遅れて画面遷移やエラーが発生しないようにする。
                 cancelConnection()
             }
     }
+
+    #if DEBUG && targetEnvironment(simulator)
+    private func loadSimulatorTerminalFixture() {
+        // シミュレータ用の使い捨て鍵をファイル選択の代わりに渡す。接続・ホスト鍵確認・認証は通常の画面を通す。
+        struct Fixture: Decodable {
+            let port: Int
+            let username: String
+            let key: Data
+            let passphrase: String
+        }
+
+        guard ProcessInfo.processInfo.arguments.contains("-seed-native-terminal-simulator-fixture"),
+              hostname.isEmpty,
+              let json = ProcessInfo.processInfo.environment["INSTERM_SSH_TEST_FIXTURE"],
+              let fixture = try? JSONDecoder().decode(Fixture.self, from: Data(json.utf8)) else { return }
+        hostname = "127.0.0.1"
+        port = String(fixture.port)
+        username = fixture.username
+        authenticationMethod = .publicKey
+        importedKey = ("Simulator fixture", fixture.key)
+        keyPassphrase = fixture.passphrase
+    }
+    #endif
 
     var formView: some View {
         VStack {
@@ -181,9 +208,11 @@ struct SSHSetupView: View {
                     }
                 }
             }
+            // 戻る際に広告枠が再表示されても、フォームの上端をナビゲーションバーの下端に揃える。
+            // 接続ボタンはフォームの外に置いたままにして、下端の位置は補正の影響を受けない。
+            .padding(.top, isEditingInCompactHeight ? 0 : formTopOffset)
             // 試行中の接続先と認証情報を保持する。キャンセルはフォーム外から操作できる。
             .disabled(connectionAttemptID != nil)
-            .navigationBackButton()
             .navigationBarTitle(String(localized: "SSH Setup"), displayMode: .inline)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -227,6 +256,11 @@ struct SSHSetupView: View {
                 }
             }
         }
+        .background {
+            NavigationBarLayoutView { offset in
+                if formTopOffset != offset { formTopOffset = offset }
+            }
+        }
         .fileImporter(isPresented: $isImportingKey, allowedContentTypes: [.item]) { result in
             do {
                 let url = try result.get()
@@ -239,7 +273,7 @@ struct SSHSetupView: View {
                 keyImportError = error.localizedDescription
             }
         }
-        .preference(key: HideBannerForEditingKey.self, value: isEditingInCompactHeight)
+        .preference(key: HideBannerKey.self, value: isEditingInCompactHeight)
     }
 
     private func validationMessage(_ message: LocalizedStringKey) -> some View {
@@ -252,9 +286,9 @@ struct SSHSetupView: View {
         HStack {
             Group {
                 if isShowingPassword {
-                    TextField("Password", text: $password, prompt: Text(verbatim: ""))
+                    TextField("Password", text: $password, prompt: Text(verbatim: "password"))
                 } else {
-                    SecureField("Password", text: $password, prompt: Text(verbatim: ""))
+                    SecureField("Password", text: $password, prompt: Text(verbatim: "password"))
                 }
             }
             .textInputAutocapitalization(.never)
@@ -303,7 +337,8 @@ struct SSHSetupView: View {
                 authentication = .fileKey(importedKey.data, passphrase: keyPassphrase)
             }
             focusedField = nil
-            connectToSSH(SSHSetupModel(hostname: hostname, port: portNumber, username: username, authentication: authentication))
+            connectToSSH(SSHSetupModel(hostname: hostname, port: portNumber, username: username,
+                                       authentication: authentication))
         } label: {
             Text("Connect")
                 .frame(maxWidth: .infinity)
@@ -340,7 +375,17 @@ struct SSHSetupView: View {
                 }
             }
             do {
-                let result = try await SSHConnection.connect(credentials)
+                let result: any SSHSession
+                #if DEBUG
+                // キャンバスから接続操作を試す場合は、入力検証を通過しても実ネットワークへ接続しない。
+                if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" {
+                    result = TerminalPreviewSession()
+                } else {
+                    result = try await SSHConnectionModel.connect(credentials)
+                }
+                #else
+                result = try await SSHConnectionModel.connect(credentials)
+                #endif
                 guard !Task.isCancelled, connectionAttemptID == attemptID else {
                     // キャンセルと接続成功が前後した場合は、端末を開かず成功した接続を閉じる。
                     result.disconnect()
@@ -373,6 +418,6 @@ struct SSHSetupView: View {
 
 }
      
-#Preview {
-    SSHSetupView()
+#Preview("SSH設定") {
+    NavigationStack { SSHSetupView() }
 }

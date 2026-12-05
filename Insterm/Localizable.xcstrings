@@ -1,32 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Ad Privacy Options" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "広告のプライバシー設定"
-          }
-        }
-      }
-    },
-    "Could not open ad privacy options." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "広告のプライバシー設定を開けませんでした。"
-          }
-        }
-      }
-    },
     "About App" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "このアプリについて"
+          }
+        }
+      }
+    },
+    "Ad Privacy Options" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "広告のプライバシー設定"
           }
         }
       }
@@ -62,6 +52,16 @@
         }
       }
     },
+    "Background Color" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景色"
+          }
+        }
+      }
+    },
     "Cancel Connection" : {
       "localizations" : {
         "ja" : {
@@ -78,6 +78,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "秘密鍵を変更"
+          }
+        }
+      }
+    },
+    "Choose a private key in OpenSSH or PEM format." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenSSHまたはPEM形式の秘密鍵を選択してください。"
           }
         }
       }
@@ -132,6 +142,16 @@
         }
       }
     },
+    "Copy" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー"
+          }
+        }
+      }
+    },
     "Could not connect to host." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -143,12 +163,12 @@
         }
       }
     },
-    "Decrease Text Size" : {
+    "Could not open ad privacy options." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字を小さくする"
+            "value" : "広告のプライバシー設定を開けませんでした。"
           }
         }
       }
@@ -213,6 +233,16 @@
         }
       }
     },
+    "Hide Keyboard" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードを閉じる"
+          }
+        }
+      }
+    },
     "Hide password" : {
       "localizations" : {
         "ja" : {
@@ -244,16 +274,6 @@
         }
       }
     },
-    "Increase Text Size" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文字を大きくする"
-          }
-        }
-      }
-    },
     "Information" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -261,6 +281,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "インフォメーション"
+          }
+        }
+      }
+    },
+    "Input Cannot Be Encoded" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力を変換できません"
+          }
+        }
+      }
+    },
+    "Input Encoding" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力文字コード"
           }
         }
       }
@@ -306,6 +346,16 @@
         }
       }
     },
+    "Output Encoding" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力文字コード"
+          }
+        }
+      }
+    },
     "Page not found" : {
       "localizations" : {
         "ja" : {
@@ -322,6 +372,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パスワード"
+          }
+        }
+      }
+    },
+    "Paste" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペースト"
           }
         }
       }
@@ -377,12 +437,23 @@
         }
       }
     },
-    "Choose a private key in OpenSSH or PEM format." : {
+    "Reset Terminal Settings" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenSSHまたはPEM形式の秘密鍵を選択してください。"
+            "value" : "ターミナル設定をリセット"
+          }
+        }
+      }
+    },
+    "Show Keyboard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードを表示"
           }
         }
       }
@@ -397,12 +468,12 @@
         }
       }
     },
-    "Reset Text Size" : {
+    "SSH negotiation failed before authentication (code %lld)." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字サイズをリセット"
+            "value" : "認証前のSSHネゴシエーションに失敗しました（コード %lld）。"
           }
         }
       }
@@ -437,22 +508,52 @@
         }
       }
     },
-    "Terminal Text Size" : {
+    "Terminal input" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "端末の文字サイズ"
+            "value" : "ターミナル入力"
           }
         }
       }
     },
-    "The private key file could not be read." : {
+    "Terminal output" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "秘密鍵ファイルを読み込めませんでした。"
+            "value" : "ターミナル出力"
+          }
+        }
+      }
+    },
+    "Terminal Settings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナル設定"
+          }
+        }
+      }
+    },
+    "Text Color" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字色"
+          }
+        }
+      }
+    },
+    "Text Size: %lld pt" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字サイズ：%lld pt"
           }
         }
       }
@@ -467,12 +568,32 @@
         }
       }
     },
-    "The server was reached, but SSH key exchange timed out." : {
+    "The private key file could not be read." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーには到達しましたが、SSHの鍵交換がタイムアウトしました。"
+            "value" : "秘密鍵ファイルを読み込めませんでした。"
+          }
+        }
+      }
+    },
+    "The remote shell ended after authentication." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "認証後、接続先のシェルが終了しました。"
+          }
+        }
+      }
+    },
+    "The selected input encoding does not support one or more characters." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択した入力文字コードで表現できない文字が含まれています。"
           }
         }
       }
@@ -503,6 +624,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバーがシェルの起動要求を拒否しました。"
+          }
+        }
+      }
+    },
+    "The server was reached, but SSH key exchange timed out." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーには到達しましたが、SSHの鍵交換がタイムアウトしました。"
+          }
+        }
+      }
+    },
+    "The SSH channel stopped receiving data (code %lld)." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSHチャネルの受信中に接続が終了しました（コード %lld）。"
           }
         }
       }
