@@ -2,23 +2,51 @@
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
-    echo "Usage: $0 <iOS Simulator UDID> [--all] [xcodebuild options]" >&2
+    echo "Usage: $0 <iOS Simulator UDID> [--all | --terminal-ui | --legacy] [xcodebuild options]" >&2
     exit 2
 fi
 
+script_path="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 simulator_id=$1
 shift
+required_test='InstermTests/testRSAAuthenticationAndHostKeyVerification()'
+test_description='RSA integration test'
 selection=(-only-testing:InstermTests/InstermTests/testRSAAuthenticationAndHostKeyVerification)
-if [[ ${1:-} == --all ]]; then
-    shift
-    # 機能の合否には起動速度の計測を含めない。
-    selection=(-only-testing:InstermTests -only-testing:InstermUITests
-        -skip-testing:InstermUITests/InstermUITests/testLaunchPerformance)
-fi
+run_all=false
+terminal_ui=false
+legacy=false
+execution_allowance=60
+case ${1:-} in
+    --all)
+        shift
+        run_all=true
+        # 第1段階では通常のアプリ操作と現行SSHを検証する。旧式SSH・対話UIは別のフィクスチャで後から実行する。
+        selection=(-only-testing:InstermTests -only-testing:InstermUITests
+            -skip-testing:InstermUITests/InstermUITests/testLaunchPerformance
+            -skip-testing:InstermUITests/InstermUITests/testNativeTerminalInteractsWithLocalSSH)
+        ;;
+    # 旧方式のみのサーバーを起動し、現行方式での拒否と自動再試行後の認証を同じフィクスチャで確認する。
+    --legacy)
+        shift
+        legacy=true
+        export TEST_RUNNER_INSTERM_SSH_TEST_LEGACY=1
+        ;;
+    # 実際のアプリからPTYを開いて操作するため、通常のライブラリ接続テストとは別に実行する。
+    --terminal-ui)
+        shift
+        terminal_ui=true
+        execution_allowance=180
+        required_test='InstermUITests/testNativeTerminalInteractsWithLocalSSH()'
+        test_description='Native terminal UI test'
+        selection=(-only-testing:InstermUITests/InstermUITests/testNativeTerminalInteractsWithLocalSSH)
+        export TEST_RUNNER_INSTERM_NATIVE_TERMINAL_UI_TEST=1
+        ;;
+esac
 cd "$(dirname "$0")/.."
 
 # 呼び出し側が保存先を指定した場合は、同じ結果バンドルを検証する。
 result_bundle=
+xcode_options=()
 next_is_result_path=false
 for option in "$@"; do
     if "$next_is_result_path"; then
@@ -26,6 +54,8 @@ for option in "$@"; do
         next_is_result_path=false
     elif [[ $option == -resultBundlePath ]]; then
         next_is_result_path=true
+    else
+        xcode_options+=("$option")
     fi
 done
 if "$next_is_result_path"; then
@@ -35,7 +65,6 @@ fi
 if [[ -z $result_bundle ]]; then
     result_dir=$(mktemp -d "${TMPDIR:-/tmp}/insterm-test-results.XXXXXX")
     result_bundle="$result_dir/InstermTests.xcresult"
-    set -- "$@" -resultBundlePath "$result_bundle"
 fi
 
 fixture_dir=$(mktemp -d /tmp/insterm-ssh-regression.XXXXXX)
@@ -54,7 +83,11 @@ trap 'exit 143' TERM
 # テスト鍵は毎回生成して終了時に破棄する。SSHサーバーはループバックだけで待ち受ける。
 passphrase=insterm-fixture-passphrase
 ssh-keygen -q -t rsa -b 3072 -N "$passphrase" -f "$fixture_dir/client"
-ssh-keygen -q -t ed25519 -N '' -f "$fixture_dir/host"
+if "$legacy"; then
+    ssh-keygen -q -t rsa -b 2048 -N '' -f "$fixture_dir/host"
+else
+    ssh-keygen -q -t ed25519 -N '' -f "$fixture_dir/host"
+fi
 port=$(python3 - <<'PY'
 import socket
 with socket.socket() as probe:
@@ -69,6 +102,34 @@ stty -echo
 IFS= read -r input || exit 1
 printf 'PTY:%s\nINPUT:%s\n' "$(stty size)" "$input"
 FIXTURE
+if "$terminal_ui"; then
+    # リモート入力をシェルとして解釈せず、検証対象の2コマンドと固定の応答だけを提供する。
+    cat > "$fixture_dir/shell-fixture" <<'FIXTURE'
+#!/bin/sh
+# sshdの既定ロケールに依存せず、Vimに日本語をUTF-8として読み込ませる。
+export LC_ALL=en_US.UTF-8
+sample="$(dirname "$0")/vim-sample.txt"
+printf 'Insterm Vim Fixture\n日本語の確認\n' > "$sample"
+stty icrnl echo
+printf 'Insterm terminal ready\n'
+while IFS= read -r input; do
+    case "$input" in
+        size) printf 'PTY: %s\n' "$(stty size)" ;;
+        vim)
+            /usr/bin/vim -Nu NONE -i NONE -n -M "$sample"
+            stty icrnl echo
+            printf 'Returned from Vim\n'
+            ;;
+        top)
+            /usr/bin/top -s 1 -n 5
+            stty icrnl echo
+            printf 'Returned from Top\n'
+            ;;
+        *) printf 'Input received: %s\n' "$input" ;;
+    esac
+done
+FIXTURE
+fi
 chmod 700 "$fixture_dir/shell-fixture"
 cat > "$fixture_dir/sshd_config" <<CONFIG
 Port $port
@@ -83,6 +144,11 @@ PubkeyAcceptedAlgorithms rsa-sha2-512,rsa-sha2-256
 ForceCommand $fixture_dir/shell-fixture
 PidFile $fixture_dir/sshd.pid
 CONFIG
+if "$legacy"; then
+    # 桧原ルータと同じく、鍵交換とホスト鍵は旧式、ユーザー認証とMACはSHA-2に制限する。
+    printf '%s\n' 'KexAlgorithms diffie-hellman-group14-sha1' 'HostKeyAlgorithms ssh-rsa' \
+        'Ciphers aes128-ctr' 'MACs hmac-sha2-256' >> "$fixture_dir/sshd_config"
+fi
 /usr/sbin/sshd -D -e -f "$fixture_dir/sshd_config" > "$fixture_dir/sshd.log" 2>&1 &
 server_pid=$!
 # ポートが開くまで待ち、sshdが起動できなかった場合は接続テストに進まない。
@@ -123,17 +189,26 @@ PY
 
 xcodebuild -project Insterm.xcodeproj -scheme Insterm \
     -destination "platform=iOS Simulator,id=$simulator_id" \
-    "$@" \
-    -parallel-testing-enabled NO \
-    -test-timeouts-enabled YES -default-test-execution-time-allowance 60 \
+    ${xcode_options[@]+"${xcode_options[@]}"} -resultBundlePath "$result_bundle" -parallel-testing-enabled NO \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance "$execution_allowance" \
     "${selection[@]}" test
 
 # XCTestを単体で実行すると、接続情報がない場合にRSAテストはスキップされる。
-# スクリプト経由ではxcodebuildの終了コードに加え、そのテストが実際に通ったことを確かめる。
+# スクリプト経由ではxcodebuildの終了コードに加え、指定したSSHテストが実際に通ったことを確かめる。
 if ! xcrun xcresulttool get test-results test-details --path "$result_bundle" \
-    --test-id 'InstermTests/testRSAAuthenticationAndHostKeyVerification()' |
+    --test-id "$required_test" |
     python3 -c 'import json, sys; sys.exit(json.load(sys.stdin).get("testResult") != "Passed")'; then
-    echo "RSA integration test did not pass or was not run. Results: $result_bundle" >&2
+    echo "$test_description did not pass or was not run. Results: $result_bundle" >&2
     exit 1
 fi
-echo "RSA integration test passed. Results: $result_bundle"
+echo "$test_description passed. Results: $result_bundle"
+
+if "$run_all"; then
+    # 結果バンドルとサーバーを段階ごとに分ける。同じシミュレータで順番に走らせ、接続先や起動引数の混線を防ぐ。
+    result_prefix="${result_bundle%.xcresult}"
+    cleanup
+    server_pid=
+    unset TEST_RUNNER_INSTERM_SSH_TEST_FIXTURE
+    bash "$script_path" "$simulator_id" --legacy ${xcode_options[@]+"${xcode_options[@]}"} -resultBundlePath "$result_prefix-legacy.xcresult"
+    bash "$script_path" "$simulator_id" --terminal-ui ${xcode_options[@]+"${xcode_options[@]}"} -resultBundlePath "$result_prefix-terminal-ui.xcresult"
+fi

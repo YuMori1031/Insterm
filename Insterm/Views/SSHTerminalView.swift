@@ -7,17 +7,99 @@
 
 import UIKit
 import SwiftUI
-import SwiftTerm
 
-// セッション内だけで使用する。既定値はSwiftTermの現在の標準サイズに合わせる。
+// セッション内だけで使用する。既定値は12ポイント。
 enum TerminalTextSize {
     static let standard: CGFloat = 12
     static let limits: ClosedRange<CGFloat> = 10...40
-    static let menuStep: CGFloat = 2
 
     static func clamped(_ size: CGFloat) -> CGFloat {
         min(max(size, limits.lowerBound), limits.upperBound)
     }
+}
+
+// SSHサーバーのシェルやアプリが使う文字コードに合わせる。接続の認証方式やPTYのTERMとは独立した設定。
+enum TerminalEncoding: String, CaseIterable, Identifiable {
+    case utf8 = "UTF-8"
+    case shiftJIS = "Shift_JIS"
+    case eucJP = "EUC-JP"
+
+    var id: String { rawValue }
+
+    var foundationEncoding: String.Encoding {
+        switch self {
+        case .utf8: .utf8
+        case .shiftJIS: .shiftJIS
+        case .eucJP: .japaneseEUC
+        }
+    }
+}
+
+// SSHは文字の途中でも受信を分割する。レガシー文字コードだけ、この層で文字単位にUTF-8へ変換する。
+// ASCIIのエスケープシーケンスはそのまま流し、UTF-8の分割処理はそれぞれの端末描画に任せる。
+struct TerminalOutputDecoder {
+    var encoding: TerminalEncoding = .utf8 {
+        didSet {
+            if oldValue != encoding {
+                pending.removeAll()
+                expected = 0
+            }
+        }
+    }
+    private var pending: [UInt8] = []
+    private var expected = 0
+
+    // Shift_JISとEUC-JPでは先頭バイトで必要な長さが決まる。途中の受信は保持し、揃った文字から描画側へ渡す。
+    mutating func decode(_ bytes: [UInt8]) -> [UInt8] {
+        if encoding == .utf8 { return bytes }
+        var output: [UInt8] = []
+        for byte in bytes {
+            if !pending.isEmpty {
+                let isContinuation: Bool
+                switch encoding {
+                case .shiftJIS: isContinuation = (0x40...0xFC).contains(byte) && byte != 0x7F
+                case .eucJP:
+                    isContinuation = pending.first == 0x8E ? (0xA1...0xDF).contains(byte) : (0xA1...0xFE).contains(byte)
+                case .utf8: isContinuation = false
+                }
+                if isContinuation {
+                    pending.append(byte)
+                    if pending.count == expected {
+                        output.append(contentsOf: (String(bytes: pending, encoding: encoding.foundationEncoding) ?? "�").utf8)
+                        pending.removeAll(keepingCapacity: true)
+                    }
+                    continue
+                }
+                output.append(contentsOf: "�".utf8)
+                pending.removeAll(keepingCapacity: true)
+            }
+            if byte < 0x80 {
+                output.append(byte)
+                continue
+            }
+            switch encoding {
+            case .shiftJIS:
+                expected = (0x81...0x9F).contains(byte) || (0xE0...0xFC).contains(byte) ? 2 : 1
+            case .eucJP:
+                expected = byte == 0x8F ? 3 : ((0xA1...0xFE).contains(byte) || byte == 0x8E ? 2 : 1)
+            case .utf8: expected = 1
+            }
+            if expected > 1 {
+                pending.append(byte)
+            } else {
+                output.append(contentsOf: (String(bytes: [byte], encoding: encoding.foundationEncoding) ?? "�").utf8)
+            }
+        }
+        return output
+    }
+}
+
+// 接続画面が保持する一時設定。同じSSH接続のまま接続中に見た目と文字コードを更新する。
+struct TerminalSettings {
+    var foreground = SwiftUI.Color.white
+    var background = SwiftUI.Color.black
+    var inputEncoding = TerminalEncoding.utf8
+    var outputEncoding = TerminalEncoding.utf8
 }
 
 // 接続済みホストの名前と端末を表示するSwiftUI画面。
@@ -26,39 +108,32 @@ struct SSHTerminalView: View {
     var model: SSHTerminalModel
     // メニューとピンチの両方がこの値を書き換えるため、操作方法を切り替えても同じサイズを基準にする。
     @State private var terminalTextSize = TerminalTextSize.standard
+    @State private var settings = TerminalSettings()
+    @State private var showsSettings = false
+    @State private var showsEncodingError = false
     @State private var ended = false
     @State private var endMessage = ""
     
     var body: some View {
-        VStack {
-            UIKitSSHTerminalViewWrapper(connection: model.connection, textSize: $terminalTextSize) { error in
-                endMessage = error?.localizedDescription ?? SSHSessionError.disconnected.localizedDescription
-                ended = true
-            }
-        }
-        .navigationBackButton()
+        terminal
+        // 接続中は端末の高さを確保するため、キーボードや画面の向きにかかわらず広告枠を閉じる。
+        .preference(key: HideBannerKey.self, value: true)
         .navigationBarTitle(Text(model.hostname), displayMode: .inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Increase Text Size", systemImage: "plus.magnifyingglass") {
-                        terminalTextSize = TerminalTextSize.clamped(terminalTextSize + TerminalTextSize.menuStep)
-                    }
-                    .disabled(terminalTextSize >= TerminalTextSize.limits.upperBound)
-
-                    Button("Decrease Text Size", systemImage: "minus.magnifyingglass") {
-                        terminalTextSize = TerminalTextSize.clamped(terminalTextSize - TerminalTextSize.menuStep)
-                    }
-                    .disabled(terminalTextSize <= TerminalTextSize.limits.lowerBound)
-
-                    Button("Reset Text Size", systemImage: "arrow.counterclockwise") {
-                        terminalTextSize = TerminalTextSize.standard
-                    }
-                    .disabled(terminalTextSize == TerminalTextSize.standard)
-                } label: {
-                    Label("Terminal Text Size", systemImage: "textformat.size")
+                Button("Terminal Settings", systemImage: "gearshape") {
+                    showsSettings = true
+                }
+                .popover(isPresented: $showsSettings, arrowEdge: .top) {
+                    settingsPanel
+                        .presentationCompactAdaptation(.popover)
                 }
             }
+        }
+        .alert("Input Cannot Be Encoded", isPresented: $showsEncodingError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("The selected input encoding does not support one or more characters.")
         }
         .alert("SSH Session Ended", isPresented: $ended) {
             Button("OK", role: .cancel) {}
@@ -66,134 +141,99 @@ struct SSHTerminalView: View {
             Text(endMessage)
         }
     }
+
+    // 値を個別にバインドし、パネルを閉じたり保存したりする操作を待たず、接続中の端末へ変更を渡す。
+    private var settingsPanel: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Terminal Settings").font(.headline)
+                Stepper(value: $terminalTextSize, in: TerminalTextSize.limits, step: 1) {
+                    Text("Text Size: \(Int(terminalTextSize)) pt")
+                }
+                .accessibilityIdentifier("terminal-text-size")
+                ColorPicker("Text Color", selection: $settings.foreground, supportsOpacity: false)
+                    .accessibilityIdentifier("terminal-text-color")
+                ColorPicker("Background Color", selection: $settings.background, supportsOpacity: false)
+                    .accessibilityIdentifier("terminal-background-color")
+                encodingPicker("Input Encoding", selection: $settings.inputEncoding)
+                    .accessibilityIdentifier("terminal-input-encoding")
+                encodingPicker("Output Encoding", selection: $settings.outputEncoding)
+                    .accessibilityIdentifier("terminal-output-encoding")
+                Button("Reset Terminal Settings") {
+                    terminalTextSize = TerminalTextSize.standard
+                    settings = TerminalSettings()
+                }
+            }
+            .padding()
+        }
+        .frame(idealWidth: 290, idealHeight: 290)
+    }
+
+    private func encodingPicker(_ title: LocalizedStringKey, selection: Binding<TerminalEncoding>) -> some View {
+        // メニュースタイルでは選択値だけが見えるため、入出力の区別は行のラベルとして常に表示する。
+        HStack {
+            Text(title)
+            Spacer()
+            Picker(title, selection: selection) {
+                ForEach(TerminalEncoding.allCases) { encoding in
+                    Text(verbatim: encoding.rawValue).tag(encoding)
+                }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+        }
+    }
+
+    // DebugとReleaseで同じ端末ビューを使用し、設定を更新しても接続は作り直さない。
+    private var terminal: some View {
+        NativeTerminalView(connection: model.connection, textSize: $terminalTextSize, settings: settings,
+                           didEnd: handleEnd, didRejectInput: { showsEncodingError = true })
+    }
+
+    private func handleEnd(_ error: Error?) {
+        endMessage = error?.localizedDescription ?? SSHSessionError.remoteShellClosed.localizedDescription
+        ended = true
+    }
 }
 
-// UIKitで動くSwiftTermをSwiftUIに組み込む。
-// ビュー生成時にシェルを開始し、SwiftUIの再描画では接続を作り直さず、ビューの破棄時に停止する。
-struct UIKitSSHTerminalViewWrapper: UIViewRepresentable {
-    var connection: any SSHSession
-    @Binding var textSize: CGFloat
-    var didEnd: (Error?) -> Void
 
-    func makeUIView(context: Context) -> UIKitSSHTerminalView {
-        let view = UIKitSSHTerminalView(connection: connection, frame: .zero)
-        updateUIView(view, context: context)
-        view.start(didEnd: didEnd)
-        return view
+#if DEBUG
+// 両方のターミナルViewで使うプレビュー用の接続。実際のSSHサーバーには接続せず、入力をローカルで返す。
+@MainActor
+final class TerminalPreviewSession: SSHSession {
+    private var output: AsyncThrowingStream<[UInt8], Error>.Continuation?
+
+    func openShell(columns: Int, rows: Int) async throws -> AsyncThrowingStream<[UInt8], Error> {
+        disconnect()
+        let (stream, continuation) = AsyncThrowingStream<[UInt8], Error>.makeStream()
+        output = continuation
+        continuation.yield(Array("\u{1B}[32mInsterm\u{1B}[0m — terminal preview\r\npreview@insterm:~$ ".utf8))
+        return stream
     }
 
-    func updateUIView(_ uiView: UIKitSSHTerminalView, context: Context) {
-        uiView.onPinchScale = { scale in
-            textSize = TerminalTextSize.clamped(textSize * scale)
-        }
-        // 同じサイズでフォントを設定し直すとSwiftTermが選択を解除するため、変更時だけ反映する。
-        // 列・行の変更は従来どおりSwiftTermのデリゲートからSSHへ送る。
-        if uiView.font.pointSize != textSize {
-            uiView.font = uiView.font.withSize(textSize)
-        }
-    }
-
-    static func dismantleUIView(_ uiView: UIKitSSHTerminalView, coordinator: ()) {
-        uiView.stop()
-    }
-}
-
-// SwiftTermの入力とリサイズをSSHへ送り、SSHの出力をSwiftTermに渡す。
-// 画面の初期レイアウトでサイズがまだ得られない場合は80列×24行で開始する。
-class UIKitSSHTerminalView: TerminalView, TerminalViewDelegate {
-    private let connection: any SSHSession
-    private var sessionTask: Task<Void, Never>?
-    private var columns = 80
-    private var rows = 24
-    var onPinchScale: ((CGFloat) -> Void)?
-
-    init(connection: any SSHSession, frame: CGRect) {
-        self.connection = connection
-        super.init(frame: frame)
-        terminalDelegate = self
-        addGestureRecognizer(UIPinchGestureRecognizer(target: self, action: #selector(pinchInOut)))
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    // 初期サイズで対話シェルを開始し、準備ができてからキーボードの入力先にする。
-    // 画面を閉じたことによるキャンセルでは終了アラートを出さず、サーバーからの終了や通信エラーだけを画面へ返す。
-    func start(didEnd: @escaping (Error?) -> Void) {
-        sessionTask = Task { @MainActor [weak self, connection] in
-            guard let size = self.map({ ($0.columns, $0.rows) }) else { return }
-            // 正常終了・エラー・キャンセルのすべてで親接続を閉じる。
-            defer { connection.disconnect() }
-            do {
-                let stream = try await connection.openShell(columns: size.0, rows: size.1)
-                if let self {
-                    // シェルの準備中に変わった端末サイズをサーバーへ反映する。
-                    connection.resize(columns: self.columns, rows: self.rows)
-                    _ = self.becomeFirstResponder()
-                }
-                // UTF-8や制御シーケンスが分割されて届いても、バイト列のままSwiftTermに渡す。
-                for try await bytes in stream {
-                    self?.feed(byteArray: bytes[...])
-                }
-                if !Task.isCancelled { didEnd(nil) }
-            } catch {
-                if !Task.isCancelled { didEnd(error) }
+    func send(_ bytes: ArraySlice<UInt8>) {
+        // Returnでは次のプロンプト、削除では直前の1文字の消去を返し、基本操作をキャンバスで試せるようにする。
+        for byte in bytes {
+            switch byte {
+            case 0x0D, 0x0A: output?.yield(Array("\r\npreview@insterm:~$ ".utf8))
+            case 0x7F: output?.yield([0x08, 0x20, 0x08])
+            case 0x20...0xFF: output?.yield([byte])
+            default: break
             }
         }
     }
 
-    // ビューの破棄時に受信タスクを取り消し、開始待ちや受信待ちが残らないよう接続も閉じる。
-    func stop() {
-        sessionTask?.cancel()
-        sessionTask = nil
-        connection.disconnect()
-    }
+    func resize(columns: Int, rows: Int) {}
 
-    // 直前のイベントからの倍率だけを通知し、SwiftUI側の現在の文字サイズに反映する。
-    @objc private func pinchInOut(_ gestureRecognizer: UIPinchGestureRecognizer) {
-        guard gestureRecognizer.state == .began || gestureRecognizer.state == .changed else { return }
-        let scale = gestureRecognizer.scale
-        gestureRecognizer.scale = 1
-        onPinchScale?(scale)
+    func disconnect() {
+        output?.finish()
+        output = nil
     }
-
-    // 以下はTerminalViewDelegate適用時に実装する必要のある各種メソッド
-    public func scrolled(source: TerminalView, position: Double) {}
-    
-    public func setTerminalTitle(source: TerminalView, title: String) {}
-    
-    // 回転やキーボード表示などで端末の列数・行数が変わった場合に呼ばれる。
-    // シェルが準備中でも値を控えておき、開始直後に最新サイズを送る。
-    public func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
-        guard newCols > 0, newRows > 0 else { return }
-        columns = newCols
-        rows = newRows
-        connection.resize(columns: newCols, rows: newRows)
-    }
-    
-    public func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
-    
-    // キー入力・貼り付け・制御キーを、SwiftTermが生成したバイト列のままリモートシェルへ送る。
-    public func send(source: TerminalView, data: ArraySlice<UInt8>) {
-        connection.send(data)
-    }
-    
-    public func clipboardCopy(source: SwiftTerm.TerminalView, content: Data) {
-        if let str = String (bytes: content, encoding: .utf8) {
-            UIPasteboard.general.string = str
-        }
-    }
-    
-    public func requestOpenLink(source: SwiftTerm.TerminalView, link: String, params: [String : String]) {
-        if let fixedup = link.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
-            if let url = NSURLComponents(string: fixedup) {
-                if let nested = url.url {
-                    UIApplication.shared.open (nested)
-                }
-            }
-        }
-    }
-    
-    func rangeChanged(source: SwiftTerm.TerminalView, startY: Int, endY: Int) {}
 }
+
+#Preview("SSHターミナル") {
+    NavigationStack {
+        SSHTerminalView(model: SSHTerminalModel(connection: TerminalPreviewSession(), hostname: "preview.insterm"))
+    }
+}
+#endif

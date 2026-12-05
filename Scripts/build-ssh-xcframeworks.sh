@@ -39,10 +39,11 @@ build_slice() (
     make -j "$jobs" build_libs
     make install_dev
 
+    # 旧型機器向けのSHA-1鍵交換を収録する。アプリの許可リストで明示的に選んだ接続だけで使用する。
     cmake -S "$slice/libssh2" -B "$slice/libssh2-build" \
         -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$sdkroot" \
         -DCMAKE_OSX_ARCHITECTURES="$arch" -DCMAKE_OSX_DEPLOYMENT_TARGET=17.0 \
-        -DCMAKE_C_COMPILER="$clang" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_C_COMPILER="$clang" -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="-DLIBSSH2_KEX_SHA1_ENABLE -DLIBSSH2_RSA_SHA1_ENABLE" \
         -DCRYPTO_BACKEND=OpenSSL -DOPENSSL_ROOT_DIR="$prefix" \
         -DOPENSSL_INCLUDE_DIR="$prefix/include" -DOPENSSL_CRYPTO_LIBRARY="$prefix/lib/libcrypto.a" \
         -DOPENSSL_SSL_LIBRARY="$prefix/lib/libssl.a" -DOPENSSL_USE_STATIC_LIBS=ON \

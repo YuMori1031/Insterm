@@ -1,13 +1,20 @@
+//
+//  SSHConnectionModel.swift
+//  Insterm
+//
+//  Created by Yusuke Mori on 2026/12/03.
+//
+
 import CryptoKit
 import Darwin
 import Foundation
 import CLibSSH2
 
 // libssh2のセッションとソケットは専用キューで直列に扱う。UIのメインスレッドでは待機しない。
-final class SSHConnection: SSHSession, @unchecked Sendable {
+final class SSHConnectionModel: SSHSession, @unchecked Sendable {
     // libssh2の初期化はプロセス内で一度だけ行う。セッションやソケットは接続ごとに作る。
     private static let initialized = libssh2_init(0) == 0
-    private let queue = DispatchQueue(label: "Insterm.SSHConnection", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "Insterm.SSHConnectionModel", qos: .userInitiated)
     // 専用キューがpollで待機中でも、呼び出し元からキャンセルを通知できるようフラグをロックで保護する。
     private let cancellation = NSLock()
     private var cancelled = false
@@ -19,15 +26,24 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
     private var output: AsyncThrowingStream<[UInt8], Error>.Continuation?
 
     // ホスト鍵はアプリで保存し、この接続試行で照合する指紋を読み取る。
+    // 最初は現行方式だけで交渉する。再試行を無効にできるのは、テストで初回の拒否を確認するため。
     @MainActor
-    static func connect(_ credentials: SSHSetupModel) async throws -> SSHConnection {
+    static func connect(_ credentials: SSHSetupModel, allowLegacyFallback: Bool = true) async throws -> SSHConnectionModel {
         guard (1...65535).contains(credentials.port) else { throw SSHSessionError.invalidPort }
         let fingerprint = UserDefaults.standard.string(forKey: credentials.hostKeyID)
-        let connection = SSHConnection()
+        let connection = SSHConnectionModel()
         return try await withTaskCancellationHandler {
             try await connection.perform {
                 do {
-                    try connection.authenticate(credentials, fingerprint: fingerprint)
+                    do {
+                        try connection.authenticate(credentials, fingerprint: fingerprint, allowsLegacyAlgorithms: false)
+                    } catch is LegacyNegotiationCandidate {
+                        guard allowLegacyFallback else { throw SSHSessionError.handshakeFailed(LIBSSH2_ERROR_KEX_FAILURE) }
+                        // 失敗したセッションは再利用できない。接続先と指紋を変えず、新しいソケットで一度だけ試す。
+                        connection.close()
+                        try connection.checkActive()
+                        try connection.authenticate(credentials, fingerprint: fingerprint, allowsLegacyAlgorithms: true)
+                    }
                     return connection
                 } catch {
                     connection.close()
@@ -57,10 +73,10 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
                         }
                     }
                     guard let channel = self.channel else { throw SSHSessionError.disconnected }
-                    try self.retry(session, until: deadline, error: .ptyRejected) {
+                    try self.retry(session, until: deadline, error: { _ in .ptyRejected }) {
                         libssh2_channel_request_pty_ex(channel, "xterm", 5, nil, 0, Int32(columns), Int32(rows), 0, 0)
                     }
-                    try self.retry(session, until: deadline, error: .shellRejected) {
+                    try self.retry(session, until: deadline, error: { _ in .shellRejected }) {
                         libssh2_channel_process_startup(channel, "shell", 5, nil, 0)
                     }
                     // シェル起動直後の出力も受け取れるよう、ストリームを保持してから読み取りを開始する。
@@ -107,13 +123,13 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
         }
     }
 
-    // SwiftTermの列数・行数をリモートPTYに伝える。レイアウト途中のゼロサイズは送信対象から外す。
+    // 実際に使っている端末の列数と行数をリモートPTYに伝える。レイアウト途中のゼロサイズは送信対象から外す。
     func resize(columns: Int, rows: Int) {
         guard columns > 0, rows > 0 else { return }
         queue.async {
             guard let session = self.session, let channel = self.channel else { return }
             do {
-                try self.retry(session, until: .now() + .seconds(2), error: .ptyRejected) {
+                try self.retry(session, until: .now() + .seconds(2), error: { _ in .ptyRejected }) {
                     libssh2_channel_request_pty_size_ex(channel, Int32(columns), Int32(rows), 0, 0)
                 }
             } catch {
@@ -128,7 +144,11 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
         queue.async { self.close() }
     }
 
-    private func authenticate(_ credentials: SSHSetupModel, fingerprint: String?) throws {
+    // libssh2のKEX_FAILUREは理由を一意に示さない。サーバーのSSH識別文字列を受信済みで、
+    // 鍵交換方式が未合意の段階だけを互換再試行の候補にする。
+    private struct LegacyNegotiationCandidate: Error {}
+
+    private func authenticate(_ credentials: SSHSetupModel, fingerprint: String?, allowsLegacyAlgorithms: Bool) throws {
         guard Self.initialized else { throw SSHSessionError.disconnected }
         let deadline = DispatchTime.now() + .seconds(15)
         // 同じタイムアウトでも、TCP接続とSSHの鍵交換では確認する箇所が異なる。
@@ -140,11 +160,20 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
         guard let session = libssh2_session_init_ex(nil, nil, nil, nil) else { throw SSHSessionError.disconnected }
         self.session = session
         libssh2_session_set_blocking(session, 0)
-        try configureAlgorithms(for: session)
+        try configureAlgorithms(for: session, allowsLegacyAlgorithms: allowsLegacyAlgorithms)
         do {
-            try retry(session, until: deadline, error: .disconnected) { libssh2_session_handshake(session, socketFD) }
+            // 握手の失敗を切断と区別し、方式の食い違いを調べるためにlibssh2の結果を保持する。
+            try retry(session, until: deadline, error: { .handshakeFailed($0) }) {
+                libssh2_session_handshake(session, socketFD)
+            }
+        // タイムアウトや合意後の署名検証失敗は、そのまま呼び出し元へ返す。
         } catch SSHSessionError.timedOut {
             throw SSHSessionError.handshakeTimedOut
+        } catch SSHSessionError.handshakeFailed(let code)
+            where !allowsLegacyAlgorithms && code == LIBSSH2_ERROR_KEX_FAILURE
+                && libssh2_session_banner_get(session) != nil
+                && libssh2_session_methods(session, LIBSSH2_METHOD_KEX) == nil {
+            throw LegacyNegotiationCandidate()
         }
 
         // 保存済みのOpenSSH形式の指紋を引き継ぐ。ホスト鍵の確認が終わるまでユーザー認証を始めない。
@@ -161,13 +190,13 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
         // 画面で選んだ認証方式だけを使用する。秘密鍵はローカルで署名に使い、接続先へは送らない。
         switch credentials.authentication {
         case .password(let password):
-            try retry(session, until: authenticationDeadline, error: .authorizationFailed) {
+            try retry(session, until: authenticationDeadline, error: { _ in .authorizationFailed }) {
                 libssh2_userauth_password_ex(session, credentials.username, UInt32(credentials.username.utf8.count),
                                              password, UInt32(password.utf8.count), nil)
             }
         case .fileKey(let key, let passphrase):
             try key.withUnsafeBytes { bytes in
-                try retry(session, until: authenticationDeadline, error: .fileKeyAuthenticationFailed) {
+                try retry(session, until: authenticationDeadline, error: { _ in .fileKeyAuthenticationFailed }) {
                     libssh2_userauth_publickey_frommemory(session, credentials.username, credentials.username.utf8.count,
                         nil, 0, bytes.bindMemory(to: CChar.self).baseAddress, bytes.count, passphrase)
                 }
@@ -176,13 +205,18 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
         try checkActive()
     }
 
-    // 鍵交換・ホスト鍵・通信暗号・MACの候補から、SHA-1やCBCなどの旧式方式を外す。
+    // 既定ではSHA-1やCBCを候補に含めない。明示的な互換設定では必要な2方式だけを末尾に追加する。
     // ユーザーのRSA鍵署名はlibssh2の優先リストでSHA-2を選ぶ。これはlibssh2の互換経路を禁止する設定ではない。
     // 暗号とMACはクライアント→サーバー、サーバー→クライアントの両方向に同じ制限をかける。
-    private func configureAlgorithms(for session: OpaquePointer) throws {
-        let hostKeys = "ssh-ed25519,ecdsa-sha2-nistp384,ecdsa-sha2-nistp256,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256"
+    private func configureAlgorithms(for session: OpaquePointer, allowsLegacyAlgorithms: Bool) throws {
+        var hostKeys = "ssh-ed25519,ecdsa-sha2-nistp384,ecdsa-sha2-nistp256,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256"
         let signatures = "rsa-sha2-512,rsa-sha2-256,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521"
-        let keyExchange = "curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256"
+        var keyExchange = "curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256"
+        // 末尾に追加して同じサーバーが現行方式も提示する場合の優先順位を維持する。暗号とMACの候補は共通。
+        if allowsLegacyAlgorithms {
+            hostKeys += ",ssh-rsa"
+            keyExchange += ",diffie-hellman-group14-sha1"
+        }
         let ciphers = "aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr"
         let messageAuthentication = "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256"
         let methods: [(Int32, String)] = [
@@ -237,12 +271,12 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
     }
 
     // EAGAINは処理の継続にネットワーク待ちが必要という意味。成功か失敗が確定するまで同じ操作を再開する。
-    private func retry(_ session: OpaquePointer, until deadline: DispatchTime, error: SSHSessionError, _ operation: () -> Int32) throws {
+    private func retry(_ session: OpaquePointer, until deadline: DispatchTime, error: (Int32) -> SSHSessionError, _ operation: () -> Int32) throws {
         while true {
             try checkActive()
             let result = operation()
             if result == 0 { return }
-            guard result == LIBSSH2_ERROR_EAGAIN else { throw error }
+            guard result == LIBSSH2_ERROR_EAGAIN else { throw error(result) }
             try waitForSocket(session, until: deadline)
         }
     }
@@ -303,7 +337,8 @@ final class SSHConnection: SSHSession, @unchecked Sendable {
                 } else if count == 0 || count == Int(LIBSSH2_ERROR_EAGAIN) {
                     break
                 } else {
-                    close(SSHSessionError.disconnected)
+                    // 認証前の握手エラーと切り分けられるよう、受信失敗ではlibssh2のコードを表示用に渡す。
+                    close(SSHSessionError.channelReadFailed(Int32(count)))
                     return
                 }
             }
