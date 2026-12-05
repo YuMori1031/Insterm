@@ -5,7 +5,144 @@
 //  Created by Yusuke Mori on 2026/12/04.
 //
 
+import CoreFoundation
 import Foundation
+
+// 選択した接続先の文字コードを、送信側と受信側で同じ変換規則に対応付ける。
+enum TerminalEncoding: String, CaseIterable, Identifiable {
+    case utf8 = "UTF-8"
+    case shiftJIS = "Shift_JIS"
+    case eucJP = "EUC-JP"
+    case cp932 = "CP932"
+    case gb18030 = "GB18030"
+    case big5 = "Big5"
+    case cp949 = "CP949"
+    case eucKR = "EUC-KR"
+    case windows1250 = "Windows-1250"
+    case windows1251 = "Windows-1251"
+    case windows1252 = "Windows-1252"
+    case windows1255 = "Windows-1255"
+    case windows1256 = "Windows-1256"
+
+    var id: String { rawValue }
+
+    var foundationEncoding: String.Encoding {
+        switch self {
+        case .utf8: .utf8
+        case .shiftJIS: .shiftJIS
+        case .eucJP: .japaneseEUC
+        case .cp932: Self.foundation(.dosJapanese)
+        case .gb18030: Self.foundation(.GB_18030_2000)
+        case .big5: Self.foundation(.big5)
+        case .cp949: Self.foundation(.dosKorean)
+        case .eucKR: Self.foundation(.EUC_KR)
+        case .windows1250: .windowsCP1250
+        case .windows1251: .windowsCP1251
+        case .windows1252: .windowsCP1252
+        case .windows1255: Self.foundation(.windowsHebrew)
+        case .windows1256: Self.foundation(.windowsArabic)
+        }
+    }
+
+    private static func foundation(_ encoding: CFStringEncodings) -> String.Encoding {
+        String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(encoding.rawValue)))
+    }
+
+    // 先頭バイトが何バイトの文字を始めるかを決める。GB18030は第2バイトを見て4バイトへ延長する。
+    fileprivate func initialByteCount(_ byte: UInt8) -> Int {
+        switch self {
+        case .shiftJIS, .cp932:
+            return (0x81...0x9F).contains(byte) || (0xE0...0xFC).contains(byte) ? 2 : 1
+        case .eucJP:
+            return byte == 0x8F ? 3 : ((0xA1...0xFE).contains(byte) || byte == 0x8E ? 2 : 1)
+        case .gb18030, .big5, .cp949:
+            return (0x81...0xFE).contains(byte) ? 2 : 1
+        case .eucKR:
+            return (0xA1...0xFE).contains(byte) ? 2 : 1
+        case .utf8, .windows1250, .windows1251, .windows1252, .windows1255, .windows1256:
+            return 1
+        }
+    }
+
+    // 不正な継続バイトを取り込まない。直後のエスケープや改行は、次の処理で端末制御として渡す。
+    fileprivate func acceptsContinuation(_ byte: UInt8, after prefix: [UInt8]) -> Bool {
+        switch self {
+        case .shiftJIS, .cp932:
+            (0x40...0xFC).contains(byte) && byte != 0x7F
+        case .eucJP:
+            prefix.first == 0x8E ? (0xA1...0xDF).contains(byte) : (0xA1...0xFE).contains(byte)
+        case .gb18030:
+            switch prefix.count {
+            case 1: (0x30...0x39).contains(byte) || ((0x40...0xFE).contains(byte) && byte != 0x7F)
+            case 2: (0x81...0xFE).contains(byte)
+            case 3: (0x30...0x39).contains(byte)
+            default: false
+            }
+        case .big5:
+            (0x40...0x7E).contains(byte) || (0xA1...0xFE).contains(byte)
+        case .cp949:
+            (0x41...0x5A).contains(byte) || (0x61...0x7A).contains(byte) || (0x81...0xFE).contains(byte)
+        case .eucKR:
+            (0xA1...0xFE).contains(byte)
+        case .utf8, .windows1250, .windows1251, .windows1252, .windows1255, .windows1256:
+            false
+        }
+    }
+}
+
+// SSHは文字の途中で受信を分割できる。非UTF-8だけ受信側で文字単位に復元し、画面モデルにUTF-8を渡す。
+struct TerminalOutputDecoder {
+    var encoding: TerminalEncoding = .utf8 {
+        didSet {
+            if oldValue != encoding { pending.removeAll(keepingCapacity: true) }
+        }
+    }
+
+    private var pending: [UInt8] = []
+    private var expected = 0
+
+    mutating func decode(_ bytes: [UInt8]) -> [UInt8] {
+        if encoding == .utf8 { return bytes }
+        var output: [UInt8] = []
+        output.reserveCapacity(bytes.count)
+
+        for byte in bytes {
+            if !pending.isEmpty {
+                if encoding.acceptsContinuation(byte, after: pending) {
+                    if encoding == .gb18030 && pending.count == 1 && (0x30...0x39).contains(byte) {
+                        expected = 4
+                    }
+                    pending.append(byte)
+                    if pending.count == expected {
+                        output.append(contentsOf: decodedCharacter(pending).utf8)
+                        pending.removeAll(keepingCapacity: true)
+                    }
+                    continue
+                }
+
+                output.append(contentsOf: "�".utf8)
+                pending.removeAll(keepingCapacity: true)
+            }
+
+            // これらの文字コードでは、文字の途中でないASCIIをシェルの制御バイトごと保つ。
+            if byte < 0x80 {
+                output.append(byte)
+            } else {
+                expected = encoding.initialByteCount(byte)
+                if expected > 1 {
+                    pending.append(byte)
+                } else {
+                    output.append(contentsOf: decodedCharacter([byte]).utf8)
+                }
+            }
+        }
+        return output
+    }
+
+    private func decodedCharacter(_ bytes: [UInt8]) -> String {
+        String(bytes: bytes, encoding: encoding.foundationEncoding) ?? "�"
+    }
+}
 
 // SSHの受信単位に依存しない画面モデル。UIKitから切り離して、セル単位で検証する。
 struct TerminalScreenModel {

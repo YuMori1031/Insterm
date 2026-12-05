@@ -368,8 +368,20 @@ final class InstermUITests: XCTestCase {
         if !app.staticTexts["Output Encoding"].isHittable { panel.swipeUp() }
         XCTAssertTrue(app.staticTexts["Input Encoding"].exists)
         XCTAssertTrue(app.staticTexts["Output Encoding"].exists)
-        // 設定パネルの外側をタップして閉じ、回転の確認に進む。
+        // 入力と出力を別々に切り替え、SSH上の生バイトと画面に返る多言語文字列を照合する。
+        for label in ["Input Encoding", "Output Encoding"] {
+            let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+            XCTAssertTrue(picker.isHittable, app.debugDescription)
+            picker.tap()
+            let gb18030 = app.buttons["GB18030"]
+            XCTAssertTrue(gb18030.waitForExistence(timeout: 5))
+            if !gb18030.isHittable { app.swipeUp() }
+            gb18030.tap()
+        }
         terminal.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.9)).tap()
+        typeCommand("encoding-check 中文😀")
+        expectOutput("Wire bytes: d6d0cec49439fc36")
+        expectOutput("Input received: 中文😀")
 
         // 横スクロールの前後でキーボードボタンは同じ位置に残り、同じボタンで閉じて開ける。
         let keyboardToggle = app.buttons["native-terminal-keyboard-toggle"]
