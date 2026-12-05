@@ -121,16 +121,21 @@ struct SSHSetupView: View {
         authenticationMethod = .publicKey
         importedKey = ("Simulator fixture", fixture.key)
         keyPassphrase = fixture.passphrase
+        // テストランナーとは別プロセスなので、同じアプリのローカルペーストボードに検証文字列を置く。
+        // 通常の貼り付けボタンとSSH送信はテスト時も差し替えない。
+        if let pasteSample = ProcessInfo.processInfo.environment["INSTERM_TERMINAL_PASTE_SAMPLE"] {
+            UIPasteboard.general.setItems([["public.utf8-plain-text": pasteSample]], options: [.localOnly: true])
+        }
     }
     #endif
 
     var formView: some View {
         VStack {
             Form {
-                Section(header: Text(String(localized: "SSH Server")).textCase(nil)) {
+                Section(header: keyboardDismissLabel("SSH Server")) {
                     VStack(alignment: .leading, spacing: 6) {
                         // 入力欄に同じ名前があるため、画面上の見出しはVoiceOverの移動先に含めない。
-                        Text("Host")
+                        keyboardDismissLabel("Host")
                             .accessibilityHidden(true)
                         TextField("Host", text: $hostname, prompt: Text("IP or domain"))
                             .textInputAutocapitalization(.never)
@@ -142,7 +147,7 @@ struct SSHSetupView: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Port")
+                        keyboardDismissLabel("Port")
                             .accessibilityHidden(true)
                         TextField("Port", text: $port, prompt: Text(verbatim: "22"))
                             .keyboardType(.numberPad)
@@ -157,9 +162,9 @@ struct SSHSetupView: View {
                         }
                     }
                 }
-                Section(header: Text("Authentication").textCase(nil)) {
+                Section(header: keyboardDismissLabel("Authentication")) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Username")
+                        keyboardDismissLabel("Username")
                             .accessibilityHidden(true)
                         TextField("Username", text: $username, prompt: Text(verbatim: "admin"))
                             .textInputAutocapitalization(.never)
@@ -180,7 +185,7 @@ struct SSHSetupView: View {
                     }
                     if authenticationMethod == .password {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Password")
+                            keyboardDismissLabel("Password")
                                 .accessibilityHidden(true)
                             passwordField
                             if didAttemptConnection && password.isEmpty {
@@ -214,17 +219,16 @@ struct SSHSetupView: View {
             // 試行中の接続先と認証情報を保持する。キャンセルはフォーム外から操作できる。
             .disabled(connectionAttemptID != nil)
             .navigationBarTitle(String(localized: "SSH Setup"), displayMode: .inline)
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    if focusedField == .port && verticalSizeClass != .compact {
-                        Spacer()
-                        Button("Done") { focusedField = nil }
-                    }
-                }
+            // フォームの背景が見えている場所でも閉じられるようにする。入力欄やボタンのタップは各コントロールへ渡す。
+            .scrollContentBackground(.hidden)
+            .background {
+                Color(uiColor: .systemGroupedBackground)
+                    .onTapGesture { focusedField = nil }
+                    .accessibilityHidden(true)
             }
             // 狭い画面では、編集中の行がナビゲーションバーに隠れないようにする。
             .toolbar(isEditingInCompactHeight ? .hidden : .visible, for: .navigationBar)
-            // 文字キーボードでは標準の「完了」を使い、数字キーボードだけ閉じる操作を補う。
+            // Returnのあるキーボードでは標準の確定操作でも入力を終了する。
             .submitLabel(.done)
             .onSubmit { focusedField = nil }
             .scrollDismissesKeyboard(.interactively)
@@ -244,16 +248,7 @@ struct SSHSetupView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
             } else {
-                HStack(spacing: 0) {
-                    connectButton
-                    if verticalSizeClass == .compact && focusedField == .port {
-                        // 横向きでは接続とキーボードを閉じる操作を同じ行に置く。
-                        Button("Done") { focusedField = nil }
-                            .buttonStyle(.bordered)
-                            .controlSize(.large)
-                            .padding(.trailing)
-                    }
-                }
+                connectButton
             }
         }
         .background {
@@ -274,6 +269,15 @@ struct SSHSetupView: View {
             }
         }
         .preference(key: HideBannerKey.self, value: isEditingInCompactHeight)
+    }
+
+    // 見出しや欄のラベルでフォーカスを解除する。横向きでフォーム上端が画面外でも、入力欄の近くから閉じられる。
+    private func keyboardDismissLabel(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .textCase(nil)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture { focusedField = nil }
     }
 
     private func validationMessage(_ message: LocalizedStringKey) -> some View {

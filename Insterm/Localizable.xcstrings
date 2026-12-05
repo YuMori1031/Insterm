@@ -21,6 +21,16 @@
         }
       }
     },
+    "Advanced Settings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細設定"
+          }
+        }
+      }
+    },
     "Authentication" : {
       "localizations" : {
         "ja" : {
@@ -62,6 +72,16 @@
         }
       }
     },
+    "Black" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黒"
+          }
+        }
+      }
+    },
     "Cancel Connection" : {
       "localizations" : {
         "ja" : {
@@ -78,6 +98,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "秘密鍵を変更"
+          }
+        }
+      }
+    },
+    "Charcoal" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャコール"
           }
         }
       }
@@ -173,22 +203,22 @@
         }
       }
     },
+    "Cyan" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水色"
+          }
+        }
+      }
+    },
     "Developer" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "開発者"
-          }
-        }
-      }
-    },
-    "Done" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完了"
           }
         }
       }
@@ -229,6 +259,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ユーザー名を入力してください。"
+          }
+        }
+      }
+    },
+    "Green" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緑"
           }
         }
       }
@@ -336,12 +376,42 @@
         }
       }
     },
+    "Light Gray" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライトグレー"
+          }
+        }
+      }
+    },
+    "Navy" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紺"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Other Colors…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の色…"
           }
         }
       }
@@ -718,12 +788,32 @@
         }
       }
     },
+    "White" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "白"
+          }
+        }
+      }
+    },
     "Write a Review" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "レビューを書く"
+          }
+        }
+      }
+    },
+    "Yellow" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黄"
           }
         }
       }
