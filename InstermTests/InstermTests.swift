@@ -283,6 +283,43 @@ extension InstermTests {
         }
     }
 
+    // バイト列の期待値はFoundationから作らず、送信側が誤ったコードページへ変換しても検出する。
+    func testTerminalLegacyEncodingsRoundTripFixedBytes() throws {
+        let samples: [(TerminalEncoding, String, [UInt8])] = [
+            (.cp932, "①", [0x87, 0x40]),
+            (.gb18030, "中文😀", [0xD6, 0xD0, 0xCE, 0xC4, 0x94, 0x39, 0xFC, 0x36]),
+            (.big5, "繁體", [0xC1, 0x63, 0xC5, 0xE9]),
+            (.cp949, "똠", [0x8C, 0x63]),
+            (.eucKR, "한글", [0xC7, 0xD1, 0xB1, 0xDB]),
+            (.windows1250, "Łódź", [0xA3, 0xF3, 0x64, 0x9F]),
+            (.windows1251, "Привет", [0xCF, 0xF0, 0xE8, 0xE2, 0xE5, 0xF2]),
+            (.windows1252, "café €", [0x63, 0x61, 0x66, 0xE9, 0x20, 0x80]),
+            (.windows1255, "שלום", [0xF9, 0xEC, 0xE5, 0xED]),
+            (.windows1256, "مرحبا", [0xE3, 0xD1, 0xCD, 0xC8, 0xC7]),
+        ]
+        let setColor = "\u{1B}[31m"
+        let moveCursor = "\u{1B}[2C"
+        for (encoding, text, bytes) in samples {
+            let outbound = try XCTUnwrap(text.data(using: encoding.foundationEncoding), encoding.rawValue)
+            XCTAssertEqual(Array(outbound), bytes, encoding.rawValue)
+
+            // SSHが最大限細かく分割した場合も、文字と制御の順序を読めることを確認する。
+            var decoder = TerminalOutputDecoder()
+            decoder.encoding = encoding
+            let inbound = Array(setColor.utf8) + bytes + Array(moveCursor.utf8)
+            let decoded = inbound.flatMap { decoder.decode([$0]) }
+            XCTAssertEqual(String(decoding: decoded, as: UTF8.self), setColor + text + moveCursor, encoding.rawValue)
+        }
+    }
+
+    // 途切れたGB18030の直後にESCが来ても、制御シーケンスを置換文字の一部として捨てない。
+    func testTerminalLegacyDecoderKeepsControlAfterInvalidSequence() {
+        var decoder = TerminalOutputDecoder()
+        decoder.encoding = .gb18030
+        XCTAssertTrue(decoder.decode([0x94, 0x39, 0xFC]).isEmpty)
+        XCTAssertEqual(decoder.decode(Array("\u{1B}[0mA".utf8)), Array("�\u{1B}[0mA".utf8))
+    }
+
     @MainActor
     func testPrototypeSurfaceRendersAndSendsTerminalInput() async throws {
         let session = PrototypeTerminalSession()

@@ -125,6 +125,12 @@ while IFS= read -r input; do
             stty icrnl echo
             printf 'Returned from Top\n'
             ;;
+        'encoding-check '*)
+            # シェルに届いた実バイトと、そのまま送り返した文字列を別々に検証する。
+            payload=${input#encoding-check }
+            printf 'Wire bytes: %s\n' "$(printf '%s' "$payload" | od -An -v -tx1 | tr -d '[:space:]')"
+            printf 'Input received: %s\n' "$payload"
+            ;;
         *) printf 'Input received: %s\n' "$input" ;;
     esac
 done
