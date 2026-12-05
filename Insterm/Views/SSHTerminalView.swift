@@ -151,14 +151,21 @@ struct SSHTerminalView: View {
                     Text("Text Size: \(Int(terminalTextSize)) pt")
                 }
                 .accessibilityIdentifier("terminal-text-size")
-                ColorPicker("Text Color", selection: $settings.foreground, supportsOpacity: false)
-                    .accessibilityIdentifier("terminal-text-color")
-                ColorPicker("Background Color", selection: $settings.background, supportsOpacity: false)
-                    .accessibilityIdentifier("terminal-background-color")
-                encodingPicker("Input Encoding", selection: $settings.inputEncoding)
-                    .accessibilityIdentifier("terminal-input-encoding")
-                encodingPicker("Output Encoding", selection: $settings.outputEncoding)
-                    .accessibilityIdentifier("terminal-output-encoding")
+                colorPalette("Text Color", selection: $settings.foreground, colors: [
+                    ("White", .white), ("Green", .green), ("Yellow", .yellow), ("Cyan", .cyan), ("Black", .black)
+                ], identifier: "terminal-text-color")
+                colorPalette("Background Color", selection: $settings.background, colors: [
+                    ("Black", .black), ("Charcoal", Color(white: 0.16)), ("Navy", Color(red: 0.07, green: 0.12, blue: 0.23)),
+                    ("Light Gray", Color(white: 0.89)), ("White", .white)
+                ], identifier: "terminal-background-color")
+                // 通常はUTF-8のまま使えるため、旧式の接続先で必要な場合にだけ入出力の違いを展開する。
+                DisclosureGroup("Advanced Settings") {
+                    encodingPicker("Input Encoding", selection: $settings.inputEncoding)
+                        .accessibilityIdentifier("terminal-input-encoding")
+                    encodingPicker("Output Encoding", selection: $settings.outputEncoding)
+                        .accessibilityIdentifier("terminal-output-encoding")
+                }
+                .accessibilityIdentifier("terminal-advanced-settings")
                 Button("Reset Terminal Settings") {
                     terminalTextSize = TerminalTextSize.standard
                     settings = TerminalSettings()
@@ -166,7 +173,57 @@ struct SSHTerminalView: View {
             }
             .padding()
         }
-        .frame(idealWidth: 290, idealHeight: 290)
+        .accessibilityIdentifier("terminal-settings-panel")
+        .frame(idealWidth: 290, idealHeight: 340)
+    }
+
+    // 色見本と任意色は同じ設定を更新する。変更は接続を維持したまま端末へ反映される。
+    private func colorPalette(
+        _ title: LocalizedStringKey,
+        selection: Binding<Color>,
+        colors: [(name: LocalizedStringKey, color: Color)],
+        identifier: String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).accessibilityAddTraits(.isHeader)
+            // 狭い幅では44 ptのタップ領域を維持したまま折り返す。
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 44, maximum: 44), spacing: 4)], alignment: .leading, spacing: 4) {
+                ForEach(colors.indices, id: \.self) { index in
+                    let preset = colors[index]
+                    let selected = selection.wrappedValue == preset.color
+                    Button {
+                        selection.wrappedValue = preset.color
+                    } label: {
+                        Circle()
+                            .fill(preset.color)
+                            .overlay { Circle().strokeBorder(.secondary, lineWidth: 1) }
+                            .frame(width: 30, height: 30)
+                            .overlay {
+                                if selected {
+                                    // 明るい色・暗い色の両方でチェックを読み取れるように下地を付ける。
+                                    Image(systemName: "checkmark")
+                                        .font(.caption.bold())
+                                        .foregroundStyle(.white)
+                                        .padding(4)
+                                        .background(.black, in: Circle())
+                                }
+                            }
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(preset.name))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("\(identifier)-preset-\(index)")
+                }
+            }
+            ColorPicker(selection: selection, supportsOpacity: false) {
+                Text("Other Colors…")
+            }
+            .accessibilityIdentifier(identifier)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(title))
     }
 
     private func encodingPicker(_ title: LocalizedStringKey, selection: Binding<TerminalEncoding>) -> some View {

@@ -129,7 +129,7 @@ final class InstermUITests: XCTestCase {
         openSSHSetup(in: app)
 
         let hidden = app.secureTextFields["Password"]
-        // ナビゲーションバーの表示からフォームの描画までに時間差がある場合も待つ。
+            // ナビゲーションバーの表示からフォームの描画までに時間差がある場合も待つ。
         XCTAssertTrue(hidden.waitForExistence(timeout: 5))
         if !hidden.isHittable { app.swipeUp() }
         hidden.tap()
@@ -143,6 +143,47 @@ final class InstermUITests: XCTestCase {
         XCTAssertTrue(hidden.waitForExistence(timeout: 5))
         XCTAssertFalse(visible.exists)
         XCTAssertTrue(app.buttons["Show password"].exists)
+    }
+
+    // 別の入力欄への移動を妨げず、数字キーボードを見出しのタップで閉じられることを確認する。
+    @MainActor
+    func testSSHSetupDismissesPortKeyboardByTappingHeader() {
+        let app = launchHome()
+        openSSHSetup(in: app)
+
+        let keyboard = app.keyboards.firstMatch
+        let port = app.textFields["Port"]
+        app.textFields["Host"].tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        port.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertFalse(app.buttons["Done"].exists)
+        }
+
+        let header = app.staticTexts["SSH Server"]
+        XCTAssertTrue(header.isHittable)
+        header.tap()
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        port.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertFalse(app.buttons["Done"].exists)
+        }
+
+        // iPadにはOS標準のキーがあり、横向きでも見出しは表示範囲に残る。
+        // iPhoneは表示範囲が狭くてもスクロールから入力を終了できる。
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCTAssertTrue(header.isHittable)
+            header.tap()
+        } else {
+            let start = port.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+            let end = start.withOffset(CGVector(dx: 0, dy: 140))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
     }
 
     @MainActor
@@ -217,6 +258,8 @@ final class InstermUITests: XCTestCase {
             "-seed-native-terminal-simulator-fixture", "-simulate-delayed-banner-for-ui-tests"
         ]
         app.launchEnvironment["INSTERM_SSH_TEST_FIXTURE"] = fixture
+        let utf8Sample = "日本語 中文 한글 café"
+        app.launchEnvironment["INSTERM_TERMINAL_PASTE_SAMPLE"] = utf8Sample
         app.launch()
         openSSHSetup(in: app)
         let banner = app.staticTexts["Test banner"]
@@ -253,12 +296,27 @@ final class InstermUITests: XCTestCase {
 
         expectOutput("Insterm terminal ready")
         XCTAssertTrue(banner.waitForNonExistence(timeout: 5))
+        // キーボードからの文字入力とは別に、特殊キー列の貼り付け経由で複数の言語を送る。
+        // 「Input received:」はテストサーバーが付けるため、入力中のエコーだけでは合格しない。
+        let paste = app.buttons["Paste"]
+        let specialKeys = app.scrollViews["native-terminal-keys"]
+        for _ in 0..<4 where !specialKeys.frame.contains(paste.frame) { specialKeys.swipeLeft() }
+        XCTAssertTrue(specialKeys.frame.contains(paste.frame) && paste.isHittable)
+        paste.tap()
+        input.typeText("\n")
+        expectOutput("Input received: \(utf8Sample)")
+        for _ in 0..<4 where !app.buttons["Esc"].isHittable { specialKeys.swipeRight() }
         // ソフトキーボードの入力をSSHへ送り、サーバーが受け取った内容を画面で確認する。
         // 入力欄をタップせずタイプできれば、接続時点でフォーカスが当たっている。
         input.typeText("simulator-check")
         expectOutput("simulator-check")
         input.typeText("\n")
         expectOutput("Input received: simulator-check")
+
+        // UTF-8の既定値のまま、入力が相手のSSHシェルに届いてから返る文字を検証する。
+        typeCommand("日本語入力")
+        expectOutput("Input received: 日本語入力")
+
         typeCommand("size")
         expectOutput("PTY:")
         let sizePattern = try NSRegularExpression(pattern: "PTY: [0-9]+ [0-9]+")
@@ -289,12 +347,27 @@ final class InstermUITests: XCTestCase {
         // 接続したまま歯車を開き、表示・文字コードの設定にアクセスできることを確認する。
         app.buttons["Terminal Settings"].tap()
         XCTAssertTrue(app.staticTexts["Terminal Settings"].waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertTrue(app.staticTexts["Input Encoding"].exists)
-        XCTAssertTrue(app.staticTexts["Output Encoding"].exists)
-        for identifier in ["terminal-text-size", "terminal-text-color", "terminal-background-color",
-                           "terminal-input-encoding", "terminal-output-encoding"] {
+        // 主要な色は直接選択でき、任意色の入口も両方の行に残っている。
+        let textColor = app.buttons["terminal-text-color-preset-1"]
+        let backgroundColor = app.buttons["terminal-background-color-preset-1"]
+        XCTAssertTrue(textColor.isHittable)
+        XCTAssertTrue(backgroundColor.isHittable)
+        textColor.tap()
+        backgroundColor.tap()
+        for identifier in ["terminal-text-size", "terminal-text-color", "terminal-background-color"] {
             XCTAssertTrue(app.descendants(matching: .any).matching(identifier: identifier).firstMatch.exists)
         }
+
+        // 文字コードは展開するまで隠れ、開くと入出力の行を個別に識別できる。
+        XCTAssertFalse(app.staticTexts["Input Encoding"].exists)
+        XCTAssertFalse(app.staticTexts["Output Encoding"].exists)
+        let advanced = app.buttons["terminal-advanced-settings"]
+        let panel = app.scrollViews["terminal-settings-panel"]
+        if !advanced.isHittable { panel.swipeUp() }
+        advanced.tap()
+        if !app.staticTexts["Output Encoding"].isHittable { panel.swipeUp() }
+        XCTAssertTrue(app.staticTexts["Input Encoding"].exists)
+        XCTAssertTrue(app.staticTexts["Output Encoding"].exists)
         // 設定パネルの外側をタップして閉じ、回転の確認に進む。
         terminal.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.9)).tap()
 
