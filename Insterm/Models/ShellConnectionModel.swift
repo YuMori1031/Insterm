@@ -1,5 +1,5 @@
 //
-//  SSHConnectionModel.swift
+//  ShellConnectionModel.swift
 //  Insterm
 //
 //  Created by Yusuke Mori on 2026/12/03.
@@ -23,6 +23,7 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
     private var session: OpaquePointer?
     private var channel: OpaquePointer?
     private var readTimer: DispatchSourceTimer?
+    private(set) var hostPlatform: HostPlatform?
     private var output: AsyncThrowingStream<[UInt8], Error>.Continuation?
 
     // ホスト鍵はアプリで保存し、この接続試行で照合する指紋を読み取る。
@@ -30,7 +31,7 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
     @MainActor
     static func connect(_ credentials: SSHSetupModel, allowLegacyFallback: Bool = true) async throws -> SSHConnectionModel {
         guard (1...65535).contains(credentials.port) else { throw SSHSessionError.invalidPort }
-        let fingerprint = UserDefaults.standard.string(forKey: credentials.hostKeyID)
+        let fingerprint = KnownHostModel.fingerprint(for: credentials)
         let connection = SSHConnectionModel()
         return try await withTaskCancellationHandler {
             try await connection.perform {
@@ -53,6 +54,27 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
         } onCancel: {
             connection.disconnect()
         }
+    }
+
+    // プレビューとUIテストだけは共通のダミーセッションを返す。
+    @MainActor
+    static func connectForInterface(_ credentials: SSHSetupModel) async throws -> any SSHSession {
+        #if DEBUG
+        // キャンバスから接続操作を試す場合は、入力検証を通過しても実ネットワークへ接続しない。
+        let process = ProcessInfo.processInfo
+        // UIテスト用の分岐はシミュレータ向けビルドだけに含める。
+        #if targetEnvironment(simulator)
+        if process.arguments.contains("-use-preview-ssh-for-ui-tests") {
+            // 行の接続中表示と取り消しを、実サーバーの待ち時間に依存せず確認する。
+            if process.arguments.contains("-delay-preview-ssh-for-ui-tests") {
+                try await Task.sleep(for: .seconds(4))
+            }
+            return TerminalPreviewSession()
+        }
+        #endif
+        if process.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" { return TerminalPreviewSession() }
+        #endif
+        return try await SSHConnectionModel.connect(credentials)
     }
 
     // 認証済みセッションにチャネルを作り、端末の初期サイズでPTYを確保してからシェルを起動する。
@@ -203,6 +225,9 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
             }
         }
         try checkActive()
+        // ホスト鍵を照合し認証に成功した識別情報から、判別できる場合だけOSを記録する。
+        hostPlatform = libssh2_session_banner_get(session)
+            .flatMap { HostPlatform(sshBanner: String(cString: $0)) }
     }
 
     // 既定ではSHA-1やCBCを候補に含めない。明示的な互換設定では必要な2方式だけを末尾に追加する。

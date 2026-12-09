@@ -1,5 +1,5 @@
 //
-//  SSHSetupModel.swift
+//  ShellSetupModel.swift
 //  Insterm
 //
 //  Created by Yusuke Mori on 2024/12/27.
@@ -20,8 +20,17 @@ struct SSHSetupModel: Sendable {
         case fileKey(Data, passphrase: String)
     }
 
+    var endpoint: SSHConnectionEndpoint {
+        let method: SSHAuthenticationMethod
+        switch authentication {
+        case .password: method = .password
+        case .fileKey: method = .publicKey
+        }
+        return SSHConnectionEndpoint(hostname: hostname, port: port, username: username, authenticationMethod: method)
+    }
+
     // 接続先をホスト名とポートの組で識別し、確認済みのホスト鍵を保存する。
-    var hostKeyID: String { "ssh.hostKey.\(port).\(hostname.lowercased())" }
+    var hostKeyID: String { KnownHostModel.storageKey(hostname: hostname, port: port) }
 }
 
 // 読み込みサイズと形式を確認し、秘密鍵の解析と復号はSSHライブラリに任せる。
@@ -38,7 +47,7 @@ enum OpenSSHClientKey {
     }
 
     static func read(from url: URL) throws -> Data {
-        // ファイルプロバイダのアクセス権は読み込み中だけ保持する。URLやファイルのコピーは保存しない。
+        // ファイルプロバイダのアクセス権は読み込み中だけ保持する。呼び出し元には内容だけを渡す。
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 

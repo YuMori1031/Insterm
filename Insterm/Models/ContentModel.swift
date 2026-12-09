@@ -5,9 +5,14 @@
 //  Created by Yusuke Mori on 2024/02/28.
 //
 
-// ホームの1行分の表示データ。sectionでグループ化し、titleを現在の画面遷移の判定にも使う。
+// ホームの1行分の表示データ。翻訳されるタイトルと遷移先の識別子を分ける。
 struct ContentModel {
+    enum Destination: Hashable {
+        case savedConnections, quickConnect, privateKeys, knownHosts, about
+    }
+
+    var destination: Destination
     var title: String
-    var iconName: String
+    var iconName: String?
     var section: String
 }

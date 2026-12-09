@@ -11,15 +11,19 @@ import GoogleMobileAds
 
 struct AdmobBannerView: View {
     var isSuppressed = false
+    var usesCompactBanner = false
     @State private var availableWidth: CGFloat = 0
 
     var body: some View {
         Group {
             if availableWidth > 0 {
-                let adSize = largeAnchoredAdaptiveBanner(width: availableWidth)
+                // 横向きの端末画面では高さだけを抑え、広告SDKには表示枠と同じ横幅を渡す。
+                let adSize = usesCompactBanner
+                    ? adSizeFor(cgSize: CGSize(width: availableWidth, height: AdSizeBanner.size.height))
+                    : largeAnchoredAdaptiveBanner(width: availableWidth)
                 LoadedAdmobBanner(adSize: adSize, isSuppressed: isSuppressed)
-                    // 幅が変わったら新しい広告を要求し、前の取得状態を引き継がない。
-                    .id(availableWidth)
+                    // 幅や高さが変わったら新しい広告を要求し、前の取得状態を引き継がない。
+                    .id(string(for: adSize))
             } else {
                 Color.clear.frame(height: 0)
             }

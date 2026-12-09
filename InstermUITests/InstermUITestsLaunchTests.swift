@@ -24,23 +24,11 @@ final class InstermUITestsLaunchTests: XCTestCase {
         app.launchArguments.append("-skip-advertising-for-ui-tests")
         app.launch()
 
-        // 起動テストはXcodeが選ぶ言語で起動するため、アプリが提供する両方の表示名を使う。
-        func text(_ english: String, _ japanese: String) -> XCUIElement {
-            app.staticTexts.matching(NSPredicate(format: "label IN %@", [english, japanese])).firstMatch
-        }
-        let title = app.staticTexts["Insterm"]
-        let firstSection = text("Remote Access", "リモートアクセス")
-        XCTAssertTrue(title.waitForExistence(timeout: 10))
-        XCTAssertTrue(firstSection.waitForExistence(timeout: 5))
-        XCTAssertTrue(firstSection.isHittable)
-        XCTAssertTrue(text("SSH Setup", "SSH設定").isHittable)
-        XCTAssertTrue(text("About App", "このアプリについて").isHittable)
-
-        // スクロール操作の前に、以前の起動時の余白が再発していないことを確認する。
-        let gap = firstSection.frame.minY - title.frame.maxY
-        XCTAssertGreaterThanOrEqual(gap, 0, "The title overlaps the first section.")
-        XCTAssertLessThan(gap, 44, "Unexpected space above the first section.")
-
+        // ラベルの翻訳に依存せず、起動直後から主操作と管理メニューが使えることを確認する。
+        let quickConnect = app.buttons["hosts-quick-connect"]
+        XCTAssertTrue(quickConnect.waitForExistence(timeout: 10))
+        XCTAssertTrue(quickConnect.isHittable)
+        XCTAssertTrue(app.buttons["hosts-management"].isHittable)
         // 通過した構成も後から見比べられるよう、ホーム画像をXcodeのテスト結果に添付する。
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "Home after launch"

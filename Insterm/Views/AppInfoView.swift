@@ -11,6 +11,9 @@ import LicenseList
 
 // アプリのバージョン、サポート情報、ライセンスおよび広告のプライバシー設定をまとめる。
 struct AppInfoView: View {
+    // 画面を直接渡さず、履歴に載せられる識別子で詳細を開く。
+    private struct InfoDestination: Hashable { let title: String }
+
     @EnvironmentObject private var advertising: AdvertisingConsent
     @State private var privacyError = false
     let items: [AppInfoModel] = [
@@ -45,8 +48,8 @@ struct AppInfoView: View {
                         }) {
                             Label(item.title, systemImage: item.iconName)
                         }
-                    } else if let destinationView = item.destinationView {
-                        NavigationLink(destination: destinationView) {
+                    } else if item.destinationView != nil {
+                        NavigationLink(value: InfoDestination(title: item.title)) {
                             Label(item.title, systemImage: item.iconName)
                         }
                     }
@@ -65,6 +68,9 @@ struct AppInfoView: View {
                         Label("Ad Privacy Options", systemImage: "hand.raised")
                     }
                 }
+            }
+            .navigationDestination(for: InfoDestination.self) { destination in
+                items.first { $0.title == destination.title }?.destinationView
             }
             .navigationBarTitle(String(localized: "About App"), displayMode: .inline)
             .listStyle(GroupedListStyle())
@@ -99,6 +105,7 @@ struct WebViewContainer: View {
 }
 
 struct LibraryView: View {
+    private struct LibraryDestination: Hashable { let name: String }
     // Package.resolvedのバージョンやハッシュは不要。表示の照合に使う取得元だけを読み取る。
     private struct ResolvedPackages: Decodable {
         struct Pin: Decodable {
@@ -140,8 +147,13 @@ struct LibraryView: View {
     var body: some View {
         VStack {
             List(libraries, id: \.name) { library in
-                NavigationLink(destination: LicenseView(library: library)) {
+                NavigationLink(value: LibraryDestination(name: library.name)) {
                     Text(library.name)
+                }
+            }
+            .navigationDestination(for: LibraryDestination.self) { destination in
+                if let library = libraries.first(where: { $0.name == destination.name }) {
+                    LicenseView(library: library)
                 }
             }
             .navigationBarTitle(String(localized: "Library"), displayMode: .inline)

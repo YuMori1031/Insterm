@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftData
 import XCTest
 
 import UIKit
@@ -13,6 +14,201 @@ import UIKit
 @testable import Insterm
 
 final class InstermTests: XCTestCase {
+    // 旧形式で保存された鍵を一覧に表示し、指定ポートの鍵だけが次回の再確認対象になるか検証する。
+    func testKnownHostsReadsLegacyEntriesAndRevokesOnlySelectedPort() throws {
+        let suite = "InstermTests.KnownHosts.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let host = SSHSetupModel(hostname: "Lab.Example", port: 22,
+                                 username: "admin", authentication: .password("test"))
+        let otherPort = SSHSetupModel(hostname: "lab.example", port: 2222,
+                                      username: "operator", authentication: .password("test"))
+        defaults.set("SHA256:legacy", forKey: "ssh.hostKey.22.lab.example")
+        defaults.set("ignore", forKey: "ssh.hostKey.0.lab.example")
+        defaults.set("keep", forKey: "unrelated")
+        KnownHostModel.trust("SHA256:other", for: otherPort, defaults: defaults)
+
+        let entries = KnownHostModel.entries(defaults: defaults)
+        XCTAssertEqual(entries.map(\.hostname), ["lab.example", "lab.example"])
+        XCTAssertEqual(entries.map(\.port), [22, 2222])
+        let first = try XCTUnwrap(entries.first)
+        XCTAssertEqual(first.fingerprint, KnownHostModel.fingerprint(for: host, defaults: defaults))
+        first.revoke(defaults: defaults)
+
+        XCTAssertNil(KnownHostModel.fingerprint(for: host, defaults: defaults))
+        XCTAssertEqual(KnownHostModel.fingerprint(for: otherPort, defaults: defaults), "SHA256:other")
+        XCTAssertEqual(defaults.string(forKey: "unrelated"), "keep")
+    }
+
+    // SSHの製品名だけでOSを推測せず、特定できるOSと機器に応じたシンボルを使う。
+    func testHostPlatformDistinguishesDistributionFromGenericSSHBanner() {
+        let ubuntu = HostPlatform(sshBanner: "SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13")
+        XCTAssertEqual(ubuntu, .ubuntu)
+        XCTAssertEqual(ubuntu?.icon, .server)
+        XCTAssertEqual(HostPlatform.macOS.icon, .pc)
+        XCTAssertEqual(HostPlatform(sshBanner: "SSH-2.0-OpenSSH_9.2p1 Debian-2"), .debian)
+        XCTAssertNil(HostPlatform(sshBanner: "SSH-2.0-OpenSSH_9.2p1"))
+        XCTAssertEqual(HostPlatform(sshBanner: "SSH-2.0-OpenSSH Raspbian Debian")?.icon, .server)
+        XCTAssertEqual(HostPlatform(sshBanner: "SSH-2.0-OpenSSH Fedora")?.icon, .server)
+        XCTAssertEqual(HostPlatform(sshBanner: "SSH-2.0-ROSSSH MikroTik")?.icon, .router)
+        XCTAssertNil(HostPlatform(sshBanner: "SSH-2.0-Cisco-1.25")?.icon)
+        XCTAssertEqual(HostPlatform(sshBanner: "SSH-2.0-dropbear OpenWrt Linux")?.icon, .router)
+        XCTAssertNil(HostPlatform(sshBanner: "SSH-2.0-dropbear"))
+    }
+
+    func testHostIconOverrideTakesPrecedenceOverDetectedPlatform() {
+        let endpoint = SSHConnectionEndpoint(hostname: "example.invalid", port: 22,
+                                             username: "admin", authenticationMethod: .password)
+        let host = HostProfileModel(endpoint: endpoint)
+        host.platformName = HostPlatform.debian.rawValue
+        host.platformOverrideName = HostPlatform.networkSwitch.rawValue
+        XCTAssertEqual(host.displayIcon, .networkSwitch)
+        host.platformOverrideName = HostPlatform.macOS.rawValue
+        XCTAssertEqual(host.selectedIcon, .pc)
+        XCTAssertEqual(host.displayIcon, .pc)
+        host.platformOverrideName = nil
+        XCTAssertEqual(host.displayIcon, .server)
+    }
+
+    // 同期時も接続先の照合を行い、オン・オフを切り替えた後に旧項目が選ばれないことを確認する。
+    func testPasswordCanMoveBetweenLocalAndSynchronizableKeychain() throws {
+        let id = UUID()
+        defer { try? HostCredentialModel.remove(id: id) }
+        let endpoint = SSHConnectionEndpoint(hostname: "example.invalid", port: 22,
+                                             username: "test", authenticationMethod: .password)
+        let other = SSHConnectionEndpoint(hostname: "example.invalid", port: 2222,
+                                          username: "test", authenticationMethod: .password)
+        let credential = HostCredential(endpoint: endpoint, password: "test-only")
+        try HostCredentialModel.save(credential, id: id)
+        XCTAssertEqual(try HostCredentialModel.entry(id: id, endpoint: endpoint)?.syncs, false)
+
+        try HostCredentialModel.save(credential, id: id, syncs: true, replacing: false)
+        XCTAssertEqual(try HostCredentialModel.entry(id: id, endpoint: endpoint)?.syncs, true)
+        XCTAssertNil(try HostCredentialModel.entry(id: id, endpoint: other))
+
+        try HostCredentialModel.save(credential, id: id, syncs: false, replacing: true)
+        XCTAssertEqual(try HostCredentialModel.entry(id: id, endpoint: endpoint)?.syncs, false)
+        try HostCredentialModel.remove(id: id, syncs: false)
+        XCTAssertNil(try HostCredentialModel.entry(id: id, endpoint: endpoint))
+    }
+
+    // 秘密鍵とパスフレーズを、同じIDのまままとめて同期可能な項目へ移す。
+    func testPrivateKeyCanMoveToSynchronizableKeychain() throws {
+        let id = UUID()
+        defer { try? PrivateKeyModel.remove(id: id) }
+        var key = PrivateKeyModel(summary: .init(id: id, name: "Sync test"),
+                                  data: Data("test-only-key".utf8), passphrase: "test-only-passphrase")
+        try key.save()
+        XCTAssertEqual(try PrivateKeyModel.read(id: id)?.summary.syncs, false)
+
+        key.summary.syncs = true
+        try key.save(replacing: false)
+        XCTAssertEqual(try PrivateKeyModel.list().filter { $0.id == id }.map(\.syncs), [true])
+        let restored = try XCTUnwrap(PrivateKeyModel.read(id: id))
+        XCTAssertEqual(restored.passphrase, key.passphrase)
+        XCTAssertEqual(restored.data, key.data)
+
+        key.summary.syncs = false
+        try key.save(replacing: true)
+        try PrivateKeyModel.remove(id: id, syncs: false)
+        XCTAssertNil(try PrivateKeyModel.read(id: id))
+    }
+
+    // ホストから参照するIDは変えずに、名前とパスフレーズの更新を反映できることを確認する。
+    func testPrivateKeyStoreRestoresAndUpdatesPassphrase() throws {
+        let id = UUID()
+        defer { try? PrivateKeyModel.remove(id: id) }
+        let keyBytes = Data("not-a-real-private-key".utf8)
+        var key = PrivateKeyModel(summary: .init(id: id, name: "Test Key"),
+                                  data: keyBytes, passphrase: "test-passphrase")
+        try key.save()
+        let restored = try XCTUnwrap(PrivateKeyModel.read(id: id))
+        XCTAssertEqual(restored.passphrase, "test-passphrase")
+        XCTAssertEqual(restored.data, keyBytes)
+
+        key.summary.name = "Renamed Test Key"
+        key.passphrase = "updated-test-passphrase"
+        try key.save()
+        XCTAssertEqual(try PrivateKeyModel.list().first { $0.id == id }?.name, key.summary.name)
+        XCTAssertEqual(try PrivateKeyModel.read(id: id)?.passphrase, "updated-test-passphrase")
+
+        try PrivateKeyModel.remove(id: id)
+        XCTAssertNil(try PrivateKeyModel.read(id: id))
+        XCTAssertFalse(try PrivateKeyModel.list().contains { $0.id == id })
+    }
+
+    // プロセス起動後に作り直すのと同じく、同じディスク上のストアを別のコンテナで開く。
+    @MainActor
+    func testSavedSSHConnectionRestoresEndpointAndTerminalPreferencesFromDisk() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let configuration = ModelConfiguration(url: directory.appendingPathComponent("Connections.store"), cloudKitDatabase: .none)
+        let endpoint = SSHConnectionEndpoint(hostname: "example.invalid", port: 2222, username: "test-user", authenticationMethod: .publicKey)
+        var preferences = TerminalPreferences()
+        preferences.textSize = 19
+        preferences.foregroundRGB = 0x267FC1
+        preferences.backgroundRGB = 0x091827
+        preferences.inputEncodingName = TerminalEncoding.gb18030.rawValue
+        preferences.outputEncodingName = TerminalEncoding.cp932.rawValue
+
+        let recordID: UUID
+        do {
+            let container = try ModelContainer(for: HostProfileModel.self, configurations: configuration)
+            let profile = HostProfileModel(name: "Test host", endpoint: endpoint)
+            container.mainContext.insert(profile)
+            // 同期された別の属性を上書きせず、変更した表示設定だけ保存する。
+            preferences.applyChanges(since: TerminalPreferences(), to: profile)
+            try HostPersistence.save(container.mainContext)
+            recordID = profile.id
+        }
+
+        let reopened = try ModelContainer(for: HostProfileModel.self, configurations: configuration)
+        let profiles = try reopened.mainContext.fetch(FetchDescriptor<HostProfileModel>())
+        XCTAssertEqual(profiles.count, 1)
+        let profile = try XCTUnwrap(profiles.first)
+        XCTAssertEqual(profile.id, recordID)
+        XCTAssertEqual(profile.name, "Test host")
+        XCTAssertEqual(profile.endpoint, endpoint)
+        let restored = TerminalPreferences(profile: profile)
+        XCTAssertEqual(restored, preferences)
+        XCTAssertEqual(TerminalPreferences.rgb(restored.terminalSettings.foreground), 0x267FC1)
+        XCTAssertEqual(TerminalPreferences.rgb(restored.terminalSettings.background), 0x091827)
+        XCTAssertEqual(restored.terminalSettings.inputEncoding, .gb18030)
+        XCTAssertEqual(restored.terminalSettings.outputEncoding, .cp932)
+
+        // 別端末で背景を更新したあと、現在のセッションの文字サイズ変更だけを書き戻す。
+        profile.backgroundRGB = 0x3C3450
+        var updatedSize = restored
+        updatedSize.textSize = 20
+        updatedSize.applyChanges(since: restored, to: profile)
+        XCTAssertEqual(profile.backgroundRGB, 0x3C3450)
+        XCTAssertEqual(profile.textSize, 20)
+    }
+
+    func testHostCredentialRequiresTheOriginalConnectionEndpoint() throws {
+        let profileID = UUID()
+        let endpoint = SSHConnectionEndpoint(hostname: "example.invalid", port: 22, username: "alice", authenticationMethod: .password)
+        let credential = HostCredential(endpoint: endpoint, password: "test-only-secret")
+        defer { try? HostCredentialModel.remove(id: profileID) }
+        try HostCredentialModel.save(credential, id: profileID)
+        XCTAssertEqual(try HostCredentialModel.read(id: profileID, endpoint: endpoint)?.password, "test-only-secret")
+
+        // CloudKitで同じIDの接続先だけが変わる場合を再現する。
+        let changes = [
+            SSHConnectionEndpoint(hostname: "different.invalid", port: 22, username: "alice", authenticationMethod: .password),
+            SSHConnectionEndpoint(hostname: "example.invalid", port: 2222, username: "alice", authenticationMethod: .password),
+            SSHConnectionEndpoint(hostname: "example.invalid", port: 22, username: "bob", authenticationMethod: .password),
+            SSHConnectionEndpoint(hostname: "example.invalid", port: 22, username: "alice", authenticationMethod: .publicKey),
+        ]
+        for endpoint in changes {
+            XCTAssertNil(try HostCredentialModel.read(id: profileID, endpoint: endpoint))
+        }
+        try HostCredentialModel.remove(id: profileID)
+        XCTAssertNil(try HostCredentialModel.read(id: profileID, endpoint: endpoint))
+    }
+
     // スクリプトが起動ごとに生成する接続先と専用鍵。実際のサーバーやユーザーの鍵は使わない。
     private struct SSHFixture: Decodable {
         let port: Int

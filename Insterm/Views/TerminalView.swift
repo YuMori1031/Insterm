@@ -1,5 +1,5 @@
 //
-//  SSHTerminalView.swift
+//  TerminalView.swift
 //  Insterm
 //
 //  Created by Yusuke Mori on 2024/01/09.
@@ -8,52 +8,91 @@
 import UIKit
 import SwiftUI
 
-// セッション内だけで使用する。既定値は12ポイント。
-enum TerminalTextSize {
-    static let standard: CGFloat = 12
-    static let limits: ClosedRange<CGFloat> = 10...40
-
-    static func clamped(_ size: CGFloat) -> CGFloat {
-        min(max(size, limits.lowerBound), limits.upperBound)
-    }
-}
-
-// SSHサーバーのシェルやアプリが使う文字コードに合わせる。接続の認証方式やPTYのTERMとは独立した設定。
-// 接続画面が保持する一時設定。同じSSH接続のまま接続中に見た目と文字コードを更新する。
-struct TerminalSettings {
-    var foreground = SwiftUI.Color.white
-    var background = SwiftUI.Color.black
-    var inputEncoding = TerminalEncoding.utf8
-    var outputEncoding = TerminalEncoding.utf8
-}
-
 // 接続済みホストの名前と端末を表示するSwiftUI画面。
 // リモートの終了やシェル起動の失敗はUIKit側から受け取り、画面で通知する。
 struct SSHTerminalView: View {
     var model: SSHTerminalModel
+    var isVisible: Bool
+    var onDisconnect: (() -> Void)?
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    var onPreferencesChanged: ((TerminalPreferences, TerminalPreferences) throws -> Void)?
     // メニューとピンチの両方がこの値を書き換えるため、操作方法を切り替えても同じサイズを基準にする。
+    @AppStorage("terminalCompactSpecialKeysVisible") private var showsSpecialKeys = true
     @State private var terminalTextSize = TerminalTextSize.standard
     @State private var settings = TerminalSettings()
     @State private var showsSettings = false
+    @State private var confirmsDisconnect = false
     @State private var showsEncodingError = false
     @State private var ended = false
     @State private var endMessage = ""
+    @State private var showsPreferencesError = false
+
+    init(
+        model: SSHTerminalModel,
+        preferences: TerminalPreferences = TerminalPreferences(),
+        isVisible: Bool = true,
+        onDisconnect: (() -> Void)? = nil,
+        onPreferencesChanged: ((TerminalPreferences, TerminalPreferences) throws -> Void)? = nil
+    ) {
+        self.model = model
+        self.isVisible = isVisible
+        self.onDisconnect = onDisconnect
+        self.onPreferencesChanged = onPreferencesChanged
+        _terminalTextSize = State(initialValue: TerminalTextSize.clamped(CGFloat(preferences.textSize)))
+        _settings = State(initialValue: preferences.terminalSettings)
+    }
+
+    private var preferences: TerminalPreferences {
+        TerminalPreferences(textSize: terminalTextSize, settings: settings)
+    }
     
     var body: some View {
         terminal
-        // 接続中は端末の高さを確保するため、キーボードや画面の向きにかかわらず広告枠を閉じる。
-        .preference(key: HideBannerKey.self, value: true)
-        .navigationBarTitle(Text(model.hostname), displayMode: .inline)
+        // キーボードとの間隔は UIKit の keyboardLayoutGuide で調整する。SwiftUI 側でも縮めると遷移中に高さが二重に変わる。
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        // iPhoneの横向きでは縦の表示領域が限られるため、ターミナルだけ小さい広告枠を使う。
+        .preference(key: CompactBannerKey.self, value: isVisible &&
+                    UIDevice.current.userInterfaceIdiom == .phone && verticalSizeClass == .compact)
+        .navigationBarTitle(isVisible ? Text(verbatim: model.title) : Text("Hosts"), displayMode: .inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Terminal Settings", systemImage: "gearshape") {
-                    showsSettings = true
-                }
-                .popover(isPresented: $showsSettings, arrowEdge: .top) {
-                    settingsPanel
-                        .presentationCompactAdaptation(.popover)
+            if isVisible {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Disconnect", systemImage: "rectangle.portrait.and.arrow.right") {
+                        confirmsDisconnect = true
+                    }
+                    .accessibilityIdentifier("terminal-disconnect")
                 }
             }
+            if isVisible {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Terminal Settings", systemImage: "gearshape") {
+                        showsSettings = true
+                    }
+                    .popover(isPresented: $showsSettings, arrowEdge: .top) {
+                        settingsPanel
+                            .presentationCompactAdaptation(.popover)
+                    }
+                }
+            }
+        }
+        // 通常接続ではコールバックを設定せず、保存済み接続に限って次回の表示へ引き継ぐ。
+        .onChange(of: preferences) { previous, current in
+            do { try onPreferencesChanged?(previous, current) }
+            catch { showsPreferencesError = true }
+        }
+        .alert("Disconnect from this host?", isPresented: $confirmsDisconnect) {
+            Button("Cancel", role: .cancel) {}
+            Button("Disconnect", role: .destructive) {
+                // iPadの詳細ペインは親が閉じる。プッシュ遷移は標準で戻り、既存の終了処理に任せる。
+                if let onDisconnect { onDisconnect() }
+                else { dismiss() }
+            }
+        } message: {
+            Text("The current SSH session will end.")
+        }
+        .alert("Could Not Save Terminal Settings", isPresented: $showsPreferencesError) {
+            Button("OK", role: .cancel) {}
         }
         .alert("Input Cannot Be Encoded", isPresented: $showsEncodingError) {
             Button("OK", role: .cancel) {}
@@ -72,10 +111,22 @@ struct SSHTerminalView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Terminal Settings").font(.headline)
+                // 設定を端末の向きやポップオーバーのサイズクラスに依存させず、先頭で切り替えられるようにする。
+                Toggle("Show Special Keys", isOn: $showsSpecialKeys)
                 Stepper(value: $terminalTextSize, in: TerminalTextSize.limits, step: 1) {
                     Text("Text Size: \(Int(terminalTextSize)) pt")
                 }
                 .accessibilityIdentifier("terminal-text-size")
+                Menu("Color Theme", systemImage: "paintpalette") {
+                    Button("Light Text on Dark") {
+                        settings.foreground = .white
+                        settings.background = .black
+                    }
+                    Button("Dark Text on Light") {
+                        settings.foreground = .black
+                        settings.background = .white
+                    }
+                }
                 colorPalette("Text Color", selection: $settings.foreground, colors: [
                     ("White", .white), ("Green", .green), ("Yellow", .yellow), ("Cyan", .cyan), ("Black", .black)
                 ], identifier: "terminal-text-color")
@@ -115,7 +166,7 @@ struct SSHTerminalView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 44, maximum: 44), spacing: 4)], alignment: .leading, spacing: 4) {
                 ForEach(colors.indices, id: \.self) { index in
                     let preset = colors[index]
-                    let selected = selection.wrappedValue == preset.color
+                    let selected = TerminalPreferences.rgb(selection.wrappedValue) == TerminalPreferences.rgb(preset.color)
                     Button {
                         selection.wrappedValue = preset.color
                     } label: {
@@ -169,7 +220,8 @@ struct SSHTerminalView: View {
     // DebugとReleaseで同じ端末ビューを使用し、設定を更新しても接続は作り直さない。
     private var terminal: some View {
         NativeTerminalView(connection: model.connection, textSize: $terminalTextSize, settings: settings,
-                           didEnd: handleEnd, didRejectInput: { showsEncodingError = true })
+                           didEnd: handleEnd, didRejectInput: { showsEncodingError = true },
+                           showsSpecialKeys: showsSpecialKeys, isVisible: isVisible)
     }
 
     private func handleEnd(_ error: Error?) {
@@ -215,7 +267,7 @@ final class TerminalPreviewSession: SSHSession {
 
 #Preview("SSHターミナル") {
     NavigationStack {
-        SSHTerminalView(model: SSHTerminalModel(connection: TerminalPreviewSession(), hostname: "preview.insterm"))
+        SSHTerminalView(model: SSHTerminalModel(connection: TerminalPreviewSession(), title: "preview.insterm"))
     }
 }
 #endif

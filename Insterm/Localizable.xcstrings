@@ -1,6 +1,169 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Color Theme" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配色テーマ"
+          }
+        }
+      }
+    },
+    "Dark Text on Light" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明るい背景に黒い文字"
+          }
+        }
+      }
+    },
+    "Disconnect from this host?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このホストとの接続を切断しますか？"
+          }
+        }
+      }
+    },
+    "Disconnect" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続を終了"
+          }
+        }
+      }
+    },
+    "Light Text on Dark" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗い背景に白い文字"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試行"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索"
+          }
+        }
+      }
+    },
+    "Show Special Keys" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "特殊キーを表示"
+          }
+        }
+      }
+    },
+    "This key will also be removed from other devices using iCloud Keychain." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この鍵は、iCloudキーチェーンを使用しているほかの端末からも削除されます。"
+          }
+        }
+      }
+    },
+    "The private key and its passphrase sync together. Save any existing hosts again to sync their key assignments." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵とパスフレーズを同期します。登録済みホストへの鍵の割り当ても同期するには、そのホストを保存し直してください。"
+          }
+        }
+      }
+    },
+    "Available on devices using the same Apple Account and iCloud Keychain." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じApple AccountでiCloudキーチェーンを使用している端末で使えます。"
+          }
+        }
+      }
+    },
+    "Sync with iCloud Keychain" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudキーチェーンで同期"
+          }
+        }
+      }
+    },
+    "Display Settings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示設定"
+          }
+        }
+      }
+    },
+    "Connection Details" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続先"
+          }
+        }
+      }
+    },
+    "Server" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバー"
+          }
+        }
+      }
+    },
+    "" : {
+
+    },
     "About App" : {
       "localizations" : {
         "ja" : {
@@ -17,6 +180,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "広告のプライバシー設定"
+          }
+        }
+      }
+    },
+    "Add Host" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホストを追加"
+          }
+        }
+      }
+    },
+    "Add Private Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵を追加"
           }
         }
       }
@@ -78,6 +261,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "黒"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
           }
         }
       }
@@ -182,6 +375,16 @@
         }
       }
     },
+    "Copy Fingerprint" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィンガープリントをコピー"
+          }
+        }
+      }
+    },
     "Could not connect to host." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -189,6 +392,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ホストに接続できませんでした。"
+          }
+        }
+      }
+    },
+    "Could Not Delete Host" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホストを削除できませんでした"
           }
         }
       }
@@ -203,6 +416,26 @@
         }
       }
     },
+    "Could Not Save Terminal Settings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナル設定を保存できませんでした"
+          }
+        }
+      }
+    },
+    "Could Not Update Host" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホストを更新できませんでした"
+          }
+        }
+      }
+    },
     "Cyan" : {
       "localizations" : {
         "ja" : {
@@ -213,12 +446,82 @@
         }
       }
     },
+    "Delete" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        }
+      }
+    },
+    "Delete Host?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホストを削除しますか？"
+          }
+        }
+      }
+    },
+    "Delete This Private Key from the Keychain?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この秘密鍵をキーチェーンから削除しますか？"
+          }
+        }
+      }
+    },
+    "Detect Automatically" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動判定"
+          }
+        }
+      }
+    },
     "Developer" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "開発者"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集"
+          }
+        }
+      }
+    },
+    "Edit Host" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホストを編集"
+          }
+        }
+      }
+    },
+    "Edit Private Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵を編集"
           }
         }
       }
@@ -263,6 +566,16 @@
         }
       }
     },
+    "Firewall" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイアウォール"
+          }
+        }
+      }
+    },
     "Green" : {
       "localizations" : {
         "ja" : {
@@ -303,6 +616,46 @@
         }
       }
     },
+    "Host Icon" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホストアイコン"
+          }
+        }
+      }
+    },
+    "Host Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホスト鍵"
+          }
+        }
+      }
+    },
+    "Host Key Fingerprint" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホスト鍵のフィンガープリント"
+          }
+        }
+      }
+    },
+    "Host Name" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホストの表示名"
+          }
+        }
+      }
+    },
     "Hostname, Username and Password are required." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -310,6 +663,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ホスト名、ユーザ名、パスワードは必須項目です。"
+          }
+        }
+      }
+    },
+    "Hosts" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホスト"
+          }
+        }
+      }
+    },
+    "Hosts Unavailable" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホスト一覧を開けません"
+          }
+        }
+      }
+    },
+    "Hosts using this key will need another key." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この鍵を使っているホストには別の鍵を設定してください。"
           }
         }
       }
@@ -355,12 +738,42 @@
         }
       }
     },
+    "Key Name" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鍵の名前"
+          }
+        }
+      }
+    },
     "Key Passphrase (Optional)" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "鍵のパスフレーズ（任意）"
+          }
+        }
+      }
+    },
+    "Keychain" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーチェーン"
+          }
+        }
+      }
+    },
+    "Known Hosts" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信頼済みホスト"
           }
         }
       }
@@ -396,6 +809,66 @@
         }
       }
     },
+    "Network Switch" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークスイッチ"
+          }
+        }
+      }
+    },
+    "No Hosts" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホストがありません"
+          }
+        }
+      }
+    },
+    "No Known Hosts" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信頼済みのホストがありません"
+          }
+        }
+      }
+    },
+    "No password is saved on this device. Save one in Edit Host." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末にパスワードが保存されていません。「ホストを編集」で保存してください。"
+          }
+        }
+      }
+    },
+    "No private key is available on this device. Select one in Edit Host." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末で使用できる秘密鍵がありません。「ホストを編集」で秘密鍵を選択してください。"
+          }
+        }
+      }
+    },
+    "No Private Keys" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵がありません"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "ja" : {
@@ -422,16 +895,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "出力文字コード"
-          }
-        }
-      }
-    },
-    "Page not found" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ページがありません"
           }
         }
       }
@@ -466,12 +929,52 @@
         }
       }
     },
+    "Port: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポート番号：%@"
+          }
+        }
+      }
+    },
     "Privacy Policy" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "プライバシーポリシー"
+          }
+        }
+      }
+    },
+    "Private Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵"
+          }
+        }
+      }
+    },
+    "Private Key Error" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵のエラー"
+          }
+        }
+      }
+    },
+    "Private keys and passphrases stay on this device." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵とパスフレーズはこの端末に保存されます。"
           }
         }
       }
@@ -496,6 +999,16 @@
         }
       }
     },
+    "Quick Connect" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイック接続"
+          }
+        }
+      }
+    },
     "Remote Access" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -507,12 +1020,82 @@
         }
       }
     },
+    "Remove Key Assignment" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鍵の割り当てを解除"
+          }
+        }
+      }
+    },
     "Reset Terminal Settings" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ターミナル設定をリセット"
+          }
+        }
+      }
+    },
+    "Delete This Host Key Record?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このホスト鍵の記録を削除しますか？"
+          }
+        }
+      }
+    },
+    "Router" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ルーター"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        }
+      }
+    },
+    "Save Password" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを保存"
+          }
+        }
+      }
+    },
+    "Saved on this device." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末に保存されます。"
+          }
+        }
+      }
+    },
+    "Select Private Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵を選択"
           }
         }
       }
@@ -548,16 +1131,6 @@
         }
       }
     },
-    "SSH Server" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SSHサーバ"
-          }
-        }
-      }
-    },
     "SSH Session Ended" : {
       "localizations" : {
         "ja" : {
@@ -568,12 +1141,12 @@
         }
       }
     },
-    "SSH Setup" : {
+    "Tap again to cancel the connection." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SSH設定"
+            "value" : "もう一度タップすると接続を取り消します。"
           }
         }
       }
@@ -638,6 +1211,16 @@
         }
       }
     },
+    "The host will also be removed from your synced devices." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期している端末からもこのホストが削除されます。"
+          }
+        }
+      }
+    },
     "The private key file could not be read." : {
       "localizations" : {
         "ja" : {
@@ -654,6 +1237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "認証後、接続先のシェルが終了しました。"
+          }
+        }
+      }
+    },
+    "The saved credential could not be accessed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存済みの認証情報にアクセスできませんでした。"
           }
         }
       }
@@ -718,6 +1311,16 @@
         }
       }
     },
+    "The current SSH session will end." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のSSHセッションを終了します。"
+          }
+        }
+      }
+    },
     "The SSH connection closed." : {
       "localizations" : {
         "ja" : {
@@ -738,12 +1341,32 @@
         }
       }
     },
+    "This host was deleted on another device." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このホストは別の端末で削除されました。"
+          }
+        }
+      }
+    },
     "Trust and Connect" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "信頼して接続"
+          }
+        }
+      }
+    },
+    "Unavailable Private Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末では使えない秘密鍵"
           }
         }
       }
@@ -814,6 +1437,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "黄"
+          }
+        }
+      }
+    },
+    "You’ll be asked to verify the host key the next time you connect." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次回接続時にホスト鍵の確認が表示されます。"
           }
         }
       }
