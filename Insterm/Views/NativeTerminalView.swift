@@ -16,6 +16,8 @@ struct NativeTerminalView: UIViewRepresentable {
     let settings: TerminalSettings
     let didEnd: (Error?) -> Void
     let didRejectInput: () -> Void
+    var showsSpecialKeys = true
+    var isVisible = true
 
     func makeUIView(context: Context) -> NativeTerminalSurface {
         let view = NativeTerminalSurface(connection: connection)
@@ -28,6 +30,9 @@ struct NativeTerminalView: UIViewRepresentable {
         view.applySettings(settings)
         view.didRejectInput = didRejectInput
         view.setTextSize(textSize)
+        view.setSpecialKeysVisible(showsSpecialKeys)
+        // 管理画面へ移ったとき、背後で維持している端末にキーボード入力を残さない。
+        if !isVisible { view.endEditing(true) }
         view.onPinch = { scale in textSize = TerminalTextSize.clamped(textSize * scale) }
     }
 
@@ -45,6 +50,9 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
     private var font = UIFont.monospacedSystemFont(ofSize: TerminalTextSize.standard, weight: .regular)
     private var shellOpened = false
     private var initialFocusScheduled = false
+    private var keyboardDismissalHeight: NSLayoutConstraint?
+    private var keyboardDismissalOffset: CGPoint?
+    private var keyboardDismissalSnapshot: UIView?
     private var inputEncoding = TerminalEncoding.utf8
     private var outputDecoder = TerminalOutputDecoder()
     private var defaultForeground = UIColor.white
@@ -52,6 +60,8 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
     var didRejectInput: (() -> Void)?
     private var control = false
     private var alt = false
+    private weak var keyboardToolbar: UIView?
+    private weak var specialKeyScrollView: UIScrollView?
     private let keyboardButton = UIButton(type: .system)
     private weak var controlButton: UIButton?
     private weak var altButton: UIButton?
@@ -80,6 +90,10 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         textView.isEditable = false
         textView.isSelectable = true
         textView.delegate = self
+        let notifications = NotificationCenter.default
+        notifications.addObserver(self, selector: #selector(keyboardWillHide(_:)), name: UIResponder.keyboardWillHideNotification, object: nil)
+        notifications.addObserver(self, selector: #selector(keyboardTransitionFinished), name: UIResponder.keyboardDidHideNotification, object: nil)
+        notifications.addObserver(self, selector: #selector(keyboardTransitionFinished), name: UIResponder.keyboardWillShowNotification, object: nil)
         textView.contentInsetAdjustmentBehavior = .never
         textView.textContainerInset = UIEdgeInsets(top: 4, left: 4, bottom: 4, right: 4)
         textView.textContainer.lineFragmentPadding = 0
@@ -92,16 +106,21 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         let toolbar = makeKeyboardToolbar()
         toolbar.translatesAutoresizingMaskIntoConstraints = false
         addSubview(toolbar)
+        keyboardToolbar = toolbar
+        let toolbarHeight = toolbar.heightAnchor.constraint(equalToConstant: 44)
+        let textViewBottom = textView.bottomAnchor.constraint(equalTo: toolbar.topAnchor)
+        // 閉じる間だけ本文の高さを固定できるよう、ツールバーとの接続を一段低い優先度にする。
+        textViewBottom.priority = .defaultHigh
         NSLayoutConstraint.activate([
             textView.leadingAnchor.constraint(equalTo: leadingAnchor),
             textView.trailingAnchor.constraint(equalTo: trailingAnchor),
             textView.topAnchor.constraint(equalTo: topAnchor),
-            textView.bottomAnchor.constraint(equalTo: toolbar.topAnchor),
+            textViewBottom,
             toolbar.leadingAnchor.constraint(equalTo: leadingAnchor),
             toolbar.trailingAnchor.constraint(equalTo: trailingAnchor),
             // 回転時も入力欄とツールバーがソフトウェアキーボードに隠れないようにする。
             toolbar.bottomAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor),
-            toolbar.heightAnchor.constraint(equalToConstant: 44),
+            toolbarHeight,
         ])
         // 確定文字はその場でSSHに送る。変換中だけUIKitの入力を端末カーソルに重ねて表示する。
         inputField.borderStyle = .none
@@ -118,6 +137,8 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         inputField.delegate = self
         inputField.onCommit = { [weak self] in self?.insertText($0) }
         inputField.onEmptyDelete = { [weak self] in self?.deleteBackward() }
+        inputField.onArrow = { [weak self] direction in self?.sendArrow(direction) }
+        inputField.onEscape = { [weak self] in self?.sendEscape() }
         inputField.onTab = { [weak self] in self?.sendTab() }
         inputField.hasTerminalSelection = { [weak self] in self?.pointerSelectionText != nil }
         inputField.onCopyTerminalSelection = { [weak self] in self?.copyPointerSelection() }
@@ -218,15 +239,67 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
     // キーボード・回転・文字サイズ変更後の可視領域をセルの行列数へ換算し、PTYとローカル画面を合わせる。
     override func layoutSubviews() {
         super.layoutSubviews()
+        guard keyboardDismissalHeight == nil else { return }
         let viewport = textView.bounds
         guard viewport.width > 8, viewport.height > 8 else { return }
         let cellWidth = ("M" as NSString).size(withAttributes: [.font: font]).width
         let columns = max(1, Int((viewport.width - 8) / cellWidth))
         let rows = max(1, Int((viewport.height - 8) / ceil(font.lineHeight)))
-        guard columns != screen.columns || rows != screen.rows else { return }
-        screen.resize(columns: columns, rows: rows)
-        if shellOpened { connection.resize(columns: columns, rows: rows) }
-        scheduleDraw()
+        let sizeChanged = columns != screen.columns || rows != screen.rows
+        guard sizeChanged || keyboardDismissalOffset != nil else { return }
+        if sizeChanged {
+            screen.resize(columns: columns, rows: rows)
+            if shellOpened { connection.resize(columns: columns, rows: rows) }
+        }
+        let preservedOffset = keyboardDismissalOffset
+        keyboardDismissalOffset = nil
+
+        // 高さだけが先に変わると、UITextView が古い内容の末尾に合わせてスクロール位置を補正する。
+        // 行数・文字・スクロール位置を同じレイアウトの中で確定し、途中の位置が表示されるのを防ぐ。
+        drawingTask?.cancel()
+        drawingTask = nil
+        UIView.performWithoutAnimation {
+            drawScreen(preserving: preservedOffset)
+        }
+    }
+
+    // 閉じる途中の高さで画面を縮めると、端末の行が履歴へ移動し、接続先にも途中の行数が伝わる。
+    // 本文も同じ高さに保つことで、UITextView が空いた領域に合わせて履歴を一時的に引き上げるのを防ぐ。
+    @objc private func keyboardWillHide(_ notification: Notification) {
+        guard window?.isKeyWindow == true,
+              notification.userInfo?[UIResponder.keyboardIsLocalUserInfoKey] as? Bool != false else { return }
+        beginKeyboardDismissal()
+    }
+
+    private func beginKeyboardDismissal() {
+        guard keyboardDismissalHeight == nil, textView.bounds.height > 0 else { return }
+        keyboardDismissalOffset = textView.contentOffset
+
+        // 入力欄のフォーカス解除から画面の高さが確定するまで、TextKit の更新結果を直接見せない。
+        // 本文だけのスナップショットを元の位置に置き、その下で受信とカーソル更新は継続する。
+        if let snapshot = textView.snapshotView(afterScreenUpdates: false) {
+            snapshot.frame = textView.frame
+            snapshot.isUserInteractionEnabled = false
+            snapshot.accessibilityElementsHidden = true
+            insertSubview(snapshot, aboveSubview: textView)
+            keyboardDismissalSnapshot = snapshot
+        }
+        let height = textView.heightAnchor.constraint(equalToConstant: textView.bounds.height)
+        keyboardDismissalHeight = height
+        height.isActive = true
+    }
+
+    @objc private func keyboardTransitionFinished() {
+        guard let height = keyboardDismissalHeight else { return }
+        // 最終サイズで文字とスクロール位置を確定してから、遷移中の表示を外す。
+        UIView.performWithoutAnimation {
+            height.isActive = false
+            keyboardDismissalHeight = nil
+            setNeedsLayout()
+            layoutIfNeeded()
+            keyboardDismissalSnapshot?.removeFromSuperview()
+            keyboardDismissalSnapshot = nil
+        }
     }
 
     // 色は表示済みの既定色セルにも反映する。文字コードは次に処理する送受信データから使う。
@@ -242,6 +315,12 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         textView.backgroundColor = background
         inputField.compositionColor = foreground
         scheduleDraw()
+    }
+
+    // 設定はスクロールする特殊キーだけに適用し、右端の開閉ボタンとタップ領域を残す。
+    func setSpecialKeysVisible(_ visible: Bool) {
+        specialKeyScrollView?.isHidden = !visible
+        keyboardToolbar?.backgroundColor = visible ? .secondarySystemBackground : .clear
     }
 
     func setTextSize(_ size: CGFloat) {
@@ -275,33 +354,41 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
 
     func deleteBackward() { send("\u{7F}") }
 
+    // キーボードを閉じる遷移中は端末の表示位置を固定する。
+    private func toggleKeyboard() {
+        guard window != nil else { return }
+        if inputField.isFirstResponder {
+            // 外付けキーボードで画面上のキーボードがない場合は、終了通知を待たずにフォーカスだけ解除する。
+            if keyboardLayoutGuide.layoutFrame.height > safeAreaInsets.bottom {
+                beginKeyboardDismissal()
+            }
+            if !inputField.resignFirstResponder() { keyboardTransitionFinished() }
+        } else {
+            // ボタンのタッチ処理が完了してから入力欄を再びファーストレスポンダーにする。
+            DispatchQueue.main.async { [weak self] in self?.focusTerminal() }
+        }
+    }
+
     private func makeKeyboardToolbar() -> UIView {
         // キーの大きさを保ったまま横に送れるよう、各ボタンをスクロール領域に直接並べる。
         let bar = UIView()
         bar.backgroundColor = .secondarySystemBackground
         let scroll = UIScrollView()
         scroll.translatesAutoresizingMaskIntoConstraints = false
+        specialKeyScrollView = scroll
         keyboardButton.translatesAutoresizingMaskIntoConstraints = false
         keyboardButton.accessibilityIdentifier = "native-terminal-keyboard-toggle"
-        keyboardButton.addAction(UIAction { [weak self] _ in
-            guard let self else { return }
-            if inputField.isFirstResponder {
-                inputField.resignFirstResponder()
-            } else {
-                // ボタンのタッチ処理が完了してから入力欄を再びファーストレスポンダーにする。
-                DispatchQueue.main.async { [weak self] in self?.focusTerminal() }
-            }
-        }, for: .touchUpInside)
-        updateKeyboardButton(isVisible: false)
+        keyboardButton.addAction(UIAction { [weak self] _ in self?.toggleKeyboard() }, for: .touchUpInside)
+        updateKeyboardButton(hasFocus: false)
 
-        // キー列だけをスクロールさせる。キーボード開閉は端に固定し、どこまで送っても押せるようにする。
-        bar.addSubview(keyboardButton)
+        // ボタンはスクロール領域の外に置く。キー列を横に送っても右端から動かない。
         bar.addSubview(scroll)
+        bar.addSubview(keyboardButton)
         NSLayoutConstraint.activate([
             keyboardButton.rightAnchor.constraint(equalTo: bar.rightAnchor, constant: -6),
             keyboardButton.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
             keyboardButton.widthAnchor.constraint(equalToConstant: 44),
-            keyboardButton.heightAnchor.constraint(equalToConstant: 34),
+            keyboardButton.heightAnchor.constraint(equalTo: bar.heightAnchor),
             scroll.leftAnchor.constraint(equalTo: bar.leftAnchor),
             scroll.rightAnchor.constraint(equalTo: keyboardButton.leftAnchor, constant: -5),
             scroll.topAnchor.constraint(equalTo: bar.topAnchor),
@@ -346,7 +433,7 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
             return button
         }
 
-        addKey("Esc") { $0.send("\u{1B}") }
+        addKey("Esc") { $0.sendEscape() }
         addKey("Tab") { $0.sendTab() }
         controlButton = addKey("Ctrl") {
             $0.control.toggle()
@@ -370,15 +457,6 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         return bar
     }
 
-    // キー列が左右に動いても、固定ボタンは入力欄のフォーカスに合わせてアイコンと読み上げを更新する。
-    private func updateKeyboardButton(isVisible: Bool) {
-        var configuration = UIButton.Configuration.gray()
-        configuration.cornerStyle = .small
-        configuration.image = UIImage(systemName: isVisible ? "keyboard.chevron.compact.down" : "keyboard")
-        keyboardButton.configuration = configuration
-        keyboardButton.accessibilityLabel = isVisible ? String(localized: "Hide Keyboard") : String(localized: "Show Keyboard")
-    }
-
     // CtrlとAltは次の入力1回分だけ保持する。選択中は見た目とVoiceOverの状態をそろえる。
     private func updateModifierButtons() {
         for (button, enabled) in [(controlButton, control), (altButton, alt)] {
@@ -388,22 +466,9 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         }
     }
 
+    private func sendEscape() { send("\u{1B}") }
+
     private func sendTab() { send("\t") }
-
-    override var keyCommands: [UIKeyCommand]? {
-        [UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow, UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow]
-            .map { UIKeyCommand(input: $0, modifierFlags: [], action: #selector(arrowCommand(_:))) }
-    }
-
-    @objc private func arrowCommand(_ command: UIKeyCommand) {
-        switch command.input {
-        case UIKeyCommand.inputUpArrow: sendArrow("A")
-        case UIKeyCommand.inputDownArrow: sendArrow("B")
-        case UIKeyCommand.inputRightArrow: sendArrow("C")
-        case UIKeyCommand.inputLeftArrow: sendArrow("D")
-        default: break
-        }
-    }
 
     // 全画面アプリがアプリケーションカーソルモードにした場合は、そのモードの矢印シーケンスを送る。
     private func sendArrow(_ direction: String) {
@@ -427,9 +492,17 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         connection.send(Array(encoded)[...])
     }
 
-    // 回転直後も表示通知の到着順に左右されないよう、実際の入力フォーカスとボタンを同期する。
-    func textFieldDidBeginEditing(_ textField: UITextField) { updateKeyboardButton(isVisible: true) }
-    func textFieldDidEndEditing(_ textField: UITextField) { updateKeyboardButton(isVisible: false) }
+    // 入力フォーカスに合わせて、右下のアイコンとVoiceOverの読み上げをそろえる。
+    func textFieldDidBeginEditing(_ textField: UITextField) { updateKeyboardButton(hasFocus: true) }
+    func textFieldDidEndEditing(_ textField: UITextField) { updateKeyboardButton(hasFocus: false) }
+
+    private func updateKeyboardButton(hasFocus: Bool) {
+        var configuration = UIButton.Configuration.gray()
+        configuration.cornerStyle = .small
+        configuration.image = UIImage(systemName: hasFocus ? "keyboard.chevron.compact.down" : "keyboard")
+        keyboardButton.configuration = configuration
+        keyboardButton.accessibilityLabel = hasFocus ? String(localized: "Hide Keyboard") : String(localized: "Show Keyboard")
+    }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         sendReturn()
@@ -445,6 +518,13 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        if window == nil {
+            keyboardDismissalHeight?.isActive = false
+            keyboardDismissalHeight = nil
+            keyboardDismissalOffset = nil
+            keyboardDismissalSnapshot?.removeFromSuperview()
+            keyboardDismissalSnapshot = nil
+        }
         scheduleInitialFocus()
     }
 
@@ -686,7 +766,7 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
     }
 
     // 固定幅セルをUIKitの属性付きテキストへ変換する。端末の列番号とUIKitのUTF-16位置を別々に管理する。
-    private func drawScreen() {
+    private func drawScreen(preserving preservedOffset: CGPoint? = nil) {
         let previousOffset = textView.contentOffset
         let selection = textView.selectedRange
         let history = screen.usesAlternateScreen ? [] : screen.history
@@ -754,7 +834,9 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         // TextKitの組版を確定してから末尾へ移動する。履歴を見ている間はユーザーの位置を維持する。
         textView.layoutManager.ensureLayout(for: textView.textContainer)
         textView.layoutIfNeeded()
-        if followsCursor || screen.usesAlternateScreen {
+        if let preservedOffset, !screen.usesAlternateScreen {
+            textView.setContentOffset(CGPoint(x: 0, y: min(preservedOffset.y, bottomOffset)), animated: false)
+        } else if followsCursor || screen.usesAlternateScreen {
             textView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
         } else {
             textView.setContentOffset(previousOffset, animated: false)
@@ -882,6 +964,8 @@ private final class TerminalPointerDragRecognizer: UIGestureRecognizer {
 private final class NativeTerminalInputField: UITextField {
     var onCommit: ((String) -> Void)?
     var onEmptyDelete: (() -> Void)?
+    var onArrow: ((String) -> Void)?
+    var onEscape: (() -> Void)?
     var onTab: (() -> Void)?
     var hasTerminalSelection: (() -> Bool)?
     var onCopyTerminalSelection: (() -> Void)?
@@ -906,6 +990,20 @@ private final class NativeTerminalInputField: UITextField {
         let tab = UIKeyCommand(input: "\t", modifierFlags: [], action: #selector(sendHardwareTab))
         tab.wantsPriorityOverSystemBehavior = true
         var commands = (super.keyCommands ?? []) + [tab]
+        // iPadOSがEscapeを画面の操作に使う前にSSHへ渡す。IME変換中はUIKitにキーを任せる。
+        if markedTextRange == nil {
+            let escape = UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(sendHardwareEscape))
+            escape.wantsPriorityOverSystemBehavior = true
+            commands.append(escape)
+            // 矢印もフォーカス中の入力欄で受け、UIKitによるカーソル移動より先にSSHへ渡す。
+            // 画面の矢印ボタンと同じ送信経路で、Vimなどが指定したカーソルモードに従う。
+            for input in [UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow,
+                          UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow] {
+                let arrow = UIKeyCommand(input: input, modifierFlags: [], action: #selector(arrowCommand(_:)))
+                arrow.wantsPriorityOverSystemBehavior = true
+                commands.append(arrow)
+            }
+        }
         if hasTerminalSelection?() == true {
             let copy = UIKeyCommand(input: "c", modifierFlags: .command, action: #selector(copyTerminalSelection))
             copy.wantsPriorityOverSystemBehavior = true
@@ -914,6 +1012,17 @@ private final class NativeTerminalInputField: UITextField {
         return commands
     }
 
+    @objc private func arrowCommand(_ command: UIKeyCommand) {
+        switch command.input {
+        case UIKeyCommand.inputUpArrow: onArrow?("A")
+        case UIKeyCommand.inputDownArrow: onArrow?("B")
+        case UIKeyCommand.inputRightArrow: onArrow?("C")
+        case UIKeyCommand.inputLeftArrow: onArrow?("D")
+        default: break
+        }
+    }
+
+    @objc private func sendHardwareEscape() { onEscape?() }
     @objc private func sendHardwareTab() { onTab?() }
     @objc private func copyTerminalSelection() { onCopyTerminalSelection?() }
 

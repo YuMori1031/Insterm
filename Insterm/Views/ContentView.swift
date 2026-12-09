@@ -9,13 +9,18 @@ import SwiftUI
 import UIKit
 
 struct ContentView: View {
+    var canUseSavedConnections = false
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var homeTopOffset: CGFloat = 0
+    @ScaledMetric(relativeTo: .body) private var menuIconSize: CGFloat = 19
 
     let items: [ContentModel] = [
-        ContentModel(title: String(localized: "SSH Setup"), iconName: "apple.terminal.fill", section: String(localized: "Remote Access")),
-        ContentModel(title: String(localized: "About App"), iconName: "info.square.fill", section: String(localized: "Information")),
+        ContentModel(destination: .savedConnections, title: String(localized: "Hosts"), iconName: "list.bullet", section: String(localized: "Remote Access")),
+        ContentModel(destination: .quickConnect, title: String(localized: "Quick Connect"), iconName: "bolt", section: String(localized: "Remote Access")),
+        ContentModel(destination: .privateKeys, title: String(localized: "Keychain"), iconName: "key.fill", section: String(localized: "Remote Access")),
+        ContentModel(destination: .knownHosts, title: String(localized: "Known Hosts"), iconName: nil, section: String(localized: "Remote Access")),
+        ContentModel(destination: .about, title: String(localized: "About App"), iconName: "info.square.fill", section: String(localized: "Information")),
     ]
     
     // グループ化したDictionaryの順番に頼らず、itemsでセクションが最初に現れる順に表示する。
@@ -34,6 +39,15 @@ struct ContentView: View {
     }
     
     var body: some View {
+        if canUseSavedConnections {
+            HostsView()
+        } else {
+            fallbackHome
+        }
+    }
+
+    // 保存領域を開けない場合も、クイック接続と管理画面への入口を残す。
+    private var fallbackHome: some View {
         NavigationStack {
             // ホームも遷移先と同じインラインのナビゲーションバーを使う。
             // バーを途中で追加すると、画面を押し出した後に安全領域が再計算され、本文が下へずれる。
@@ -69,14 +83,24 @@ struct ContentView: View {
                         .padding(.horizontal, 16)
 
                     VStack(spacing: 0) {
-                        ForEach(groupedItems[section] ?? [], id: \.title) { item in
-                            NavigationLink(destination: destinationView(for: item.title)) {
+                        ForEach(groupedItems[section] ?? [], id: \.destination) { item in
+                            NavigationLink(destination: destinationView(for: item.destination)) {
                                 HStack {
                                     Label {
                                         Text(item.title)
                                     } icon: {
-                                        Image(systemName: item.iconName)
-                                            .foregroundStyle(.tint)
+                                        // 縦長・横長の形を保ちつつ、同じ正方形の中央に配置する。
+                                        Group {
+                                            if let iconName = item.iconName {
+                                                Image(systemName: iconName)
+                                                    .resizable()
+                                                    .scaledToFit()
+                                            } else {
+                                                HostKeyFingerprintIcon()
+                                            }
+                                        }
+                                        .frame(width: menuIconSize, height: menuIconSize)
+                                        .foregroundStyle(.tint)
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right")
@@ -100,16 +124,30 @@ struct ContentView: View {
         .padding(.bottom, 20)
     }
 
-    // 現在のメニューはローカライズした項目名で遷移を決める。項目を追加したときはここにも遷移先を追加する。
+    // 表示言語を切り替えても、同じ項目から同じ画面に進む。
     @ViewBuilder
-    private func destinationView(for title: String) -> some View {
-        switch title {
-        case String(localized: "SSH Setup"):
+    private func destinationView(for destination: ContentModel.Destination) -> some View {
+        switch destination {
+        case .savedConnections:
+            if canUseSavedConnections {
+                HostsView()
+            } else {
+                ContentUnavailableView {
+                    Label("Hosts Unavailable", systemImage: "exclamationmark.triangle")
+                } actions: {
+                    NavigationLink("Quick Connect") { SSHSetupView() }
+                }
+                .navigationTitle("Hosts")
+                .navigationBarTitleDisplayMode(.inline)
+            }
+        case .quickConnect:
             SSHSetupView()
-        case String(localized: "About App"):
+        case .privateKeys:
+            PrivateKeysView()
+        case .knownHosts:
+            KnownHostsView()
+        case .about:
             AppInfoView()
-        default:
-            Text(String(localized: "Page not found"))
         }
     }
 }

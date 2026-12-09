@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import SwiftData
+import OSLog
 import GoogleMobileAds
 import UserMessagingPlatform
 
@@ -13,10 +15,26 @@ import UserMessagingPlatform
 struct InstermApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var advertising = AdvertisingConsent()
+    private let savedConnections: ModelContainer?
+
+    init() {
+        // UIテストとCanvasが実際のiCloudデータを書き換えないよう、プロセスごとに隔離する。
+        let process = ProcessInfo.processInfo
+        let isolated = process.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" ||
+            process.arguments.contains("-skip-advertising-for-ui-tests")
+        do {
+            savedConnections = try HostPersistence.makeContainer(inMemory: isolated)
+        } catch {
+            // 同期の署名やストアを調査できるようにし、SSHの単発接続は引き続き使えるようにする。
+            Logger(subsystem: "dev.yumori.Insterm", category: "SavedConnections")
+                .error("Could not open the saved connections store: \(error.localizedDescription, privacy: .private)")
+            savedConnections = nil
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
-            InstermRootView(canDisplayAds: advertising.canDisplayAds)
+            InstermRootView(canDisplayAds: advertising.canDisplayAds, savedConnections: savedConnections)
             .environmentObject(advertising)
             // 同意フォームを表示できるよう、アプリが操作可能になってから準備する。
             .task(id: scenePhase == .active) {
@@ -30,16 +48,36 @@ struct InstermApp: App {
 // ナビゲーションと広告をウインドウごとに管理する。
 private struct InstermRootView: View {
     let canDisplayAds: Bool
+    var savedConnections: ModelContainer? = nil
+    var body: some View {
+        InstermBannerLayout(canDisplayAds: canDisplayAds) {
+            if let savedConnections {
+                // 一覧だけでなく、NavigationStackが開く登録画面にも同じコンテキストを渡す。
+                ContentView(canUseSavedConnections: true).modelContainer(savedConnections)
+            } else {
+                ContentView()
+            }
+        }
+    }
+}
+
+// ナビゲーションの外側に広告枠を置く。全画面のクイック接続も同じ配信条件と非表示ルールを使う。
+struct InstermBannerLayout<Content: View>: View {
+    let canDisplayAds: Bool
+    @ViewBuilder let content: () -> Content
     @State private var hideBanner = false
+    @State private var usesCompactBanner = false
 
     var body: some View {
         VStack(spacing: 0) {
-            // バナーとナビゲーションを縦に並べ、遅れて届いた広告もタイトルより上に置く。
             banner
-            ContentView()
+            content()
         }
         .onPreferenceChange(HideBannerKey.self) {
             hideBanner = $0
+        }
+        .onPreferenceChange(CompactBannerKey.self) {
+            usesCompactBanner = $0
         }
     }
 
@@ -47,13 +85,13 @@ private struct InstermRootView: View {
     private var banner: some View {
         #if DEBUG && targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("-simulate-delayed-banner-for-ui-tests") {
-            DelayedBannerForUITests(isSuppressed: hideBanner)
+            DelayedBannerForUITests(isSuppressed: hideBanner, usesCompactBanner: usesCompactBanner)
         } else if canDisplayAds {
-            AdmobBannerView(isSuppressed: hideBanner)
+            AdmobBannerView(isSuppressed: hideBanner, usesCompactBanner: usesCompactBanner)
         }
         #else
         if canDisplayAds {
-            AdmobBannerView(isSuppressed: hideBanner)
+            AdmobBannerView(isSuppressed: hideBanner, usesCompactBanner: usesCompactBanner)
         }
         #endif
     }
@@ -63,12 +101,13 @@ private struct InstermRootView: View {
 // 配信や同意画面に依存せず、起動後に高さゼロの枠へバナーが届く流れを再現する。
 private struct DelayedBannerForUITests: View {
     let isSuppressed: Bool
+    let usesCompactBanner: Bool
     @State private var hasLoaded = false
 
     var body: some View {
         Group {
             if hasLoaded && !isSuppressed {
-                Text("Test banner").frame(maxWidth: .infinity, minHeight: 100)
+                Text("Test banner").frame(maxWidth: .infinity, minHeight: usesCompactBanner ? 50 : 100)
             } else {
                 Color.clear.frame(height: 0)
             }
@@ -83,9 +122,18 @@ private struct DelayedBannerForUITests: View {
 }
 #endif
 
-// SSH設定の狭い画面での入力中と、ターミナル画面の表示中はルートの広告枠を閉じる。
+// SSH設定の狭い画面で入力するときなど、表示中の画面が必要に応じて広告枠を閉じる。
 // 画面がスタックから外れると既定値に戻るため、復帰時に表示状態を持ち越さない。
 struct HideBannerKey: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
+
+// 広告の表示可否とは独立させ、表示中の画面が低い広告枠を選べるようにする。
+struct CompactBannerKey: PreferenceKey {
     static let defaultValue = false
 
     static func reduce(value: inout Bool, nextValue: () -> Bool) {
