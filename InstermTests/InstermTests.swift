@@ -302,7 +302,9 @@ final class InstermTests: XCTestCase {
         XCTAssertFalse(usage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
         // アプリ情報のライブラリ画面と同じ場所に、2つの公式ライセンスが別ファイルで入っていることを確かめる。
-        for (name, notice) in [("libssh2", "Redistribution and use"), ("OpenSSL", "Apache License")] {
+        // 一覧の表示に加えて、配布用アプリに4件すべての本文がコピーされることを確かめる。
+        for (name, notice) in [("libssh2", "Redistribution and use"), ("OpenSSL", "Apache License"),
+                               ("GoogleMobileAds", "Apache License"), ("GoogleUserMessagingPlatform", "Apache License")] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "LICENSE", withExtension: nil, subdirectory: "Licenses/\(name)"))
             let text = try String(contentsOf: url, encoding: .utf8)
             XCTAssertTrue(text.contains(notice), "Missing license text: \(name)")

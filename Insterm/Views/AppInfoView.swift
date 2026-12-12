@@ -7,7 +7,6 @@
 
 import SwiftUI
 import WebKit
-import LicenseList
 
 // アプリのバージョン、サポート情報、ライセンスおよび広告のプライバシー設定をまとめる。
 struct AppInfoView: View {
@@ -104,61 +103,45 @@ struct WebViewContainer: View {
     }
 }
 
+// 一覧と詳細で同じモデルを使い、行を選んだ後にライセンスを名前で引き直す必要をなくす。
 struct LibraryView: View {
-    private struct LibraryDestination: Hashable { let name: String }
-    // Package.resolvedのバージョンやハッシュは不要。表示の照合に使う取得元だけを読み取る。
-    private struct ResolvedPackages: Decodable {
-        struct Pin: Decodable {
-            let location: URL
+    var body: some View {
+        List(LibraryLicenseModel.installed, id: \.self) { library in
+            NavigationLink(value: library) {
+                Text(library.name)
+            }
         }
-        let pins: [Pin]
+        .navigationDestination(for: LibraryLicenseModel.self) { library in
+            LibraryLicenseView(library: library)
+        }
+        .navigationBarTitle(String(localized: "Library"), displayMode: .inline)
+        .listStyle(.grouped)
     }
+}
 
-    private static func repositoryID(_ url: URL) -> String {
-        // 同じリポジトリが末尾の.gitや大文字・小文字の違いで除外されないようにする。
-        let repository = url.pathExtension.lowercased() == "git" ? url.deletingPathExtension() : url
-        return (repository.host ?? "").lowercased() + repository.path.lowercased()
-    }
-
-    private var libraries: [Library] {
-        // LicenseListの生成元にはXcodeが過去に取得した依存が残ることがある。
-        // このビルドの固定ファイルを基準に、現在の依存に対応するライセンスだけを表示する。
-        let manifest = Bundle.main.url(forResource: "Package", withExtension: "resolved", subdirectory: "Licenses")
-        let resolved = manifest.flatMap { try? Data(contentsOf: $0) }
-            .flatMap { try? JSONDecoder().decode(ResolvedPackages.self, from: $0) }
-        let repositories = Set(resolved?.pins.map { Self.repositoryID($0.location) } ?? [])
-        let automatic = Library.libraries.filter { library in
-            guard let url = library.url else { return false }
-            return repositories.contains(Self.repositoryID(url))
-        }
-        // LicenseListはリモートのチェックアウトを読むため、Xcodeで同梱したローカル依存のLICENSEを補う。
-        let local = [
-            ("libssh2", "https://github.com/libssh2/libssh2"),
-            ("OpenSSL", "https://openssl-library.org/")
-        ].compactMap { (name, url) -> Library? in
-            guard !automatic.contains(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }),
-                  let file = Bundle.main.url(forResource: "LICENSE", withExtension: nil, subdirectory: "Licenses/\(name)"),
-                  let text = try? String(contentsOf: file, encoding: .utf8) else { return nil }
-            return Library(name: name, url: url, licenseBody: text)
-        }
-        return (automatic + local).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-    }
+private struct LibraryLicenseView: View {
+    let library: LibraryLicenseModel
 
     var body: some View {
-        VStack {
-            List(libraries, id: \.name) { library in
-                NavigationLink(value: LibraryDestination(name: library.name)) {
-                    Text(library.name)
+        List {
+            Link("Source", destination: library.source)
+            if let documentation = library.documentation {
+                Link("SDK Information", destination: documentation)
+            }
+
+            // 原文は翻訳対象にせず、そのまま表示する。長い条文も選択してコピーできる。
+            Section("License") {
+                if let license = library.licenseText() {
+                    Text(verbatim: license)
+                        .font(.footnote)
+                        .textSelection(.enabled)
+                        .accessibilityIdentifier("library-license-text")
+                } else {
+                    Text("License text is unavailable.")
                 }
             }
-            .navigationDestination(for: LibraryDestination.self) { destination in
-                if let library = libraries.first(where: { $0.name == destination.name }) {
-                    LicenseView(library: library)
-                }
-            }
-            .navigationBarTitle(String(localized: "Library"), displayMode: .inline)
-            .listStyle(GroupedListStyle())
         }
+        .navigationBarTitle(Text(verbatim: library.name), displayMode: .inline)
     }
 }
 
@@ -172,6 +155,10 @@ private func getAppVersion() -> String {
         .environmentObject(AdvertisingConsent())
 }
 
+
+#Preview("ライセンス詳細") {
+    NavigationStack { LibraryLicenseView(library: LibraryLicenseModel.installed[0]) }
+}
 
 #Preview("ライブラリ") {
     NavigationStack { LibraryView() }

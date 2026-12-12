@@ -20,12 +20,12 @@ struct ContentView: View {
         ContentModel(destination: .quickConnect, title: String(localized: "Quick Connect"), iconName: "bolt", section: String(localized: "Remote Access")),
         ContentModel(destination: .privateKeys, title: String(localized: "Keychain"), iconName: "key.fill", section: String(localized: "Remote Access")),
         ContentModel(destination: .knownHosts, title: String(localized: "Known Hosts"), iconName: nil, section: String(localized: "Remote Access")),
-        ContentModel(destination: .about, title: String(localized: "About App"), iconName: "info.square.fill", section: String(localized: "Information")),
+        ContentModel(destination: .about, title: String(localized: "About App"), iconName: "info.square.fill", section: nil),
     ]
     
     // グループ化したDictionaryの順番に頼らず、itemsでセクションが最初に現れる順に表示する。
-    private var sectionOrder: [String] {
-        var sections = [String]()
+    private var sectionOrder: [String?] {
+        var sections = [String?]()
         items.forEach { item in
             if !sections.contains(item.section) {
                 sections.append(item.section)
@@ -34,7 +34,7 @@ struct ContentView: View {
         return sections
     }
     
-    private var groupedItems: [String: [ContentModel]] {
+    private var groupedItems: [String?: [ContentModel]] {
         Dictionary(grouping: items, by: { $0.section })
     }
     
@@ -76,11 +76,13 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 20) {
             ForEach(sectionOrder, id: \.self) { section in
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(section)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.horizontal, 16)
+                    if let section {
+                        Text(section)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.horizontal, 16)
+                    }
 
                     VStack(spacing: 0) {
                         ForEach(groupedItems[section] ?? [], id: \.destination) { item in

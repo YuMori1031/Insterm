@@ -103,6 +103,7 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
                     try self.retry(session, until: deadline, error: { _ in .shellRejected }) {
                         if let id = self.tmuxSessionID {
                             // UUIDは端末内で生成した識別子。任意のホスト名や入力をコマンドへ連結しない。
+                            // 同じ名前のtmuxがあれば再接続する。起動できない場合は通常のログインシェルへ進む。
                             let command = #" /bin/sh -c 'if command -v tmux >/dev/null 2>&1; then tmux new-session -A -s insterm-\#(id.uuidString.lowercased()); code=$?; [ "$code" -eq 0 ] && exit 0; fi; printf "%s\n" "Insterm: tmux unavailable, opening a regular shell."; exec "${SHELL:-/bin/sh}" -l' "#
                             return libssh2_channel_process_startup(channel, "exec", 4, command, UInt32(command.utf8.count))
                         }

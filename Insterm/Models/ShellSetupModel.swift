@@ -14,6 +14,7 @@ struct SSHSetupModel: Sendable {
     let port: Int
     let username: String
     let authentication: Authentication
+    // 有効化した保存済みホストのID。再接続してもサーバー上の同じtmuxセッションを指定できる。
     var tmuxSessionID: UUID?
 
     enum Authentication: Sendable {

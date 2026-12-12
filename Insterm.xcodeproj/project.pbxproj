@@ -21,7 +21,6 @@
 		20A3FB0C29369E59008E5FBB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20A3FB0B29369E59008E5FBB /* Assets.xcassets */; };
 		8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */; };
 		8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339442BDF7928000E58FD /* InfoPlist.strings */; };
-		AC9021152F136654005B4DB7 /* LicenseList in Frameworks */ = {isa = PBXBuildFile; productRef = AC9021142F136654005B4DB7 /* LicenseList */; };
 		ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = ACE034000000000000000001 /* GoogleUserMessagingPlatform */; };
 		ACE042000000000000000001 /* ShellConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000002 /* ShellConnectionModel.swift */; };
 		ACE042000000000000000004 /* libssh2 in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000003 /* libssh2 */; };
@@ -132,7 +131,6 @@
 			files = (
 				ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */,
 				1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */,
-				AC9021152F136654005B4DB7 /* LicenseList in Frameworks */,
 				ACE042000000000000000004 /* libssh2 in Frameworks */,
 				ACE042000000000000000009 /* OpenSSL in Frameworks */,
 			);
@@ -295,7 +293,6 @@
 				ACE042000000000000000008 /* OpenSSL */,
 				ACE034000000000000000001 /* GoogleUserMessagingPlatform */,
 				1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */,
-				AC9021142F136654005B4DB7 /* LicenseList */,
 			);
 			productName = TerminalApp;
 			productReference = 20A3FAFF29369E56008E5FBB /* Insterm.app */;
@@ -401,7 +398,6 @@
 				ACE046000000000000000001 /* XCLocalSwiftPackageReference "Packages/OpenSSL" */,
 				ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
 				1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
-				AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */,
 			);
 			productRefGroup = 20A3FB0029369E56008E5FBB /* Products */;
 			projectDirPath = "";
@@ -453,17 +449,19 @@
 			inputPaths = (
 				"$(SRCROOT)/Packages/libssh2/LICENSE",
 				"$(SRCROOT)/Packages/OpenSSL/LICENSE",
-				"$(PROJECT_FILE_PATH)/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+				"$(SRCROOT)/Insterm/Licenses/GoogleMobileAds/LICENSE",
+				"$(SRCROOT)/Insterm/Licenses/GoogleUserMessagingPlatform/LICENSE",
 			);
 			name = "Embed License Resources";
 			outputPaths = (
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Licenses/libssh2/LICENSE",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Licenses/OpenSSL/LICENSE",
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Licenses/Package.resolved",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Licenses/GoogleMobileAds/LICENSE",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Licenses/GoogleUserMessagingPlatform/LICENSE",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\n# Use the upstream LICENSE files from the local packages as the single source.\nmkdir -p \"$(dirname \"$SCRIPT_OUTPUT_FILE_0\")\" \"$(dirname \"$SCRIPT_OUTPUT_FILE_1\")\"\ncp \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"\ncp \"$SCRIPT_INPUT_FILE_1\" \"$SCRIPT_OUTPUT_FILE_1\"\n# Match generated license entries against the resolved dependency graph.\ncp \"$SCRIPT_INPUT_FILE_2\" \"$SCRIPT_OUTPUT_FILE_2\"\n";
+			shellScript = "set -eu\n# Copy the checked-in upstream notices to the app bundle for offline viewing.\ncopy_license() {\n    mkdir -p \"$(dirname \"$2\")\"\n    cp \"$1\" \"$2\"\n}\ncopy_license \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"\ncopy_license \"$SCRIPT_INPUT_FILE_1\" \"$SCRIPT_OUTPUT_FILE_1\"\ncopy_license \"$SCRIPT_INPUT_FILE_2\" \"$SCRIPT_OUTPUT_FILE_2\"\ncopy_license \"$SCRIPT_INPUT_FILE_3\" \"$SCRIPT_OUTPUT_FILE_3\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -922,14 +920,6 @@
 				minimumVersion = 13.13.0;
 			};
 		};
-		AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/cybozu/LicenseList.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.5.0;
-			};
-		};
 		ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
@@ -945,11 +935,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
-		};
-		AC9021142F136654005B4DB7 /* LicenseList */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = AC9021132F136654005B4DB7 /* XCRemoteSwiftPackageReference "LicenseList" */;
-			productName = LicenseList;
 		};
 		ACE034000000000000000001 /* GoogleUserMessagingPlatform */ = {
 			isa = XCSwiftPackageProductDependency;

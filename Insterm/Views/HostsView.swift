@@ -67,6 +67,7 @@ struct HostsView: View {
 
     @State private var showsSessionList = false
 
+    // 終了済みの端末は履歴を読めるよう一覧に残すが、Live Activityの接続数からは除外する。
     private var liveStatus: SSHActivityAttributes.ContentState {
         .init(count: sessions.filter { $0.endMessage == nil }.count,
               needsVerification: scenePhase != .active)
@@ -83,6 +84,7 @@ struct HostsView: View {
         } else if let activity = liveActivity {
             await activity.update(ActivityContent(state: status, staleDate: status.needsVerification ? .now : nil))
         } else if scenePhase == .active {
+            // 新しいLive Activityの開始はフォアグラウンドで行う。
             liveActivity = try? Activity.request(attributes: SSHActivityAttributes(),
                 content: ActivityContent(state: status, staleDate: nil), pushType: nil)
         }
@@ -322,6 +324,7 @@ struct HostsView: View {
         }
     }
 
+    // 同じホストに複数接続したときも、タブと一覧で各セッションを区別できるようにする。
     private func sessionLabel(_ session: OpenTerminalSession) -> String {
         let matches = sessions.filter { $0.title == session.title }
         guard matches.count > 1, let index = matches.firstIndex(where: { $0.id == session.id }) else { return session.title }
@@ -403,6 +406,7 @@ struct HostsView: View {
         presentTerminal()
     }
 
+    // クイック接続のフォームを閉じてからターミナルを表示し、2つの遷移が競合するのを避ける。
     @State private var pendingQuickSession = false
 
     private func addQuickSession(_ connection: any SSHSession, _ endpoint: SSHConnectionEndpoint) {
@@ -419,6 +423,7 @@ struct HostsView: View {
         presentTerminal()
     }
 
+    // 選んだ接続だけを停止する。表示中の接続を閉じた場合は、残っている最後の接続へ切り替える。
     private func close(_ session: OpenTerminalSession) {
         session.surface.stop()
         sessions.removeAll { $0.id == session.id }
@@ -447,7 +452,7 @@ struct HostsView: View {
     }
 
     private func startConnection(to host: HostProfileModel, opensNewSession: Bool = false) {
-        // 同時に接続するのは1件。別の行をタップした場合も、前の接続試行を終了させる。
+        // 接続済みのセッションは複数保持する。新規の認証試行だけを1件に限定する。
         if !opensNewSession, let existing = sessions.first(where: { $0.host?.id == host.id && $0.endpoint == host.endpoint && $0.endMessage == nil }) {
             select(existing)
             return
