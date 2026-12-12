@@ -24,6 +24,7 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
     private var channel: OpaquePointer?
     private var readTimer: DispatchSourceTimer?
     private(set) var hostPlatform: HostPlatform?
+    private var tmuxSessionID: UUID?
     private var output: AsyncThrowingStream<[UInt8], Error>.Continuation?
 
     // ホスト鍵はアプリで保存し、この接続試行で照合する指紋を読み取る。
@@ -36,6 +37,7 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
         return try await withTaskCancellationHandler {
             try await connection.perform {
                 do {
+                    connection.tmuxSessionID = credentials.tmuxSessionID
                     do {
                         try connection.authenticate(credentials, fingerprint: fingerprint, allowsLegacyAlgorithms: false)
                     } catch is LegacyNegotiationCandidate {
@@ -99,7 +101,12 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
                         libssh2_channel_request_pty_ex(channel, "xterm", 5, nil, 0, Int32(columns), Int32(rows), 0, 0)
                     }
                     try self.retry(session, until: deadline, error: { _ in .shellRejected }) {
-                        libssh2_channel_process_startup(channel, "shell", 5, nil, 0)
+                        if let id = self.tmuxSessionID {
+                            // UUIDは端末内で生成した識別子。任意のホスト名や入力をコマンドへ連結しない。
+                            let command = #" /bin/sh -c 'if command -v tmux >/dev/null 2>&1; then tmux new-session -A -s insterm-\#(id.uuidString.lowercased()); code=$?; [ "$code" -eq 0 ] && exit 0; fi; printf "%s\n" "Insterm: tmux unavailable, opening a regular shell."; exec "${SHELL:-/bin/sh}" -l' "#
+                            return libssh2_channel_process_startup(channel, "exec", 4, command, UInt32(command.utf8.count))
+                        }
+                        return libssh2_channel_process_startup(channel, "shell", 5, nil, 0)
                     }
                     // シェル起動直後の出力も受け取れるよう、ストリームを保持してから読み取りを開始する。
                     let (stream, output) = AsyncThrowingStream<[UInt8], Error>.makeStream()

@@ -3,21 +3,10 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		ACE056000000000000000006 /* HostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000005 /* HostsView.swift */; };
-		ACE05600000000000000000C /* KnownHostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE05600000000000000000B /* KnownHostsView.swift */; };
-		ACE056000000000000000004 /* HostCredentialModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000003 /* HostCredentialModel.swift */; };
-		ACE05600000000000000000A /* KnownHostModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000009 /* KnownHostModel.swift */; };
-		ACE056000000000000000002 /* HostProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000001 /* HostProfileModel.swift */; };
-		ACE050000000000000000004 /* NativeTerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE050000000000000000003 /* NativeTerminalView.swift */; };
-		ACE050000000000000000002 /* TerminalScreenModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE050000000000000000001 /* TerminalScreenModel.swift */; };
-		ACE042000000000000000009 /* OpenSSL in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000008 /* OpenSSL */; };
-		ACE042000000000000000001 /* ShellConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000002 /* ShellConnectionModel.swift */; };
-		ACE042000000000000000004 /* libssh2 in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000003 /* libssh2 */; };
-		ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = ACE034000000000000000001 /* GoogleUserMessagingPlatform */; };
 		1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */; };
 		135823D72B184DEC00C91BFA /* ShellSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135823D62B184DEC00C91BFA /* ShellSetupView.swift */; };
 		1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1362C8982B8E7DC60010CDA6 /* ContentModel.swift */; };
@@ -33,6 +22,21 @@
 		8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */; };
 		8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339442BDF7928000E58FD /* InfoPlist.strings */; };
 		AC9021152F136654005B4DB7 /* LicenseList in Frameworks */ = {isa = PBXBuildFile; productRef = AC9021142F136654005B4DB7 /* LicenseList */; };
+		ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = ACE034000000000000000001 /* GoogleUserMessagingPlatform */; };
+		ACE042000000000000000001 /* ShellConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000002 /* ShellConnectionModel.swift */; };
+		ACE042000000000000000004 /* libssh2 in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000003 /* libssh2 */; };
+		ACE042000000000000000009 /* OpenSSL in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000008 /* OpenSSL */; };
+		ACE050000000000000000002 /* TerminalScreenModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE050000000000000000001 /* TerminalScreenModel.swift */; };
+		ACE050000000000000000004 /* NativeTerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE050000000000000000003 /* NativeTerminalView.swift */; };
+		ACE056000000000000000002 /* HostProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000001 /* HostProfileModel.swift */; };
+		ACE056000000000000000004 /* HostCredentialModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000003 /* HostCredentialModel.swift */; };
+		ACE056000000000000000006 /* HostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000005 /* HostsView.swift */; };
+		ACE05600000000000000000A /* KnownHostModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000009 /* KnownHostModel.swift */; };
+		ACE05600000000000000000C /* KnownHostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE05600000000000000000B /* KnownHostsView.swift */; };
+		ACE058000000000000000005 /* SSHActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE058000000000000000002 /* SSHActivityAttributes.swift */; };
+		ACE058000000000000000006 /* SSHActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE058000000000000000002 /* SSHActivityAttributes.swift */; };
+		ACE058000000000000000007 /* InstermLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE058000000000000000003 /* InstermLiveActivity.swift */; };
+		ACE058000000000000000008 /* InstermLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = ACE058000000000000000004 /* InstermLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DB750A622AF2E0D700F7E8E5 /* InstermApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */; };
 		DB750A642AF2E0E300F7E8E5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A632AF2E0E300F7E8E5 /* ContentView.swift */; };
 		DB750A752AF2F47200F7E8E5 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */; };
@@ -42,6 +46,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		ACE058000000000000000011 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 20A3FAF729369E56008E5FBB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ACE05800000000000000000A;
+			remoteInfo = InstermLiveActivity;
+		};
 		DB750A862AF2F59800F7E8E5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 20A3FAF729369E56008E5FBB /* Project object */;
@@ -58,16 +69,21 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		ACE058000000000000000009 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				ACE058000000000000000008 /* InstermLiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
-		ACE056000000000000000007 /* Insterm.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Insterm.entitlements; sourceTree = "<group>"; };
-		ACE056000000000000000005 /* HostsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostsView.swift; sourceTree = "<group>"; };
-		ACE05600000000000000000B /* KnownHostsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownHostsView.swift; sourceTree = "<group>"; };
-		ACE056000000000000000003 /* HostCredentialModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostCredentialModel.swift; sourceTree = "<group>"; };
-		ACE056000000000000000009 /* KnownHostModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownHostModel.swift; sourceTree = "<group>"; };
-		ACE056000000000000000001 /* HostProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostProfileModel.swift; sourceTree = "<group>"; };
-		ACE050000000000000000003 /* NativeTerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTerminalView.swift; sourceTree = "<group>"; };
-		ACE050000000000000000001 /* TerminalScreenModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalScreenModel.swift; sourceTree = "<group>"; };
-		ACE042000000000000000002 /* ShellConnectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellConnectionModel.swift; sourceTree = "<group>"; };
 		135823D62B184DEC00C91BFA /* ShellSetupView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShellSetupView.swift; sourceTree = "<group>"; };
 		1362C8982B8E7DC60010CDA6 /* ContentModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentModel.swift; sourceTree = "<group>"; };
 		137A2F462B4C8819001BA0E4 /* TerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalView.swift; sourceTree = "<group>"; };
@@ -86,6 +102,19 @@
 		8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		8DB339452BDF7928000E58FD /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		8DB339472BDF796C000E58FD /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		ACE042000000000000000002 /* ShellConnectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellConnectionModel.swift; sourceTree = "<group>"; };
+		ACE050000000000000000001 /* TerminalScreenModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalScreenModel.swift; sourceTree = "<group>"; };
+		ACE050000000000000000003 /* NativeTerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTerminalView.swift; sourceTree = "<group>"; };
+		ACE056000000000000000001 /* HostProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostProfileModel.swift; sourceTree = "<group>"; };
+		ACE056000000000000000003 /* HostCredentialModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostCredentialModel.swift; sourceTree = "<group>"; };
+		ACE056000000000000000005 /* HostsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostsView.swift; sourceTree = "<group>"; };
+		ACE056000000000000000007 /* Insterm.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Insterm.entitlements; sourceTree = "<group>"; };
+		ACE056000000000000000009 /* KnownHostModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownHostModel.swift; sourceTree = "<group>"; };
+		ACE05600000000000000000B /* KnownHostsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownHostsView.swift; sourceTree = "<group>"; };
+		ACE058000000000000000002 /* SSHActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHActivityAttributes.swift; sourceTree = "<group>"; };
+		ACE058000000000000000003 /* InstermLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstermLiveActivity.swift; sourceTree = "<group>"; };
+		ACE058000000000000000004 /* InstermLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = InstermLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		ACE058000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InstermApp.swift; sourceTree = "<group>"; };
 		DB750A632AF2E0E300F7E8E5 /* ContentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -164,6 +193,7 @@
 				20A3FB0129369E56008E5FBB /* Insterm */,
 				DB750A832AF2F59800F7E8E5 /* InstermTests */,
 				DB750A902AF2F60400F7E8E5 /* InstermUITests */,
+				ACE058000000000000000001 /* InstermLiveActivity */,
 				20A3FB0029369E56008E5FBB /* Products */,
 			);
 			sourceTree = "<group>";
@@ -171,6 +201,7 @@
 		20A3FB0029369E56008E5FBB /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				ACE058000000000000000004 /* InstermLiveActivity.appex */,
 				20A3FAFF29369E56008E5FBB /* Insterm.app */,
 				DB750A822AF2F59800F7E8E5 /* InstermTests.xctest */,
 				DB750A8F2AF2F60400F7E8E5 /* InstermUITests.xctest */,
@@ -203,6 +234,16 @@
 				704439522D1D27FF007623F5 /* Release.xcconfig */,
 			);
 			path = Config;
+			sourceTree = "<group>";
+		};
+		ACE058000000000000000001 /* InstermLiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				ACE058000000000000000002 /* SSHActivityAttributes.swift */,
+				ACE058000000000000000003 /* InstermLiveActivity.swift */,
+				ACE058000000000000000013 /* Info.plist */,
+			);
+			path = InstermLiveActivity;
 			sourceTree = "<group>";
 		};
 		DB750A732AF2F47200F7E8E5 /* Preview Content */ = {
@@ -241,10 +282,12 @@
 				20A3FAFC29369E56008E5FBB /* Frameworks */,
 				20A3FAFD29369E56008E5FBB /* Resources */,
 				ACE050000000000000000005 /* Embed License Resources */,
+				ACE058000000000000000009 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				ACE058000000000000000010 /* PBXTargetDependency */,
 			);
 			name = Insterm;
 			packageProductDependencies = (
@@ -257,6 +300,21 @@
 			productName = TerminalApp;
 			productReference = 20A3FAFF29369E56008E5FBB /* Insterm.app */;
 			productType = "com.apple.product-type.application";
+		};
+		ACE05800000000000000000A /* InstermLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ACE05800000000000000000C /* Build configuration list for PBXNativeTarget "InstermLiveActivity" */;
+			buildPhases = (
+				ACE05800000000000000000B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = InstermLiveActivity;
+			productName = InstermLiveActivity;
+			productReference = ACE058000000000000000004 /* InstermLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		DB750A812AF2F59800F7E8E5 /* InstermTests */ = {
 			isa = PBXNativeTarget;
@@ -302,14 +360,20 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
-				LastUpgradeCheck = 2610;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					20A3FAFE29369E56008E5FBB = {
 						CreatedOnToolsVersion = 14.1;
 						SystemCapabilities = {
-							com.apple.BackgroundModes = { enabled = 1; };
-							com.apple.Push = { enabled = 1; };
-							com.apple.iCloud = { enabled = 1; };
+							com.apple.BackgroundModes = {
+								enabled = 1;
+							};
+							com.apple.Push = {
+								enabled = 1;
+							};
+							com.apple.iCloud = {
+								enabled = 1;
+							};
 						};
 					};
 					DB750A812AF2F59800F7E8E5 = {
@@ -343,6 +407,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				ACE05800000000000000000A /* InstermLiveActivity */,
 				20A3FAFE29369E56008E5FBB /* Insterm */,
 				DB750A812AF2F59800F7E8E5 /* InstermTests */,
 				DB750A8E2AF2F60400F7E8E5 /* InstermUITests */,
@@ -355,7 +420,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-
 				DB750A752AF2F47200F7E8E5 /* Preview Assets.xcassets in Resources */,
 				13893B8E2B3902C90037F0E7 /* LaunchScreen.storyboard in Resources */,
 				8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */,
@@ -384,7 +448,8 @@
 		ACE050000000000000000005 /* Embed License Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+			);
 			inputPaths = (
 				"$(SRCROOT)/Packages/libssh2/LICENSE",
 				"$(SRCROOT)/Packages/OpenSSL/LICENSE",
@@ -424,8 +489,18 @@
 				135823D72B184DEC00C91BFA /* ShellSetupView.swift in Sources */,
 				139E261C2BB214D80047C294 /* ShellSetupModel.swift in Sources */,
 				ACE042000000000000000001 /* ShellConnectionModel.swift in Sources */,
+				ACE058000000000000000005 /* SSHActivityAttributes.swift in Sources */,
 				DB750A622AF2E0D700F7E8E5 /* InstermApp.swift in Sources */,
 				1387E5392BCDC6ED00191CE0 /* AdmobBannerModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ACE05800000000000000000B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ACE058000000000000000006 /* SSHActivityAttributes.swift in Sources */,
+				ACE058000000000000000007 /* InstermLiveActivity.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -449,6 +524,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		ACE058000000000000000010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ACE05800000000000000000A /* InstermLiveActivity */;
+			targetProxy = ACE058000000000000000011 /* PBXContainerItemProxy */;
+		};
 		DB750A872AF2F59800F7E8E5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 20A3FAFE29369E56008E5FBB /* Insterm */;
@@ -601,12 +681,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Insterm/Insterm.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2.0.3.1;
 				DEVELOPMENT_ASSET_PATHS = "\"Insterm/Preview Content\"";
 				GENERATE_INFOPLIST_FILE = YES;
-				CODE_SIGN_ENTITLEMENTS = Insterm/Insterm.entitlements;
 				INFOPLIST_FILE = Insterm/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Insterm;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -636,12 +716,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Insterm/Insterm.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2.0.3.1;
 				DEVELOPMENT_ASSET_PATHS = "\"Insterm/Preview Content\"";
 				GENERATE_INFOPLIST_FILE = YES;
-				CODE_SIGN_ENTITLEMENTS = Insterm/Insterm.entitlements;
 				INFOPLIST_FILE = Insterm/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Insterm;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -661,6 +741,46 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		ACE05800000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2.0.3.1;
+				DEVELOPMENT_TEAM = PHRCK7J5L6;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = InstermLiveActivity/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		ACE05800000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2.0.3.1;
+				DEVELOPMENT_TEAM = PHRCK7J5L6;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = InstermLiveActivity/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yumori.Insterm.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -753,6 +873,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		ACE05800000000000000000C /* Build configuration list for PBXNativeTarget "InstermLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ACE05800000000000000000D /* Debug */,
+				ACE05800000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		DB750A882AF2F59800F7E8E5 /* Build configuration list for PBXNativeTarget "InstermTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -812,16 +941,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		ACE042000000000000000008 /* OpenSSL */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = ACE046000000000000000001 /* XCLocalSwiftPackageReference "Packages/OpenSSL" */;
-			productName = OpenSSL;
-		};
-		ACE042000000000000000003 /* libssh2 */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = ACE042000000000000000005 /* XCLocalSwiftPackageReference "Packages/libssh2" */;
-			productName = libssh2;
-		};
 		1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 1321332B2BBA01CE00D6DFD7 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
@@ -836,6 +955,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = ACE034000000000000000000 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
 			productName = GoogleUserMessagingPlatform;
+		};
+		ACE042000000000000000003 /* libssh2 */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ACE042000000000000000005 /* XCLocalSwiftPackageReference "Packages/libssh2" */;
+			productName = libssh2;
+		};
+		ACE042000000000000000008 /* OpenSSL */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ACE046000000000000000001 /* XCLocalSwiftPackageReference "Packages/OpenSSL" */;
+			productName = OpenSSL;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

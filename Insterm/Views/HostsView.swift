@@ -5,12 +5,14 @@
 //  Created by Yusuke Mori on 2026/12/05.
 //
 
+import ActivityKit
 import SwiftData
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
 struct HostsView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var advertising: AdvertisingConsent
     // SwiftDataが反映したローカル更新とCloudKitからの変更を同じ一覧に表示する。
@@ -20,7 +22,11 @@ struct HostsView: View {
     @State private var connectingHostID: UUID?
     @State private var attemptID: UUID?
     @State private var connectionTask: Task<Void, Never>?
-    @State private var terminal: (host: HostProfileModel, endpoint: SSHConnectionEndpoint, session: any SSHSession)?
+    @State private var liveActivity: Activity<SSHActivityAttributes>?
+    @State private var sessions: [OpenTerminalSession] = []
+    @State private var selectedSessionID: UUID?
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    private var terminal: OpenTerminalSession? { sessions.first { $0.id == selectedSessionID } }
     @State private var showsTerminal = false
     @State private var searchText = ""
     @State private var opensQuickConnect = false
@@ -44,6 +50,46 @@ struct HostsView: View {
     }
 
     var body: some View {
+        navigation
+            .task(id: liveStatus) { await updateLiveActivity() }
+            .onOpenURL { url in
+                guard url.scheme == "insterm-session", url.host == "open", !sessions.isEmpty else { return }
+                showsSessionList = true
+            }
+            .sheet(isPresented: $showsSessionList) {
+                NavigationStack {
+                    List { sessionChoices }
+                        .navigationTitle("Open Sessions")
+                        .toolbar { Button("Done") { showsSessionList = false } }
+                }
+            }
+    }
+
+    @State private var showsSessionList = false
+
+    private var liveStatus: SSHActivityAttributes.ContentState {
+        .init(count: sessions.filter { $0.endMessage == nil }.count,
+              needsVerification: scenePhase != .active)
+    }
+
+    // アプリが停止している間は通信状態を更新できない。直近のセッション数を表示し、確認が必要なことを伝える。
+    private func updateLiveActivity() async {
+        let status = liveStatus
+        if status.count == 0 || !ActivityAuthorizationInfo().areActivitiesEnabled {
+            if let activity = liveActivity {
+                liveActivity = nil
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        } else if let activity = liveActivity {
+            await activity.update(ActivityContent(state: status, staleDate: status.needsVerification ? .now : nil))
+        } else if scenePhase == .active {
+            liveActivity = try? Activity.request(attributes: SSHActivityAttributes(),
+                content: ActivityContent(state: status, staleDate: nil), pushType: nil)
+        }
+    }
+
+    @ViewBuilder
+    private var navigation: some View {
         if usesSplitNavigation {
             // ウインドウ幅が狭い場合はSwiftUIが列を折りたたむ。同じセッションを詳細列に保持する。
             NavigationSplitView(columnVisibility: $splitVisibility, preferredCompactColumn: $compactColumn) {
@@ -52,16 +98,16 @@ struct HostsView: View {
                 splitTerminalPane
             }
             .navigationSplitViewStyle(.balanced)
-            .fullScreenCover(isPresented: $opensQuickConnect) {
+            .fullScreenCover(isPresented: $opensQuickConnect, onDismiss: showNewQuickSession) {
                 // クイック接続は保存済みホストの詳細列と独立させ、サイドバーの幅でターミナルを開かない。
                 InstermBannerLayout(canDisplayAds: advertising.canDisplayAds) {
-                    NavigationStack { SSHSetupView(showsCancel: true) }
+                    NavigationStack { SSHSetupView(showsCancel: true, onConnected: addQuickSession) }
                 }
             }
             .preference(key: HideBannerKey.self, value: opensQuickConnect)
             .onChange(of: compactColumn) { previous, current in
                 if previous == .detail, current == .sidebar, detailPath.isEmpty, showsTerminal {
-                    disconnectTerminal()
+                    showsTerminal = false
                 }
             }
             .onChange(of: detailPath.count) { previous, current in
@@ -71,10 +117,11 @@ struct HostsView: View {
             NavigationStack(path: $detailPath) {
                 hostList
                     .navigationDestination(for: ContentModel.Destination.self, destination: managementView)
-                    .navigationDestination(isPresented: $opensQuickConnect) { SSHSetupView() }
-                    .navigationDestination(isPresented: $showsTerminal) {
-                        terminalView.onDisappear(perform: disconnectTerminal)
+                    .navigationDestination(isPresented: $opensQuickConnect) {
+                        SSHSetupView(onConnected: addQuickSession)
+                            .onDisappear(perform: showNewQuickSession)
                     }
+                    .navigationDestination(isPresented: $showsTerminal) { terminalView }
             }
         }
     }
@@ -103,6 +150,15 @@ struct HostsView: View {
     private var hostList: some View {
         List {
             Section {
+                if !sessions.isEmpty {
+                    Menu {
+                        sessionChoices
+                    } label: {
+                        Label("Open Sessions", systemImage: "rectangle.stack")
+                            .badge(sessions.count)
+                    }
+                    .accessibilityIdentifier("open-sessions")
+                }
                 Button {
                     opensQuickConnect = true
                 } label: {
@@ -226,7 +282,7 @@ struct HostsView: View {
                 if isConnecting {
                     Image(systemName: "xmark.circle.fill")
                         .accessibilityHidden(true)
-                } else if terminal?.host.id == connection.id {
+                } else if terminal?.host?.id == connection.id {
                     Image(systemName: "checkmark")
                         .foregroundStyle(.tint)
                         .accessibilityHidden(true)
@@ -238,9 +294,10 @@ struct HostsView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("saved-ssh-connection-row")
         .accessibilityValue(isConnecting ? Text("Connecting...") : Text(""))
-        .accessibilityAddTraits(terminal?.host.id == connection.id ? .isSelected : [])
+        .accessibilityAddTraits(terminal?.host?.id == connection.id ? .isSelected : [])
         .accessibilityHint(isConnecting ? Text("Tap again to cancel the connection.") : Text(""))
         .contextMenu {
+            Button("New SSH Session", systemImage: "plus.rectangle") { startConnection(to: connection, opensNewSession: true) }
             Button("Edit", systemImage: "pencil") { editingHost = connection }
             Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = connection }
         }
@@ -253,22 +310,64 @@ struct HostsView: View {
     }
 
     @ViewBuilder
+    private var sessionChoices: some View {
+        ForEach(sessions) { session in
+            Button {
+                showsSessionList = false
+                select(session)
+            } label: {
+                Label(sessionLabel(session), systemImage: session.endMessage != nil ? "exclamationmark.circle" :
+                        (session.id == selectedSessionID ? "checkmark" : "terminal"))
+            }
+        }
+    }
+
+    private func sessionLabel(_ session: OpenTerminalSession) -> String {
+        let matches = sessions.filter { $0.title == session.title }
+        guard matches.count > 1, let index = matches.firstIndex(where: { $0.id == session.id }) else { return session.title }
+        return "\(session.title) · \(index + 1)"
+    }
+
+    @ViewBuilder
     private var terminalView: some View {
         if let terminal {
+            let visible = !usesSplitNavigation || showsTerminal
             SSHTerminalView(
-                model: SSHTerminalModel(connection: terminal.session, title: terminal.host.name.isEmpty ? terminal.endpoint.hostname : terminal.host.name),
-                preferences: TerminalPreferences(profile: terminal.host),
-                isVisible: !usesSplitNavigation || showsTerminal,
-                onDisconnect: usesSplitNavigation ? disconnectTerminal : nil,
+                model: SSHTerminalModel(connection: terminal.connection, title: terminal.title),
+                preferences: terminal.preferences,
+                isVisible: visible,
+                retainedSession: terminal,
+                onDisconnect: { close(terminal) },
                 onPreferencesChanged: { previous, current in
-                    // 開いている間に同期で変更・削除されたホストへは設定を書き戻さない。
-                    guard terminal.host.modelContext != nil, !terminal.host.isDeleted,
-                          terminal.host.endpoint == terminal.endpoint else { return }
-                    current.applyChanges(since: previous, to: terminal.host)
+                    guard let host = terminal.host, host.modelContext != nil, !host.isDeleted,
+                          host.endpoint == terminal.endpoint else { return }
+                    current.applyChanges(since: previous, to: host)
                     try HostPersistence.save(context)
                 }
             )
-            .id(terminal.host.id)
+            .id(terminal.id)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if visible && sessions.count > 1 && verticalSizeClass != .compact {
+                    ScrollView(.horizontal) {
+                        HStack {
+                            ForEach(sessions) { session in
+                                Button(sessionLabel(session)) { select(session) }
+                                    .buttonStyle(.bordered)
+                                    .tint(session.id == selectedSessionID ? .accentColor : .secondary)
+                                    .accessibilityAddTraits(session.id == selectedSessionID ? .isSelected : [])
+                            }
+                        }.padding(.horizontal, 12)
+                    }
+                    .accessibilityIdentifier("session-tabs")
+                }
+            }
+            .toolbar {
+                if visible && sessions.count > 1 && (verticalSizeClass == .compact || sessions.count > 5) {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu("Open Sessions", systemImage: "rectangle.stack") { sessionChoices }
+                    }
+                }
+            }
         }
     }
 
@@ -299,12 +398,40 @@ struct HostsView: View {
         if usesSplitNavigation { compactColumn = .detail }
     }
 
-    private func disconnectTerminal() {
-        terminal?.session.disconnect()
-        terminal = nil
-        showsTerminal = false
-        if usesSplitNavigation {
-            compactColumn = .sidebar
+    private func select(_ session: OpenTerminalSession) {
+        selectedSessionID = session.id
+        presentTerminal()
+    }
+
+    @State private var pendingQuickSession = false
+
+    private func addQuickSession(_ connection: any SSHSession, _ endpoint: SSHConnectionEndpoint) {
+        let session = OpenTerminalSession(connection: connection, endpoint: endpoint, title: endpoint.hostname)
+        sessions.append(session)
+        selectedSessionID = session.id
+        pendingQuickSession = true
+        opensQuickConnect = false
+    }
+
+    private func showNewQuickSession() {
+        guard pendingQuickSession else { return }
+        pendingQuickSession = false
+        presentTerminal()
+    }
+
+    private func close(_ session: OpenTerminalSession) {
+        session.surface.stop()
+        sessions.removeAll { $0.id == session.id }
+        guard selectedSessionID == session.id else { return }
+        if let next = sessions.last {
+            select(next)
+        } else {
+            selectedSessionID = nil
+            showsTerminal = false
+            if usesSplitNavigation {
+                compactColumn = .sidebar
+                splitVisibility = .all
+            }
         }
     }
 
@@ -319,11 +446,10 @@ struct HostsView: View {
             .accessibilityHidden(true)
     }
 
-    private func startConnection(to host: HostProfileModel) {
+    private func startConnection(to host: HostProfileModel, opensNewSession: Bool = false) {
         // 同時に接続するのは1件。別の行をタップした場合も、前の接続試行を終了させる。
-        if terminal?.host.id == host.id {
-            // すでに開いている接続は作り直さず、前面の管理画面だけ閉じる。
-            presentTerminal()
+        if !opensNewSession, let existing = sessions.first(where: { $0.host?.id == host.id && $0.endpoint == host.endpoint && $0.endMessage == nil }) {
+            select(existing)
             return
         }
         cancelConnection()
@@ -343,7 +469,7 @@ struct HostsView: View {
                 }
             }
             do {
-                let credentials = try HostCredentialModel.connectionCredentials(id: hostID, endpoint: endpoint)
+                let credentials = try HostCredentialModel.connectionCredentials(id: hostID, endpoint: endpoint, usesTmux: host.usesTmux)
                 let session: any SSHSession
                 do {
                     session = try await SSHConnectionModel.connectForInterface(credentials)
@@ -365,10 +491,10 @@ struct HostsView: View {
                     // アイコンの保存に失敗しても、認証済みのセッションは開く。
                     try? HostPersistence.save(context)
                 }
-                terminal?.session.disconnect()
-                terminal = (host, endpoint, session)
-                // 接続が成功してから管理画面を閉じ、詳細列に接続先のターミナルを出す。
-                presentTerminal()
+                let opened = OpenTerminalSession(connection: session, endpoint: endpoint,
+                    title: host.name.isEmpty ? endpoint.hostname : host.name, host: host)
+                sessions.append(opened)
+                select(opened)
             } catch {
                 guard attemptID == id, !Task.isCancelled else { return }
                 failedHost = host

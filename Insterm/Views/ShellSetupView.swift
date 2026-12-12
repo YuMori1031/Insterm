@@ -25,6 +25,7 @@ struct SSHSetupView: View {
     @State private var profileError: String?
 
     @State private var formTopOffset: CGFloat = 0
+    @State private var usesTmux = false
     @State private var hostname: String = ""
     @State private var port: String = "22"
     @State private var username: String = ""
@@ -59,11 +60,16 @@ struct SSHSetupView: View {
     // 最初の接続操作までは入力を促すエラーを出さず、その後は各欄の修正に合わせて更新する。
     @State private var didAttemptConnection = false
 
-    init(savedConnection: HostProfileModel? = nil, allowsSaving: Bool = false, showsCancel: Bool = false) {
+    private var onConnected: (((any SSHSession), SSHConnectionEndpoint) -> Void)?
+
+    init(savedConnection: HostProfileModel? = nil, allowsSaving: Bool = false, showsCancel: Bool = false,
+         onConnected: (((any SSHSession), SSHConnectionEndpoint) -> Void)? = nil) {
+        self.onConnected = onConnected
         self.allowsSaving = allowsSaving
         self.showsCancel = showsCancel
         _savedConnection = State(initialValue: savedConnection)
         if let savedConnection {
+            _usesTmux = State(initialValue: savedConnection.usesTmux)
             _hostname = State(initialValue: savedConnection.hostname)
             _port = State(initialValue: String(savedConnection.port))
             _username = State(initialValue: savedConnection.username)
@@ -192,6 +198,13 @@ struct SSHSetupView: View {
                     }
                 }
                 connectionFields
+                if allowsSaving {
+                    Section {
+                        Toggle("Resume work with tmux", isOn: $usesTmux)
+                    } footer: {
+                        Text("Requires tmux on the host. If it is unavailable, a regular shell opens.")
+                    }
+                }
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         keyboardDismissLabel("Username")
@@ -538,6 +551,7 @@ struct SSHSetupView: View {
 
             profile.name = label.isEmpty ? endpoint.hostname : label
             profile.updateEndpoint(endpoint)
+            profile.usesTmux = usesTmux
             profile.platformOverrideName = platformOverride?.rawValue
             if savedConnection == nil { context.insert(profile) }
             try HostPersistence.save(context)
@@ -588,8 +602,12 @@ struct SSHSetupView: View {
                     result.disconnect()
                     return
                 }
-                connection = result
-                isShowingTerminal = true
+                if let onConnected {
+                    onConnected(result, credentials.endpoint)
+                } else {
+                    connection = result
+                    isShowingTerminal = true
+                }
             } catch SSHSessionError.untrustedHost(let fingerprint) {
                 guard !Task.isCancelled, connectionAttemptID == attemptID else { return }
                 pendingHost = (credentials, fingerprint)

@@ -13,6 +13,74 @@ final class InstermUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    // 2件の接続を開き、入力した文字がアプリ復帰後も元の端末に残ることを確認する。
+    @MainActor
+    func testParallelSessionsRemainAfterReturningHome() {
+        let app = launchHome(simulatesSSH: true)
+        func connect(_ name: String) {
+            openSSHSetup(in: app)
+            for (field, value) in [(app.textFields["Host"], name), (app.textFields["Username"], "demo"),
+                                   (app.secureTextFields["Password"], "demo")] {
+                XCTAssertTrue(field.waitForExistence(timeout: 5))
+                field.tap()
+                field.typeText(value + "\n")
+            }
+            app.buttons["Connect"].tap()
+            XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 8))
+            XCTAssertTrue(app.textViews["native-terminal-output"].waitForExistence(timeout: 5))
+            // iOSの保存確認が出たときはタブや端末への入力が遮られるため閉じる。
+            let label = NSPredicate(format: "label IN %@", ["今はしない", "Not Now"])
+            let dismiss = app.buttons.matching(label).firstMatch
+            if dismiss.waitForExistence(timeout: 3) { dismiss.tap() }
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+
+        connect("build.example")
+        let input = app.textFields["native-terminal-input"]
+        input.tap()
+        input.typeText("build output")
+        app.navigationBars["build.example"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["open-sessions"].waitForExistence(timeout: 5))
+
+        connect("monitor.example")
+        let firstTab = app.buttons["build.example"]
+        XCTAssertTrue(firstTab.waitForExistence(timeout: 5))
+        capture("02-two-sessions")
+        firstTab.tap()
+        XCTAssertTrue(app.navigationBars["build.example"].waitForExistence(timeout: 5))
+        XCTAssertTrue((app.textViews["native-terminal-output"].value as? String)?.contains("build output") == true)
+        capture("01-switched-session")
+
+        XCUIDevice.shared.press(.home)
+        let background = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            app.state == .runningBackground || app.state == .runningBackgroundSuspended
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [background], timeout: 8), .completed)
+        // 撮影だけはホーム画面のアニメーションが終わってから行う。
+        Thread.sleep(forTimeInterval: 1)
+        capture("03-background")
+        app.activate()
+        XCTAssertTrue(app.navigationBars["build.example"].exists)
+        XCTAssertTrue((app.textViews["native-terminal-output"].value as? String)?.contains("build output") == true)
+
+        app.buttons["terminal-disconnect"].tap()
+        app.alerts["Disconnect from this host?"].buttons["Disconnect"].tap()
+        XCTAssertTrue(app.navigationBars["monitor.example"].waitForExistence(timeout: 5))
+        capture("04-other-session-remains")
+
+        app.navigationBars["monitor.example"].buttons.firstMatch.tap()
+        app.buttons["hosts-add"].tap()
+        let tmux = app.switches["Resume work with tmux"]
+        for _ in 0..<3 where !tmux.isHittable { app.collectionViews.firstMatch.swipeUp() }
+        XCTAssertTrue(tmux.isHittable)
+        capture("05-tmux-setting")
+    }
+
     // ホストを登録していなくても、ホームから信頼記録の管理画面を開けることを確認する。
     @MainActor
     func testHomeOpensKnownHosts() {
@@ -482,7 +550,7 @@ final class InstermUITests: XCTestCase {
         XCTAssertTrue(banner.waitForExistence(timeout: 10))
         let setupTitle = app.navigationBars["Quick Connect"].staticTexts["Quick Connect"]
         let serverHeading = app.staticTexts["Connection Details"]
-        let setupGap = serverHeading.frame.minY - setupTitle.frame.maxY
+        XCTAssertGreaterThanOrEqual(serverHeading.frame.minY, setupTitle.frame.maxY)
         app.buttons["Connect"].tap()
 
         // 初回は本物のホスト鍵確認を通り、RSA鍵で認証した後に試作の画面へ進む。
@@ -633,13 +701,12 @@ final class InstermUITests: XCTestCase {
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [resized], timeout: 10), .completed)
 
-        // ターミナルからフォームに戻った直後も、広告が表示されてフォームの間隔が変わらないことを確認する。
+        // クイック接続を切断すると、フォームを重ねたままにせずホスト一覧へ戻る。
         XCUIDevice.shared.orientation = .portrait
-        // 標準の戻るボタンは直前の画面名を持ち、端末設定ボタンより先に並ぶ。
-        app.navigationBars.firstMatch.buttons.firstMatch.tap()
+        app.buttons["terminal-disconnect"].tap()
+        app.alerts["Disconnect from this host?"].buttons["Disconnect"].tap()
+        XCTAssertTrue(app.buttons["hosts-quick-connect"].waitForExistence(timeout: 5))
         XCTAssertTrue(banner.waitForExistence(timeout: 5))
-        XCTAssertTrue(serverHeading.isHittable)
-        XCTAssertEqual(serverHeading.frame.minY - setupTitle.frame.maxY, setupGap, accuracy: 4)
     }
 
     @MainActor
