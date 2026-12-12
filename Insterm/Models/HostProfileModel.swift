@@ -57,6 +57,7 @@ final class HostProfileModel {
     var authenticationMethodName: String = SSHAuthenticationMethod.password.rawValue
     var inputEncodingName: String = TerminalEncoding.utf8.rawValue
     var outputEncodingName: String = TerminalEncoding.utf8.rawValue
+    var usesTmux: Bool = false
     var textSize: Double = 12
     var foregroundRGB: Int = 0xFFFFFF
     var backgroundRGB: Int = 0x000000

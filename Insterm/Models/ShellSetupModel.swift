@@ -14,6 +14,7 @@ struct SSHSetupModel: Sendable {
     let port: Int
     let username: String
     let authentication: Authentication
+    var tmuxSessionID: UUID?
 
     enum Authentication: Sendable {
         case password(String)

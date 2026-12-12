@@ -18,11 +18,12 @@ struct NativeTerminalView: UIViewRepresentable {
     let didRejectInput: () -> Void
     var showsSpecialKeys = true
     var isVisible = true
+    var retainedSurface: NativeTerminalSurface?
 
     func makeUIView(context: Context) -> NativeTerminalSurface {
-        let view = NativeTerminalSurface(connection: connection)
+        let view = retainedSurface ?? NativeTerminalSurface(connection: connection)
         updateUIView(view, context: context)
-        view.start(didEnd: didEnd)
+        if retainedSurface == nil { view.start(didEnd: didEnd) }
         return view
     }
 
@@ -37,12 +38,13 @@ struct NativeTerminalView: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ view: NativeTerminalSurface, coordinator: ()) {
-        view.stop()
+        if !view.isRetainedSession { view.stop() }
     }
 }
 
 // 出力を選択できるテキストビューと、SSHに直接入力を送るUIKitのレスポンダーを組み合わせる。
 final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelegate, UIGestureRecognizerDelegate, UIEditMenuInteractionDelegate {
+    var isRetainedSession = false
     private let connection: any SSHSession
     private var screen = TerminalScreenModel(columns: 80, rows: 24)
     private var sessionTask: Task<Void, Never>?

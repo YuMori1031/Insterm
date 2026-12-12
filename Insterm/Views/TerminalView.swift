@@ -8,11 +8,47 @@
 import UIKit
 import SwiftUI
 
+// UIKitの端末と読み取りタスクを画面遷移から分離する。切り替え後も同じ出力・カーソル位置を使う。
+@MainActor @Observable
+final class OpenTerminalSession: Identifiable {
+    let id = UUID()
+    let host: HostProfileModel?
+    let endpoint: SSHConnectionEndpoint
+    let title: String
+    let surface: NativeTerminalSurface
+    let connection: any SSHSession
+    var preferences: TerminalPreferences
+    private(set) var endMessage: String?
+
+    init(connection: any SSHSession, endpoint: SSHConnectionEndpoint, title: String, host: HostProfileModel? = nil) {
+        self.connection = connection
+        self.endpoint = endpoint
+        self.title = title
+        self.host = host
+        preferences = host.map(TerminalPreferences.init(profile:)) ?? TerminalPreferences()
+        surface = NativeTerminalSurface(connection: connection)
+        surface.isRetainedSession = true
+        // 初回の受信データから、保存済みホストの文字コードと文字サイズを適用する。
+        surface.applySettings(preferences.terminalSettings)
+        surface.setTextSize(CGFloat(preferences.textSize))
+        surface.start { [weak self] error in
+            self?.endMessage = error?.localizedDescription ?? SSHSessionError.remoteShellClosed.localizedDescription
+        }
+    }
+
+    deinit {
+        // ウインドウが閉じられた場合も、表示から独立させた読み取りを終了する。
+        let surface = surface
+        Task { @MainActor in surface.stop() }
+    }
+}
+
 // 接続済みホストの名前と端末を表示するSwiftUI画面。
 // リモートの終了やシェル起動の失敗はUIKit側から受け取り、画面で通知する。
 struct SSHTerminalView: View {
     var model: SSHTerminalModel
     var isVisible: Bool
+    var retainedSession: OpenTerminalSession?
     var onDisconnect: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -32,12 +68,14 @@ struct SSHTerminalView: View {
         model: SSHTerminalModel,
         preferences: TerminalPreferences = TerminalPreferences(),
         isVisible: Bool = true,
+        retainedSession: OpenTerminalSession? = nil,
         onDisconnect: (() -> Void)? = nil,
         onPreferencesChanged: ((TerminalPreferences, TerminalPreferences) throws -> Void)? = nil
     ) {
         self.model = model
         self.isVisible = isVisible
         self.onDisconnect = onDisconnect
+        self.retainedSession = retainedSession
         self.onPreferencesChanged = onPreferencesChanged
         _terminalTextSize = State(initialValue: TerminalTextSize.clamped(CGFloat(preferences.textSize)))
         _settings = State(initialValue: preferences.terminalSettings)
@@ -77,7 +115,17 @@ struct SSHTerminalView: View {
             }
         }
         // 通常接続ではコールバックを設定せず、保存済み接続に限って次回の表示へ引き継ぐ。
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let message = retainedSession?.endMessage {
+                Label(message, systemImage: "exclamationmark.circle")
+                    .font(.footnote)
+                    .frame(maxWidth: .infinity)
+                    .padding(8)
+                    .background(.regularMaterial)
+            }
+        }
         .onChange(of: preferences) { previous, current in
+            retainedSession?.preferences = current
             do { try onPreferencesChanged?(previous, current) }
             catch { showsPreferencesError = true }
         }
@@ -221,7 +269,7 @@ struct SSHTerminalView: View {
     private var terminal: some View {
         NativeTerminalView(connection: model.connection, textSize: $terminalTextSize, settings: settings,
                            didEnd: handleEnd, didRejectInput: { showsEncodingError = true },
-                           showsSpecialKeys: showsSpecialKeys, isVisible: isVisible)
+                           showsSpecialKeys: showsSpecialKeys, isVisible: isVisible, retainedSurface: retainedSession?.surface)
     }
 
     private func handleEnd(_ error: Error?) {

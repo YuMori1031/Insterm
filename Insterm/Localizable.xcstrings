@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Requires tmux on the host. If it is unavailable, a regular shell opens." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続先にtmuxが必要です。利用できない場合は通常のシェルを開きます。"
+          }
+        }
+      }
+    },
+    "Resume work with tmux" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tmuxで作業を再開"
+          }
+        }
+      }
+    },
+    "New SSH Session" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいSSHセッション"
+          }
+        }
+      }
+    },
+    "Open Sessions" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション一覧"
+          }
+        }
+      }
+    },
     "Color Theme" : {
       "localizations" : {
         "ja" : {
