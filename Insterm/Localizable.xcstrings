@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "License" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライセンス"
+          }
+        }
+      }
+    },
+    "License text is unavailable." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライセンス本文を読み込めませんでした。"
+          }
+        }
+      }
+    },
+    "SDK Information" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SDKの公式情報"
+          }
+        }
+      }
+    },
+    "Source" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配布元"
+          }
+        }
+      }
+    },
     "Requires tmux on the host. If it is unavailable, a regular shell opens." : {
       "localizations" : {
         "ja" : {
@@ -733,17 +773,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この鍵を使っているホストには別の鍵を設定してください。"
-          }
-        }
-      }
-    },
-    "Information" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "インフォメーション"
           }
         }
       }

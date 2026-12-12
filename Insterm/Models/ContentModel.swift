@@ -14,5 +14,6 @@ struct ContentModel {
     var destination: Destination
     var title: String
     var iconName: String?
-    var section: String
+    // nilの項目は独立したグループに配置し、見出しだけを省く。
+    var section: String?
 }

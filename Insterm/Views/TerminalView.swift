@@ -10,6 +10,7 @@ import SwiftUI
 
 // UIKitの端末と読み取りタスクを画面遷移から分離する。切り替え後も同じ出力・カーソル位置を使う。
 @MainActor @Observable
+// 接続と端末の状態を画面遷移から独立して保持する。戻る操作やタブ変更ではこのオブジェクトを破棄しない。
 final class OpenTerminalSession: Identifiable {
     let id = UUID()
     let host: HostProfileModel?

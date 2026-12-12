@@ -17,7 +17,6 @@ SSHを使用してリモートアクセスできるシンプルなSSHクライ�
 2. Swift Package Managerで依存関係を解決
 
 - `Insterm.xcodeproj` をXcodeで開くと、`Package.resolved` に記録された依存関係が解決されます。
-- 初回ビルドでLicenseListの `PrepareLicenseList` を有効にする確認が表示された場合は、配布元を確認してから `Trust & Enable` を選択してください。
 
 ## ホスト
 
@@ -102,9 +101,7 @@ iPhone・iPadともに、右上の切断ボタンから確認を開き、「接�
 | 対応OS | iOS 17.0以上 |
 
 ## 使用ライブラリ
-- *LicenseList*
-
-アプリで利用しているライブラリのライセンス一覧を生成するライブラリです。
+「このアプリについて」→「ライブラリ」で各ライブラリの配布元と同梱したライセンスを確認できます。Google SDKのSwiftPM配布元の `LICENSE` は `Insterm/Licenses` に保存しています。SDK更新時は同じリリースの `LICENSE` を確認し、変更があれば更新します。依存の追加・削除時は、`AppInfoModel.swift` の一覧とXcodeの `Embed License Resources` も更新します。
 
 - *libssh2・OpenSSL*（ローカルSwiftパッケージ）
 
@@ -112,9 +109,9 @@ libssh2がSSH接続・認証・対話シェルを扱い、OpenSSLが暗号処理
 
 通信の暗号はAES-GCMとAES-CTRに限定します。鍵交換・サーバーのホスト鍵署名・MACにはSHA-1を許可しません。ユーザーのRSA鍵認証ではRSA SHA-2を優先します。
 
-- *GoogleMobileAds*
+- *GoogleMobileAds・GoogleUserMessagingPlatform*
 
-アプリに広告を設置するためのライブラリです。
+広告の表示とプライバシー同意の管理に使用します。
 
 ## バージョン管理
 - GitHubを使用

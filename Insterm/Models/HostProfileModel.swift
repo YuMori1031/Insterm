@@ -57,6 +57,7 @@ final class HostProfileModel {
     var authenticationMethodName: String = SSHAuthenticationMethod.password.rawValue
     var inputEncodingName: String = TerminalEncoding.utf8.rawValue
     var outputEncodingName: String = TerminalEncoding.utf8.rawValue
+    // ホストごとの作業再開設定。既存の保存データや新規ホストでは既定で無効にする。
     var usesTmux: Bool = false
     var textSize: Double = 12
     var foregroundRGB: Int = 0xFFFFFF

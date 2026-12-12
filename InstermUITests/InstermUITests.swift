@@ -16,6 +16,7 @@ final class InstermUITests: XCTestCase {
     // 2件の接続を開き、入力した文字がアプリ復帰後も元の端末に残ることを確認する。
     @MainActor
     func testParallelSessionsRemainAfterReturningHome() {
+        // 接続先の応答に依存せず、実際のフォームとターミナルの切り替えを確認する。
         let app = launchHome(simulatesSSH: true)
         func connect(_ name: String) {
             openSSHSetup(in: app)
@@ -33,6 +34,7 @@ final class InstermUITests: XCTestCase {
             let dismiss = app.buttons.matching(label).firstMatch
             if dismiss.waitForExistence(timeout: 3) { dismiss.tap() }
         }
+        // 表示の変化を後から確認できるよう、成功時も各スクリーンショットをテスト結果に残す。
         func capture(_ name: String) {
             let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             attachment.name = name
@@ -47,6 +49,7 @@ final class InstermUITests: XCTestCase {
         app.navigationBars["build.example"].buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["open-sessions"].waitForExistence(timeout: 5))
 
+        // 2件目を開いた後に最初の接続へ戻り、入力した内容が他の端末と混ざっていないことを確認する。
         connect("monitor.example")
         let firstTab = app.buttons["build.example"]
         XCTAssertTrue(firstTab.waitForExistence(timeout: 5))
@@ -56,6 +59,7 @@ final class InstermUITests: XCTestCase {
         XCTAssertTrue((app.textViews["native-terminal-output"].value as? String)?.contains("build output") == true)
         capture("01-switched-session")
 
+        // ホーム画面へ移動してからアプリを再アクティブ化し、同じ端末に戻ることを確認する。
         XCUIDevice.shared.press(.home)
         let background = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             app.state == .runningBackground || app.state == .runningBackgroundSuspended
@@ -68,6 +72,7 @@ final class InstermUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["build.example"].exists)
         XCTAssertTrue((app.textViews["native-terminal-output"].value as? String)?.contains("build output") == true)
 
+        // 選択中の1件を切断し、別の接続が画面に残ることを確認する。
         app.buttons["terminal-disconnect"].tap()
         app.alerts["Disconnect from this host?"].buttons["Disconnect"].tap()
         XCTAssertTrue(app.navigationBars["monitor.example"].waitForExistence(timeout: 5))
@@ -75,6 +80,7 @@ final class InstermUITests: XCTestCase {
 
         app.navigationBars["monitor.example"].buttons.firstMatch.tap()
         app.buttons["hosts-add"].tap()
+        // このテストでは設定への導線を確認する。tmuxサーバーへの再接続は別の検証で扱う。
         let tmux = app.switches["Resume work with tmux"]
         for _ in 0..<3 where !tmux.isHittable { app.collectionViews.firstMatch.swipeUp() }
         XCTAssertTrue(tmux.isHittable)
@@ -497,25 +503,12 @@ final class InstermUITests: XCTestCase {
         XCTAssertTrue(libraryRow.waitForExistence(timeout: 5))
         libraryRow.tap()
 
-        // ビルド時に生成されたライセンス一覧から、実際に組み込んでいる依存ライブラリの詳細を開く。
         XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: 5))
-        // SwiftPMが解決してもiOS製品にリンクされないパッケージは、利用中のライブラリ一覧に出さない。
-        for name in ["SwiftTerm", "h", "swift-argument-parser", "swift-png"] {
+        // 使用中の依存の詳細を開き、配布元と同梱されたライセンス本文を確認する。
+        for name in ["SwiftTerm", "LicenseList"] {
             XCTAssertFalse(app.staticTexts[name].exists, "Unexpected license row: \(name)")
         }
-        // LicenseListはXcodeのキャッシュ状態によって製品名またはSwiftPMの識別名を返す。
-        // どちらでも現行の広告SDK・同意SDK・ライセンス一覧の依存が表示されることを確かめる。
-        for names in [
-            ["GoogleMobileAds", "swift-package-manager-google-mobile-ads"],
-            ["GoogleUserMessagingPlatform", "swift-package-manager-google-user-messaging-platform"],
-            ["LicenseList"]
-        ] {
-            let row = app.staticTexts.matching(NSPredicate(format: "label IN %@", names)).firstMatch
-            XCTAssertTrue(row.waitForExistence(timeout: 5), "Missing active dependency: \(names[0])")
-        }
-
-        // ローカル依存はアプリに同梱した原本を使うため、それぞれの本文まで開けることを確かめる。
-        for name in ["libssh2", "OpenSSL"] {
+        for name in ["GoogleMobileAds", "GoogleUserMessagingPlatform", "libssh2", "OpenSSL"] {
             let row = app.staticTexts[name]
             for _ in 0..<3 where !row.isHittable {
                 app.swipeUp()
@@ -524,6 +517,8 @@ final class InstermUITests: XCTestCase {
             row.tap()
             let detail = app.navigationBars[name]
             XCTAssertTrue(detail.waitForExistence(timeout: 5))
+            XCTAssertTrue(app.links["Source"].exists)
+            XCTAssertTrue(app.staticTexts["library-license-text"].exists)
             detail.buttons.firstMatch.tap()
             XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: 5))
         }

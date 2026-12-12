@@ -18,6 +18,7 @@ struct NativeTerminalView: UIViewRepresentable {
     let didRejectInput: () -> Void
     var showsSpecialKeys = true
     var isVisible = true
+    // セッションが所有する端末を再利用する。タブ切り替え後も受信処理とスクロール履歴が続く。
     var retainedSurface: NativeTerminalSurface?
 
     func makeUIView(context: Context) -> NativeTerminalSurface {
@@ -38,6 +39,7 @@ struct NativeTerminalView: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ view: NativeTerminalSurface, coordinator: ()) {
+        // セッション管理下の端末は、SwiftUIが表示を外しても終了させない。
         if !view.isRetainedSession { view.stop() }
     }
 }
