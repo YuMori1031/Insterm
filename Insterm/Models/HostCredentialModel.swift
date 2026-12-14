@@ -44,6 +44,11 @@ enum HostCredentialModel {
     // 保存した接続先と一致する認証情報だけを取り出す。この端末にない場合は通信を始めない。
     @MainActor
     static func connectionCredentials(id: UUID, endpoint: SSHConnectionEndpoint, usesTmux: Bool = false) throws -> SSHSetupModel {
+        // Telnetのログイン情報は接続に自動送信しない。サーバーのプロンプトに利用者が入力する。
+        if endpoint.method == .telnet {
+            return SSHSetupModel(hostname: endpoint.hostname, port: endpoint.port, username: "",
+                                 authentication: .password(""), method: .telnet)
+        }
         let credential = try read(id: id, endpoint: endpoint)
         let authentication: SSHSetupModel.Authentication
         switch endpoint.authenticationMethod {
@@ -61,7 +66,7 @@ enum HostCredentialModel {
             }
         }
         return SSHSetupModel(hostname: endpoint.hostname, port: endpoint.port,
-                             username: endpoint.username, authentication: authentication, tmuxSessionID: usesTmux ? id : nil)
+                             username: endpoint.username, authentication: authentication, tmuxSessionID: usesTmux && endpoint.method == .ssh ? id : nil, method: endpoint.method)
     }
 
     enum MissingCredential: LocalizedError {

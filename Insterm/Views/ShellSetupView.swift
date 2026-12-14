@@ -26,6 +26,7 @@ struct SSHSetupView: View {
 
     @State private var formTopOffset: CGFloat = 0
     @State private var usesTmux = false
+    @State private var method: HostConnectionMethod = .ssh
     @State private var hostname: String = ""
     @State private var port: String = "22"
     @State private var username: String = ""
@@ -42,8 +43,10 @@ struct SSHSetupView: View {
 
     @State private var connection: (any SSHSession)?
     @State private var isShowingTerminal = false
+    @State private var fileSession: SFTPFilesView.Session?
     @State private var isShowingPassword: Bool = false
     @State private var showAlert = false
+    @State private var pendingTelnet: SSHSetupModel?
     @State private var alertMessage = ""
     // 進行中の試行を識別する。キャンセル直後に再試行しても、古い結果を区別できる。
     @State private var connectionAttemptID: UUID?
@@ -60,15 +63,16 @@ struct SSHSetupView: View {
     // 最初の接続操作までは入力を促すエラーを出さず、その後は各欄の修正に合わせて更新する。
     @State private var didAttemptConnection = false
 
-    private var onConnected: (((any SSHSession), SSHConnectionEndpoint) -> Void)?
+    private var onConnected: (((any SSHSession), SSHConnectionEndpoint, Bool) -> Void)?
 
     init(savedConnection: HostProfileModel? = nil, allowsSaving: Bool = false, showsCancel: Bool = false,
-         onConnected: (((any SSHSession), SSHConnectionEndpoint) -> Void)? = nil) {
+         onConnected: (((any SSHSession), SSHConnectionEndpoint, Bool) -> Void)? = nil) {
         self.onConnected = onConnected
         self.allowsSaving = allowsSaving
         self.showsCancel = showsCancel
         _savedConnection = State(initialValue: savedConnection)
         if let savedConnection {
+            _method = State(initialValue: savedConnection.endpoint.method)
             _usesTmux = State(initialValue: savedConnection.usesTmux)
             _hostname = State(initialValue: savedConnection.hostname)
             _port = State(initialValue: String(savedConnection.port))
@@ -86,13 +90,14 @@ struct SSHSetupView: View {
         return String(localized: "Quick Connect")
     }
 
-    private var validPort: Int? { SSHConnectionEndpoint.validatedPort(port) }
+    private var validPort: Int? { port.isEmpty ? method.port : SSHConnectionEndpoint.validatedPort(port) }
 
     private var endpoint: SSHConnectionEndpoint? {
         guard let validPort else { return nil }
-        let value = SSHConnectionEndpoint(hostname: hostname, port: validPort, username: username,
-                                          authenticationMethod: authenticationMethod)
-        return value.hostname.isEmpty || value.username.isEmpty ? nil : value
+        let usesLoginForm = method != .telnet
+        let value = SSHConnectionEndpoint(hostname: hostname, port: validPort, username: usesLoginForm ? username : "",
+                                          authenticationMethod: usesLoginForm ? authenticationMethod : .password, method: method)
+        return value.hostname.isEmpty || (usesLoginForm && value.username.isEmpty) ? nil : value
     }
 
     // 横向きなど高さが限られる場合だけ、入力中に広告枠とナビゲーションバーの領域を空ける。
@@ -114,6 +119,20 @@ struct SSHSetupView: View {
                         }
                 }
             })
+            .alert("Connect Using Telnet?", isPresented: Binding(
+                get: { pendingTelnet != nil }, set: { if !$0 { pendingTelnet = nil } }
+            ), presenting: pendingTelnet) { settings in
+                Button("Connect") {
+                    pendingTelnet = nil
+                    connectToHost(settings)
+                }
+                Button("Cancel", role: .cancel) { pendingTelnet = nil }
+            } message: { _ in
+                Text("Telnet does not encrypt your connection.")
+            }
+            .sheet(item: $fileSession) { files in
+                NavigationStack { SFTPFilesView(session: files) }
+            }
             // 未確認の鍵は指紋を提示し、管理者から得た値と照合してもらう。
             // 鍵の変更や通信・認証エラーは、信頼を確定する選択肢のない通常のエラーとして表示する。
             .alert(isPresented: $showAlert) {
@@ -126,7 +145,7 @@ struct SSHSetupView: View {
                             // ユーザーが確認した鍵を保存し、その鍵との照合を有効にして再接続する。
                             KnownHostModel.trust(pendingHost.fingerprint, for: pendingHost.credentials)
                             self.pendingHost = nil
-                            connectToSSH(pendingHost.credentials)
+                            connectToHost(pendingHost.credentials)
                         },
                         secondaryButton: .cancel {
                             self.pendingHost = nil
@@ -171,8 +190,22 @@ struct SSHSetupView: View {
         port = String(fixture.port)
         username = fixture.username
         authenticationMethod = .publicKey
-        importedKey = ("Simulator fixture", fixture.key)
-        keyPassphrase = fixture.passphrase
+        if allowsSaving {
+            // 保存経路のテストでは、実際のKeychain読み出しを通るよう一時鍵を固定のテストIDで登録する。
+            let testKeyID = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 62))
+            let key = PrivateKeyModel(summary: .init(id: testKeyID, name: "Simulator fixture"),
+                                      data: fixture.key, passphrase: fixture.passphrase)
+            do {
+                try key.save()
+                selectedKeyID = key.summary.id
+                selectedKeyName = key.summary.name
+            } catch {
+                profileError = error.localizedDescription
+            }
+        } else {
+            importedKey = ("Simulator fixture", fixture.key)
+            keyPassphrase = fixture.passphrase
+        }
         // テストランナーとは別プロセスなので、同じアプリのローカルペーストボードに検証文字列を置く。
         // 通常の貼り付けボタンとSSH送信はテスト時も差し替えない。
         if let pasteSample = ProcessInfo.processInfo.environment["INSTERM_TERMINAL_PASTE_SAMPLE"] {
@@ -198,96 +231,101 @@ struct SSHSetupView: View {
                     }
                 }
                 connectionFields
-                if allowsSaving {
+                if allowsSaving && method == .ssh {
                     Section {
                         Toggle("Resume work with tmux", isOn: $usesTmux)
                     } footer: {
                         Text("Requires tmux on the host. If it is unavailable, a regular shell opens.")
                     }
                 }
-                Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        keyboardDismissLabel("Username")
-                            .accessibilityHidden(true)
-                        TextField("Username", text: $username, prompt: Text(verbatim: "admin"))
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .focused($focusedField, equals: .username)
-                            .accessibilityLabel(Text("Username"))
-                        if didAttemptConnection && username.isEmpty {
-                            validationMessage("Enter a username.")
-                        }
-                    }
-                    Picker("Authentication Method", selection: $authenticationMethod) {
-                        Text("Password").tag(SSHAuthenticationMethod.password)
-                        Text("Public Key").tag(SSHAuthenticationMethod.publicKey)
-                    }
-                    .onChange(of: authenticationMethod) {
-                        // 方式変更で隠れたパスワード欄に、キーボードのフォーカスを残さない。
-                        focusedField = nil
-                    }
-                    if authenticationMethod == .password {
+                if method != .telnet {
+                    Section {
                         VStack(alignment: .leading, spacing: 6) {
-                            keyboardDismissLabel("Password")
+                            keyboardDismissLabel("Username")
                                 .accessibilityHidden(true)
-                            passwordField
-                            if didAttemptConnection && password.isEmpty && !rememberCredential {
-                                validationMessage("Enter a password.")
+                            TextField("Username", text: $username, prompt: Text(verbatim: "admin"))
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .focused($focusedField, equals: .username)
+                                .accessibilityLabel(Text("Username"))
+                            if didAttemptConnection && username.isEmpty {
+                                validationMessage("Enter a username.")
                             }
                         }
-                        if allowsSaving {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Toggle("Save Password", isOn: $rememberCredential)
-                                if !rememberCredential || !syncPassword {
-                                    Text("Saved on this device.")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                            if rememberCredential {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Toggle("Sync with iCloud Keychain", isOn: $syncPassword)
-                                    Text("Available on devices using the same Apple Account and iCloud Keychain.")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
+                        Picker("Authentication Method", selection: $authenticationMethod) {
+                            Text("Password").tag(SSHAuthenticationMethod.password)
+                            Text("Public Key").tag(SSHAuthenticationMethod.publicKey)
                         }
-                    } else if allowsSaving {
-                        // 管理画面と同じ一覧を開く。選択時だけホストの下書きを更新し、
-                        // 一覧から戻るだけなら入力値や既存の鍵の割り当てを保持する。
-                        NavigationLink {
-                            PrivateKeysView(onSelect: { key in
-                                selectedKeyID = key?.id
-                                selectedKeyName = key?.name
-                            }, selectedKeyID: selectedKeyID)
-                        } label: {
-                            LabeledContent("Private Key") {
-                                Text(selectedKeyName ?? legacyKeyName ?? String(localized: "Select Private Key"))
-                            }
-                        }
-                        .accessibilityIdentifier("host-private-key-selection")
-                    } else {
-                        Button {
+                        .onChange(of: authenticationMethod) {
+                            // 方式変更で隠れたパスワード欄に、キーボードのフォーカスを残さない。
                             focusedField = nil
-                            isImportingKey = true
-                        } label: {
-                            Text(importedKey == nil ? "Choose Private Key" : "Change Private Key")
                         }
-                        if let importedKey {
-                            Text(importedKey.name)
-                            SecureField("Key Passphrase (Optional)", text: $keyPassphrase)
-                                .focused($focusedField, equals: .passphrase)
-                                .submitLabel(.done)
+                        if authenticationMethod == .password {
+                            VStack(alignment: .leading, spacing: 6) {
+                                keyboardDismissLabel("Password")
+                                    .accessibilityHidden(true)
+                                passwordField
+                                if didAttemptConnection && password.isEmpty && !rememberCredential {
+                                    validationMessage("Enter a password.")
+                                }
+                            }
+                            if allowsSaving {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Toggle("Save Password", isOn: $rememberCredential)
+                                    if !rememberCredential || !syncPassword {
+                                        Text("Saved on this device.")
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                if rememberCredential {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Toggle("Sync with iCloud Keychain", isOn: $syncPassword)
+                                        Text("Available on devices using the same Apple Account and iCloud Keychain.")
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        } else if allowsSaving {
+                            // 管理画面と同じ一覧を開く。選択時だけホストの下書きを更新し、
+                            // 一覧から戻るだけなら入力値や既存の鍵の割り当てを保持する。
+                            NavigationLink {
+                                PrivateKeysView(onSelect: { key in
+                                    selectedKeyID = key?.id
+                                    selectedKeyName = key?.name
+                                }, selectedKeyID: selectedKeyID)
+                            } label: {
+                                LabeledContent("Private Key") {
+                                    Text(selectedKeyName ?? legacyKeyName ?? String(localized: "Select Private Key"))
+                                }
+                            }
+                            .accessibilityIdentifier("host-private-key-selection")
+                        } else {
+                            Button {
+                                focusedField = nil
+                                isImportingKey = true
+                            } label: {
+                                Text(importedKey == nil ? "Choose Private Key" : "Change Private Key")
+                            }
+                            if let importedKey {
+                                Text(importedKey.name)
+                                SecureField("Key Passphrase (Optional)", text: $keyPassphrase)
+                                    .focused($focusedField, equals: .passphrase)
+                                    .submitLabel(.done)
+                            }
+                            if let keyImportError {
+                                Text(keyImportError).font(.footnote).foregroundStyle(.red)
+                            } else if didAttemptConnection && importedKey == nil && !rememberCredential {
+                                validationMessage("Choose a private key to connect.")
+                            }
                         }
-                        if let keyImportError {
-                            Text(keyImportError).font(.footnote).foregroundStyle(.red)
-                        } else if didAttemptConnection && importedKey == nil && !rememberCredential {
-                            validationMessage("Choose a private key to connect.")
-                        }
+                    } header: {
+                        keyboardDismissLabel("Authentication")
                     }
-                } header: {
-                    keyboardDismissLabel("Authentication")
+                } else {
+                    Text("Telnet does not encrypt your connection.")
+                        .foregroundStyle(.secondary)
                 }
             }
             // 戻る際に広告枠が再表示されても、フォームの上端をナビゲーションバーの下端に揃える。
@@ -364,6 +402,16 @@ struct SSHSetupView: View {
     // クイック接続と登録・編集は、同じホスト名・ポートの入力欄を使う。
     private var connectionFields: some View {
         Section(header: keyboardDismissLabel("Connection Details")) {
+            Picker("Connection Method", selection: $method) {
+                ForEach(HostConnectionMethod.allCases, id: \.self) { method in
+                    Text(verbatim: method.rawValue).tag(method)
+                }
+            }
+            .onChange(of: method) { previous, current in
+                // 明示的に変更された非標準ポートはそのまま残す。
+                if port.isEmpty || port == String(previous.port) { port = String(current.port) }
+                focusedField = nil
+            }
             VStack(alignment: .leading, spacing: 6) {
                 // 入力欄に同じ名前があるため、画面上の見出しはVoiceOverの移動先に含めない。
                 keyboardDismissLabel("Host")
@@ -380,7 +428,7 @@ struct SSHSetupView: View {
             VStack(alignment: .leading, spacing: 6) {
                 keyboardDismissLabel("Port")
                     .accessibilityHidden(true)
-                TextField("Port", text: $port, prompt: Text(verbatim: "22"))
+                TextField("Port", text: $port, prompt: Text(verbatim: String(method.port)))
                     .keyboardType(.numberPad)
                     .focused($focusedField, equals: .port)
                     .accessibilityLabel(Text("Port"))
@@ -438,16 +486,31 @@ struct SSHSetupView: View {
     }
 
     var connectButton: some View {
-        Button(action: startConnection) {
-            Text("Connect")
-                .frame(maxWidth: .infinity)
+        HStack {
+            Button { startConnection() } label: {
+                Text("Connect")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+
+            if method == .ssh {
+                Menu {
+                    Button("Open Files (SFTP)", systemImage: "folder") {
+                        startConnection(opensFiles: true)
+                    }
+                } label: {
+                    Label("Connection Actions", systemImage: "ellipsis.circle")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityIdentifier("quick-connect-actions")
+            }
         }
-        .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .padding()
     }
 
-    private func startConnection() {
+    private func startConnection(opensFiles: Bool = false) {
         didAttemptConnection = true
         // 入力に問題があれば通信を始めず、フォームの先頭から最初の修正対象にフォーカスする。
         guard !hostname.isEmpty else {
@@ -456,6 +519,12 @@ struct SSHSetupView: View {
         }
         guard let portNumber = validPort else {
             focusedField = .port
+            return
+        }
+        if method == .telnet, let endpoint {
+            focusedField = nil
+            pendingTelnet = SSHSetupModel(hostname: endpoint.hostname, port: portNumber,
+                                          username: "", authentication: .password(""), method: .telnet)
             return
         }
         guard !username.isEmpty else {
@@ -480,8 +549,9 @@ struct SSHSetupView: View {
             authentication = .fileKey(importedKey.data, passphrase: keyPassphrase)
         }
         focusedField = nil
-        connectToSSH(SSHSetupModel(hostname: endpoint.hostname, port: portNumber,
-                                   username: endpoint.username, authentication: authentication))
+        connectToHost(SSHSetupModel(hostname: endpoint.hostname, port: portNumber,
+                                   username: endpoint.username, authentication: authentication, method: endpoint.method,
+                                   opensFiles: opensFiles))
     }
 
     private func prepareSavedCredential() {
@@ -523,7 +593,7 @@ struct SSHSetupView: View {
             let credential: HostCredential?
             var syncs = false
             switch endpoint.authenticationMethod {
-            case .password where rememberCredential:
+            case .password where rememberCredential && endpoint.method != .telnet:
                 let previousPassword = previousCredential.flatMap { $0.matches(endpoint) ? $0.password : nil }
                 guard let value = password.isEmpty ? previousPassword : password else {
                     profileError = String(localized: "Enter a password.")
@@ -582,7 +652,7 @@ struct SSHSetupView: View {
     }
 
     // 新しいホスト鍵は確認後に別の試行で接続する。
-    private func connectToSSH(_ credentials: SSHSetupModel) {
+    private func connectToHost(_ credentials: SSHSetupModel) {
         guard connectionAttemptID == nil else { return }
         let attemptID = UUID()
         connectionAttemptID = attemptID
@@ -603,7 +673,9 @@ struct SSHSetupView: View {
                     return
                 }
                 if let onConnected {
-                    onConnected(result, credentials.endpoint)
+                    onConnected(result, credentials.endpoint, credentials.opensFiles)
+                } else if credentials.opensFiles, let result = result as? SSHConnectionModel {
+                    fileSession = .init(name: credentials.hostname, connection: result)
                 } else {
                     connection = result
                     isShowingTerminal = true

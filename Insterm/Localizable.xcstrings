@@ -1,6 +1,159 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Connect Using Telnet?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telnetで接続しますか？"
+          }
+        }
+      }
+    },
+    "Connection Actions" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続メニュー"
+          }
+        }
+      }
+    },
+    "Connection Method" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続方式"
+          }
+        }
+      }
+    },
+    "Could not start SFTP. Check whether the server allows file transfer for this account." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SFTPを開始できませんでした。サーバーでこのアカウントにファイル転送が許可されているか確認してください。"
+          }
+        }
+      }
+    },
+    "Done" : {
+
+    },
+    "New Session" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいセッション"
+          }
+        }
+      }
+    },
+    "Open Files (SFTP)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを開く（SFTP）"
+          }
+        }
+      }
+    },
+    "Parent Folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "親フォルダ"
+          }
+        }
+      }
+    },
+    "Reload" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再読み込み"
+          }
+        }
+      }
+    },
+    "SFTP Error" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SFTPエラー"
+          }
+        }
+      }
+    },
+    "Telnet does not encrypt your connection." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telnetの通信は暗号化されません。"
+          }
+        }
+      }
+    },
+    "The Telnet connection closed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telnet接続が終了しました。"
+          }
+        }
+      }
+    },
+    "The current Telnet session will end." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のTelnetセッションを終了します。"
+          }
+        }
+      }
+    },
+    "The file name cannot be used for this transfer." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイル名は転送に使用できません。"
+          }
+        }
+      }
+    },
+    "The server could not complete the SFTP operation." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーがSFTP操作を完了できませんでした。"
+          }
+        }
+      }
+    },
+    "Upload File" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルをアップロード"
+          }
+        }
+      }
+    },
     "License" : {
       "localizations" : {
         "ja" : {
@@ -57,16 +210,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tmuxで作業を再開"
-          }
-        }
-      }
-    },
-    "New SSH Session" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しいSSHセッション"
           }
         }
       }

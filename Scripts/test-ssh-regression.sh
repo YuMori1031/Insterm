@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
-    echo "Usage: $0 <iOS Simulator UDID> [--all | --terminal-ui | --legacy] [xcodebuild options]" >&2
+    echo "Usage: $0 <iOS Simulator UDID> [--all | --terminal-ui | --legacy | --sftp | --telnet] [xcodebuild options]" >&2
     exit 2
 fi
 
@@ -15,6 +15,7 @@ selection=(-only-testing:InstermTests/InstermTests/testRSAAuthenticationAndHostK
 run_all=false
 terminal_ui=false
 legacy=false
+sftp=false
 execution_allowance=60
 case ${1:-} in
     --all)
@@ -22,10 +23,23 @@ case ${1:-} in
         run_all=true
         # 第1段階では通常のアプリ操作と現行SSHを検証する。旧式SSH・対話UIは別のフィクスチャで後から実行する。
         selection=(-only-testing:InstermTests -only-testing:InstermUITests
+            -skip-testing:InstermTests/InstermTests/testSFTPListsAndTransfersFiles
+            -skip-testing:InstermUITests/InstermUITests/testQuickConnectOpensSFTPFiles
+            -skip-testing:InstermUITests/InstermUITests/testTelnetQuickConnectWithLocalServer
             -skip-testing:InstermUITests/InstermUITests/testLaunchPerformance
             -skip-testing:InstermUITests/InstermUITests/testNativeTerminalInteractsWithLocalSSH)
         ;;
     # 旧方式のみのサーバーを起動し、現行方式での拒否と自動再試行後の認証を同じフィクスチャで確認する。
+    --sftp)
+        shift
+        sftp=true
+        required_test='InstermTests/testSFTPListsAndTransfersFiles()'
+        test_description='SFTP integration test'
+        selection=(-only-testing:InstermTests/InstermTests/testSFTPListsAndTransfersFiles
+            -only-testing:InstermUITests/InstermUITests/testQuickConnectOpensSFTPFiles)
+        execution_allowance=120
+        export TEST_RUNNER_INSTERM_SFTP_TEST=1
+        ;;
     --legacy)
         shift
         legacy=true
@@ -42,6 +56,59 @@ case ${1:-} in
         export TEST_RUNNER_INSTERM_NATIVE_TERMINAL_UI_TEST=1
         ;;
 esac
+if [[ ${1:-} == --telnet ]]; then
+    shift
+    cd "$(dirname "$0")/.."
+    # 古い機器のように交渉するループバック専用サーバーを起動する。実機や認証情報は不要。
+    fixture=$(mktemp -d /tmp/insterm-telnet-ui.XXXXXX)
+    python3 - "$fixture/port" <<'PYTHON' &
+import pathlib
+import socket
+import sys
+
+with socket.socket() as server:
+    server.bind(("127.0.0.1", 0))
+    server.listen(1)
+    pathlib.Path(sys.argv[1]).write_text(str(server.getsockname()[1]))
+    server.settimeout(180)
+    conn, _ = server.accept()
+    with conn:
+        conn.settimeout(30)
+        # ECHO、TERMINAL-TYPE、NAWSを交渉し、端末にログインプロンプトを表示する。
+        conn.sendall(bytes([255, 251, 1, 255, 253, 24, 255, 253, 31]))
+        conn.sendall(bytes([255, 250, 24, 1, 255, 240]) + b"Legacy device login: ")
+        received = bytearray()
+        while b"show status\r\n" not in received:
+            chunk = conn.recv(4096)
+            if not chunk:
+                raise RuntimeError("Connection closed before the command")
+            received.extend(chunk)
+            if len(received) > 65536:
+                raise RuntimeError("Unexpected fixture input")
+        for expected in (bytes([255, 253, 1]), bytes([255, 250, 24, 0]) + b"XTERM",
+                         bytes([255, 250, 31])):
+            if expected not in received:
+                raise RuntimeError("Missing Telnet negotiation reply")
+        conn.sendall(b"\r\nInterface is up\r\n")
+        while conn.recv(4096):
+            pass
+PYTHON
+    server_pid=$!
+    trap 'kill "$server_pid" 2>/dev/null || true; rm -rf "$fixture"' EXIT
+    for attempt in {1..50}; do
+        if [[ -s "$fixture/port" ]]; then break; fi
+        kill -0 "$server_pid"
+        sleep 0.1
+    done
+    export TEST_RUNNER_INSTERM_TELNET_UI_PORT
+    TEST_RUNNER_INSTERM_TELNET_UI_PORT=$(cat "$fixture/port")
+    xcodebuild -project Insterm.xcodeproj -scheme Insterm \
+        -destination "platform=iOS Simulator,id=$simulator_id" -parallel-testing-enabled NO \
+        -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
+        -only-testing:InstermUITests/InstermUITests/testTelnetQuickConnectWithLocalServer "$@" test
+    wait "$server_pid"
+    exit
+fi
 cd "$(dirname "$0")/.."
 
 # 呼び出し側が保存先を指定した場合は、同じ結果バンドルを検証する。
@@ -150,6 +217,13 @@ PubkeyAcceptedAlgorithms rsa-sha2-512,rsa-sha2-256
 ForceCommand $fixture_dir/shell-fixture
 PidFile $fixture_dir/sshd.pid
 CONFIG
+if "$sftp"; then
+    # SFTPはOpenSSHの実装を使い、一時ルートへの転送に限定する。
+    mkdir -p "$fixture_dir/files/sftp-folder"
+    printf 'fixture\n' > "$fixture_dir/files/sftp-example.txt"
+    sed -i '' "s|^ForceCommand .*|ForceCommand internal-sftp -d $fixture_dir/files|" "$fixture_dir/sshd_config"
+    printf '%s\n' 'Subsystem sftp internal-sftp' >> "$fixture_dir/sshd_config"
+fi
 if "$legacy"; then
     # 桧原ルータと同じく、鍵交換とホスト鍵は旧式、ユーザー認証とMACはSHA-2に制限する。
     printf '%s\n' 'KexAlgorithms diffie-hellman-group14-sha1' 'HostKeyAlgorithms ssh-rsa' \
@@ -217,4 +291,6 @@ if "$run_all"; then
     unset TEST_RUNNER_INSTERM_SSH_TEST_FIXTURE
     bash "$script_path" "$simulator_id" --legacy ${xcode_options[@]+"${xcode_options[@]}"} -resultBundlePath "$result_prefix-legacy.xcresult"
     bash "$script_path" "$simulator_id" --terminal-ui ${xcode_options[@]+"${xcode_options[@]}"} -resultBundlePath "$result_prefix-terminal-ui.xcresult"
+    bash "$script_path" "$simulator_id" --sftp ${xcode_options[@]+"${xcode_options[@]}"} -resultBundlePath "$result_prefix-sftp.xcresult"
+    bash "$script_path" "$simulator_id" --telnet ${xcode_options[@]+"${xcode_options[@]}"} -resultBundlePath "$result_prefix-telnet.xcresult"
 fi

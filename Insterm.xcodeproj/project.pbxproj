@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D67F5212EF414862A287DEDB /* ConnectionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C442C274914E66BFD3763C /* ConnectionUITests.swift */; };
+		CF8F6D66D5FB4EA4B39A6826 /* TerminalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3893E84835C4472BB97CB852 /* TerminalTests.swift */; };
+		21460EFD924648978A539A7B /* TerminalTextRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C053D1727C67450BA45D5CBD /* TerminalTextRenderer.swift */; };
+		337EE546FBEC46DE8BA38595 /* NativeTerminalInputField.swift in Sources */ = {isa = PBXBuildFile; fileRef = AACFB41D54D740CC802EC228 /* NativeTerminalInputField.swift */; };
+		3AFEB56C2DE04B29B3017386 /* TerminalPointerDragRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C45B070CC94E2B9912E606 /* TerminalPointerDragRecognizer.swift */; };
+		8578B7677D6E4BA49670E6E5 /* PrivateKeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B04422024094F51980C9372 /* PrivateKeysView.swift */; };
+		ACE062000000000000000003 /* SFTPFilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE062000000000000000004 /* SFTPFilesView.swift */; };
+		ACE062000000000000000001 /* TelnetConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE062000000000000000002 /* TelnetConnectionModel.swift */; };
 		1321332D2BBA01CE00D6DFD7 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 1321332C2BBA01CE00D6DFD7 /* GoogleMobileAds */; };
 		135823D72B184DEC00C91BFA /* ShellSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135823D62B184DEC00C91BFA /* ShellSetupView.swift */; };
 		1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1362C8982B8E7DC60010CDA6 /* ContentModel.swift */; };
@@ -83,6 +91,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B2C442C274914E66BFD3763C /* ConnectionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionUITests.swift; sourceTree = "<group>"; };
+		3893E84835C4472BB97CB852 /* TerminalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTests.swift; sourceTree = "<group>"; };
+		C053D1727C67450BA45D5CBD /* TerminalTextRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTextRenderer.swift; sourceTree = "<group>"; };
+		AACFB41D54D740CC802EC228 /* NativeTerminalInputField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTerminalInputField.swift; sourceTree = "<group>"; };
+		39C45B070CC94E2B9912E606 /* TerminalPointerDragRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalPointerDragRecognizer.swift; sourceTree = "<group>"; };
+		7B04422024094F51980C9372 /* PrivateKeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateKeysView.swift; sourceTree = "<group>"; };
+		ACE062000000000000000004 /* SFTPFilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPFilesView.swift; sourceTree = "<group>"; };
+		ACE062000000000000000002 /* TelnetConnectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelnetConnectionModel.swift; sourceTree = "<group>"; };
 		135823D62B184DEC00C91BFA /* ShellSetupView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShellSetupView.swift; sourceTree = "<group>"; };
 		1362C8982B8E7DC60010CDA6 /* ContentModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentModel.swift; sourceTree = "<group>"; };
 		137A2F462B4C8819001BA0E4 /* TerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalView.swift; sourceTree = "<group>"; };
@@ -163,6 +179,7 @@
 				138032B02B9512B30014E9EA /* AppInfoModel.swift */,
 				139E261B2BB214D80047C294 /* ShellSetupModel.swift */,
 				ACE042000000000000000002 /* ShellConnectionModel.swift */,
+				ACE062000000000000000002 /* TelnetConnectionModel.swift */,
 				ACE050000000000000000001 /* TerminalScreenModel.swift */,
 				13B935AA2BC9DD0B009D2949 /* TerminalModel.swift */,
 				1387E5382BCDC6ED00191CE0 /* AdmobBannerModel.swift */,
@@ -174,12 +191,17 @@
 			isa = PBXGroup;
 			children = (
 				ACE056000000000000000005 /* HostsView.swift */,
+				7B04422024094F51980C9372 /* PrivateKeysView.swift */,
 				ACE05600000000000000000B /* KnownHostsView.swift */,
 				DB750A632AF2E0E300F7E8E5 /* ContentView.swift */,
 				138032B22B9512FF0014E9EA /* AppInfoView.swift */,
 				135823D62B184DEC00C91BFA /* ShellSetupView.swift */,
 				137A2F462B4C8819001BA0E4 /* TerminalView.swift */,
+				ACE062000000000000000004 /* SFTPFilesView.swift */,
 				ACE050000000000000000003 /* NativeTerminalView.swift */,
+				C053D1727C67450BA45D5CBD /* TerminalTextRenderer.swift */,
+				AACFB41D54D740CC802EC228 /* NativeTerminalInputField.swift */,
+				39C45B070CC94E2B9912E606 /* TerminalPointerDragRecognizer.swift */,
 				1387E53A2BCDC76300191CE0 /* AdmobBannerView.swift */,
 			);
 			path = Views;
@@ -256,6 +278,7 @@
 			isa = PBXGroup;
 			children = (
 				DB750A842AF2F59800F7E8E5 /* InstermTests.swift */,
+				3893E84835C4472BB97CB852 /* TerminalTests.swift */,
 			);
 			path = InstermTests;
 			sourceTree = "<group>";
@@ -264,6 +287,7 @@
 			isa = PBXGroup;
 			children = (
 				DB750A912AF2F60400F7E8E5 /* InstermUITests.swift */,
+				B2C442C274914E66BFD3763C /* ConnectionUITests.swift */,
 				DB750A932AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift */,
 			);
 			path = InstermUITests;
@@ -474,7 +498,11 @@
 				138032B12B9512B30014E9EA /* AppInfoModel.swift in Sources */,
 				138032B32B9512FF0014E9EA /* AppInfoView.swift in Sources */,
 				137A2F472B4C8819001BA0E4 /* TerminalView.swift in Sources */,
+				ACE062000000000000000003 /* SFTPFilesView.swift in Sources */,
 				ACE050000000000000000004 /* NativeTerminalView.swift in Sources */,
+				21460EFD924648978A539A7B /* TerminalTextRenderer.swift in Sources */,
+				337EE546FBEC46DE8BA38595 /* NativeTerminalInputField.swift in Sources */,
+				3AFEB56C2DE04B29B3017386 /* TerminalPointerDragRecognizer.swift in Sources */,
 				ACE050000000000000000002 /* TerminalScreenModel.swift in Sources */,
 				13B935AB2BC9DD0B009D2949 /* TerminalModel.swift in Sources */,
 				1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */,
@@ -483,10 +511,12 @@
 				ACE056000000000000000004 /* HostCredentialModel.swift in Sources */,
 				ACE05600000000000000000A /* KnownHostModel.swift in Sources */,
 				ACE056000000000000000006 /* HostsView.swift in Sources */,
+				8578B7677D6E4BA49670E6E5 /* PrivateKeysView.swift in Sources */,
 				ACE05600000000000000000C /* KnownHostsView.swift in Sources */,
 				135823D72B184DEC00C91BFA /* ShellSetupView.swift in Sources */,
 				139E261C2BB214D80047C294 /* ShellSetupModel.swift in Sources */,
 				ACE042000000000000000001 /* ShellConnectionModel.swift in Sources */,
+				ACE062000000000000000001 /* TelnetConnectionModel.swift in Sources */,
 				ACE058000000000000000005 /* SSHActivityAttributes.swift in Sources */,
 				DB750A622AF2E0D700F7E8E5 /* InstermApp.swift in Sources */,
 				1387E5392BCDC6ED00191CE0 /* AdmobBannerModel.swift in Sources */,
@@ -507,6 +537,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DB750A852AF2F59800F7E8E5 /* InstermTests.swift in Sources */,
+				CF8F6D66D5FB4EA4B39A6826 /* TerminalTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -515,6 +546,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DB750A922AF2F60400F7E8E5 /* InstermUITests.swift in Sources */,
+				D67F5212EF414862A287DEDB /* ConnectionUITests.swift in Sources */,
 				DB750A942AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

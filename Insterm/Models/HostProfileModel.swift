@@ -13,6 +13,12 @@ import CoreData
 import OSLog
 #endif
 
+enum HostConnectionMethod: String, Codable, CaseIterable, Sendable {
+    case ssh = "SSH", telnet = "Telnet"
+
+    var port: Int { self == .telnet ? 23 : 22 }
+}
+
 enum SSHAuthenticationMethod: String, Codable, Hashable {
     case password, publicKey
 }
@@ -24,18 +30,22 @@ struct SSHConnectionEndpoint: Codable, Equatable {
     let port: Int
     let username: String
     let authenticationMethod: SSHAuthenticationMethod
+    // 旧Keychainレコードにこのキーがなくても、従来のSSH資格情報を復元できる。
+    private let storedMethod: String?
+    var method: HostConnectionMethod { storedMethod.flatMap(HostConnectionMethod.init(rawValue:)) ?? .ssh }
 
-    init(hostname: String, port: Int, username: String, authenticationMethod: SSHAuthenticationMethod) {
+    init(hostname: String, port: Int, username: String, authenticationMethod: SSHAuthenticationMethod, method: HostConnectionMethod = .ssh) {
         self.hostname = hostname.trimmingCharacters(in: .whitespacesAndNewlines)
         self.port = port
         self.username = username
         self.authenticationMethod = authenticationMethod
+        storedMethod = method.rawValue
     }
 
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.hostname.caseInsensitiveCompare(rhs.hostname) == .orderedSame &&
         lhs.port == rhs.port && lhs.username == rhs.username &&
-        lhs.authenticationMethod == rhs.authenticationMethod
+        lhs.authenticationMethod == rhs.authenticationMethod && lhs.method == rhs.method
     }
 
     static func validatedPort(_ value: String) -> Int? {
@@ -59,6 +69,7 @@ final class HostProfileModel {
     var outputEncodingName: String = TerminalEncoding.utf8.rawValue
     // ホストごとの作業再開設定。既存の保存データや新規ホストでは既定で無効にする。
     var usesTmux: Bool = false
+    var connectionMethodName: String = HostConnectionMethod.ssh.rawValue
     var textSize: Double = 12
     var foregroundRGB: Int = 0xFFFFFF
     var backgroundRGB: Int = 0x000000
@@ -83,7 +94,8 @@ final class HostProfileModel {
     var endpoint: SSHConnectionEndpoint {
         SSHConnectionEndpoint(
             hostname: hostname, port: port, username: username,
-            authenticationMethod: SSHAuthenticationMethod(rawValue: authenticationMethodName) ?? .password
+            authenticationMethod: SSHAuthenticationMethod(rawValue: authenticationMethodName) ?? .password,
+            method: HostConnectionMethod(rawValue: connectionMethodName) ?? .ssh
         )
     }
 
@@ -95,6 +107,7 @@ final class HostProfileModel {
         port = endpoint.port
         username = endpoint.username
         authenticationMethodName = endpoint.authenticationMethod.rawValue
+        connectionMethodName = endpoint.method.rawValue
     }
 }
 

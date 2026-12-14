@@ -33,7 +33,8 @@ final class OpenTerminalSession: Identifiable {
         surface.applySettings(preferences.terminalSettings)
         surface.setTextSize(CGFloat(preferences.textSize))
         surface.start { [weak self] error in
-            self?.endMessage = error?.localizedDescription ?? SSHSessionError.remoteShellClosed.localizedDescription
+            self?.endMessage = error?.localizedDescription ?? (endpoint.method == .telnet
+                ? String(localized: "The Telnet connection closed.") : SSHSessionError.remoteShellClosed.localizedDescription)
         }
     }
 
@@ -138,7 +139,11 @@ struct SSHTerminalView: View {
                 else { dismiss() }
             }
         } message: {
-            Text("The current SSH session will end.")
+            if model.connection is TelnetConnectionModel {
+                Text("The current Telnet session will end.")
+            } else {
+                Text("The current SSH session will end.")
+            }
         }
         .alert("Could Not Save Terminal Settings", isPresented: $showsPreferencesError) {
             Button("OK", role: .cancel) {}
