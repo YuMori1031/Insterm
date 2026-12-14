@@ -76,6 +76,7 @@ cp -R "$work/iphoneos-arm64/openssl-install/include/openssl" "$work/headers-open
 cat > "$work/headers-libssh2/module.modulemap" <<'MODULE'
 module CLibSSH2 {
     header "libssh2.h"
+    header "libssh2_sftp.h"
     export *
 }
 MODULE

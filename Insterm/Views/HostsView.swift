@@ -9,7 +9,6 @@ import ActivityKit
 import SwiftData
 import SwiftUI
 import UIKit
-import UniformTypeIdentifiers
 
 struct HostsView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -28,12 +27,16 @@ struct HostsView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     private var terminal: OpenTerminalSession? { sessions.first { $0.id == selectedSessionID } }
     @State private var showsTerminal = false
+    @State private var fileSession: SFTPFilesView.Session?
+    @State private var pendingQuickFileSession: SFTPFilesView.Session?
+    @State private var pendingTelnetHost: HostProfileModel?
     @State private var searchText = ""
     @State private var opensQuickConnect = false
     @State private var detailPath = NavigationPath()
     @State private var splitVisibility = NavigationSplitViewVisibility.all
     @State private var compactColumn = NavigationSplitViewColumn.sidebar
     @State private var failedHost: HostProfileModel?
+    @State private var failedFileConnection = false
     @State private var needsCredentials = false
     @State private var verification: (host: HostProfileModel, credentials: SSHSetupModel, fingerprint: String)?
     @State private var connectionError: String?
@@ -56,6 +59,20 @@ struct HostsView: View {
                 guard url.scheme == "insterm-session", url.host == "open", !sessions.isEmpty else { return }
                 showsSessionList = true
             }
+            .sheet(item: $fileSession) { files in
+                NavigationStack { SFTPFilesView(session: files) }
+            }
+            .alert("Connect Using Telnet?", isPresented: Binding(
+                get: { pendingTelnetHost != nil }, set: { if !$0 { pendingTelnetHost = nil } }
+            ), presenting: pendingTelnetHost) { host in
+                Button("Connect") {
+                    pendingTelnetHost = nil
+                    startConnection(to: host, confirmedTelnet: true)
+                }
+                Button("Cancel", role: .cancel) { pendingTelnetHost = nil }
+            } message: { _ in
+                Text("Telnet does not encrypt your connection.")
+            }
             .sheet(isPresented: $showsSessionList) {
                 NavigationStack {
                     List { sessionChoices }
@@ -69,7 +86,7 @@ struct HostsView: View {
 
     // 終了済みの端末は履歴を読めるよう一覧に残すが、Live Activityの接続数からは除外する。
     private var liveStatus: SSHActivityAttributes.ContentState {
-        .init(count: sessions.filter { $0.endMessage == nil }.count,
+        .init(count: sessions.filter { $0.endMessage == nil && $0.endpoint.method == .ssh }.count,
               needsVerification: scenePhase != .active)
     }
 
@@ -206,7 +223,7 @@ struct HostsView: View {
                         guard verification.host.modelContext != nil, !verification.host.isDeleted,
                               verification.host.endpoint == verification.credentials.endpoint else { return }
                         KnownHostModel.trust(verification.fingerprint, for: verification.credentials)
-                        startConnection(to: verification.host)
+                        startConnection(to: verification.host, opensFiles: verification.credentials.opensFiles)
                     },
                     secondaryButton: .cancel { self.verification = nil }
                 )
@@ -216,7 +233,7 @@ struct HostsView: View {
                     primaryButton: .default(Text(needsCredentials ? LocalizedStringKey("Edit Host") : LocalizedStringKey("Retry"))) {
                         guard let host = failedHost, host.modelContext != nil, !host.isDeleted else { return }
                         if needsCredentials { editingHost = host }
-                        else { startConnection(to: host) }
+                        else { startConnection(to: host, opensFiles: failedFileConnection) }
                     },
                     secondaryButton: .cancel(Text("Cancel"))
                 )
@@ -274,7 +291,9 @@ struct HostsView: View {
                             Text("Connecting...")
                                 .accessibilityHidden(true)
                         } else {
-                            Text(verbatim: "\(connection.username)@\(connection.hostname)")
+                            let endpoint = connection.endpoint
+                            let address = endpoint.username.isEmpty ? endpoint.hostname : "\(endpoint.username)@\(endpoint.hostname)"
+                            Text(verbatim: endpoint.method == .ssh ? address : "\(endpoint.method.rawValue) · \(address)")
                         }
                     }
                     .font(.subheadline)
@@ -299,7 +318,12 @@ struct HostsView: View {
         .accessibilityAddTraits(terminal?.host?.id == connection.id ? .isSelected : [])
         .accessibilityHint(isConnecting ? Text("Tap again to cancel the connection.") : Text(""))
         .contextMenu {
-            Button("New SSH Session", systemImage: "plus.rectangle") { startConnection(to: connection, opensNewSession: true) }
+            Button("New Session", systemImage: "plus.rectangle") { startConnection(to: connection, opensNewSession: true) }
+            if connection.endpoint.method == .ssh {
+                Button("Open Files (SFTP)", systemImage: "folder") {
+                    startConnection(to: connection, opensFiles: true)
+                }
+            }
             Button("Edit", systemImage: "pencil") { editingHost = connection }
             Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = connection }
         }
@@ -409,7 +433,12 @@ struct HostsView: View {
     // クイック接続のフォームを閉じてからターミナルを表示し、2つの遷移が競合するのを避ける。
     @State private var pendingQuickSession = false
 
-    private func addQuickSession(_ connection: any SSHSession, _ endpoint: SSHConnectionEndpoint) {
+    private func addQuickSession(_ connection: any SSHSession, _ endpoint: SSHConnectionEndpoint, _ opensFiles: Bool) {
+        if opensFiles, let connection = connection as? SSHConnectionModel {
+            pendingQuickFileSession = .init(name: endpoint.hostname, connection: connection)
+            opensQuickConnect = false
+            return
+        }
         let session = OpenTerminalSession(connection: connection, endpoint: endpoint, title: endpoint.hostname)
         sessions.append(session)
         selectedSessionID = session.id
@@ -418,6 +447,11 @@ struct HostsView: View {
     }
 
     private func showNewQuickSession() {
+        if let pendingQuickFileSession {
+            fileSession = pendingQuickFileSession
+            self.pendingQuickFileSession = nil
+            return
+        }
         guard pendingQuickSession else { return }
         pendingQuickSession = false
         presentTerminal()
@@ -451,10 +485,15 @@ struct HostsView: View {
             .accessibilityHidden(true)
     }
 
-    private func startConnection(to host: HostProfileModel, opensNewSession: Bool = false) {
+    private func startConnection(to host: HostProfileModel, opensNewSession: Bool = false, confirmedTelnet: Bool = false, opensFiles: Bool = false) {
         // 接続済みのセッションは複数保持する。新規の認証試行だけを1件に限定する。
-        if !opensNewSession, let existing = sessions.first(where: { $0.host?.id == host.id && $0.endpoint == host.endpoint && $0.endMessage == nil }) {
+        guard !opensFiles || host.endpoint.method == .ssh else { return }
+        if !opensFiles, !opensNewSession, let existing = sessions.first(where: { $0.host?.id == host.id && $0.endpoint == host.endpoint && $0.endMessage == nil }) {
             select(existing)
+            return
+        }
+        if host.endpoint.method == .telnet, !confirmedTelnet {
+            pendingTelnetHost = host
             return
         }
         cancelConnection()
@@ -474,7 +513,8 @@ struct HostsView: View {
                 }
             }
             do {
-                let credentials = try HostCredentialModel.connectionCredentials(id: hostID, endpoint: endpoint, usesTmux: host.usesTmux)
+                var credentials = try HostCredentialModel.connectionCredentials(id: hostID, endpoint: endpoint, usesTmux: host.usesTmux && !opensFiles)
+                credentials.opensFiles = opensFiles
                 let session: any SSHSession
                 do {
                     session = try await SSHConnectionModel.connectForInterface(credentials)
@@ -496,6 +536,10 @@ struct HostsView: View {
                     // アイコンの保存に失敗しても、認証済みのセッションは開く。
                     try? HostPersistence.save(context)
                 }
+                if opensFiles, let connection = session as? SSHConnectionModel {
+                    fileSession = .init(name: host.name.isEmpty ? endpoint.hostname : host.name, connection: connection)
+                    return
+                }
                 let opened = OpenTerminalSession(connection: session, endpoint: endpoint,
                     title: host.name.isEmpty ? endpoint.hostname : host.name, host: host)
                 sessions.append(opened)
@@ -503,6 +547,7 @@ struct HostsView: View {
             } catch {
                 guard attemptID == id, !Task.isCancelled else { return }
                 failedHost = host
+                failedFileConnection = opensFiles
                 needsCredentials = error is HostCredentialModel.MissingCredential
                 connectionError = error.localizedDescription
                 showsConnectionAlert = true
@@ -566,211 +611,4 @@ struct NavigationListTopSpacing: ViewModifier {
         HostsView()
             .modelContainer(container)
     }
-}
-
-// ホスト登録とは別に鍵を管理する。同じ鍵を複数のホストから選べる。
-struct PrivateKeysView: View {
-    @Environment(\.dismiss) private var dismiss
-    // ホームから開いた場合は鍵を管理し、ホストから開いた場合は同じ一覧で割り当てる。
-    var onSelect: ((PrivateKeyModel.Summary?) -> Void)? = nil
-    var selectedKeyID: UUID? = nil
-
-    @State private var searchText = ""
-    @State private var keys: [PrivateKeyModel.Summary] = []
-    @State private var editingKey: PrivateKeyModel.Summary?
-    @State private var isAddingKey = false
-    @State private var deletion: PrivateKeyModel.Summary?
-    @State private var errorMessage: String?
-    @State private var showsError = false
-
-    // 鍵の管理と割り当てで同じ検索を使い、鍵の内容ではなく表示名だけを対象にする。
-    private var filteredKeys: [PrivateKeyModel.Summary] {
-        keys.matchingSearch(searchText) { $0.name.localizedStandardContains($1) }
-    }
-
-    var body: some View {
-        List {
-            ForEach(filteredKeys) { key in
-                Group {
-                    if let onSelect {
-                        Button {
-                            onSelect(key)
-                            dismiss()
-                        } label: {
-                            keyRow(key)
-                        }
-                        .accessibilityAddTraits(key.id == selectedKeyID ? .isSelected : [])
-                    } else {
-                        keyRow(key)
-                            .swipeActions(allowsFullSwipe: false) {
-                                // ここでは確認を開くだけなので、行は通常のスワイプ解除アニメーションで戻す。
-                                Button("Delete", systemImage: "trash") { deletion = key }
-                                    .tint(.red)
-                            }
-                    }
-                }
-                // 選択用と管理用のどちらでも、鍵の編集と削除は長押しメニューから操作する。
-                .contextMenu {
-                    Button("Edit", systemImage: "pencil") { editingKey = key }
-                    Button("Delete", systemImage: "trash", role: .destructive) { deletion = key }
-                }
-            }
-            if !keys.isEmpty && filteredKeys.isEmpty {
-                ContentUnavailableView.search(text: searchText)
-                    .listRowBackground(Color.clear)
-            }
-            if let onSelect, selectedKeyID != nil {
-                Button("Remove Key Assignment") {
-                    onSelect(nil)
-                    dismiss()
-                }
-            }
-        }
-        .modifier(NavigationListTopSpacing())
-        .overlay {
-            if keys.isEmpty && selectedKeyID == nil {
-                ContentUnavailableView("No Private Keys", systemImage: "key")
-            }
-        }
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search"))
-        .navigationTitle("Keychain")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            Button("Add Private Key", systemImage: "plus") { isAddingKey = true }
-        }
-        .onAppear(perform: reload)
-        .sheet(isPresented: $isAddingKey, onDismiss: reload) { PrivateKeyEditorView() }
-        .sheet(item: $editingKey, onDismiss: reload) { key in PrivateKeyEditorView(existing: key) }
-        .confirmationDialog("Delete This Private Key from the Keychain?", isPresented: Binding(
-            get: { deletion != nil }, set: { if !$0 { deletion = nil } }
-        ), titleVisibility: .visible, presenting: deletion) { key in
-            Button("Delete", role: .destructive) {
-                do {
-                    try PrivateKeyModel.remove(id: key.id)
-                    reload()
-                } catch {
-                    show(error)
-                }
-            }
-        } message: { key in
-            if key.syncs == true {
-                Text("This key will also be removed from other devices using iCloud Keychain.")
-            }
-            Text("Hosts using this key will need another key.")
-        }
-        .alert("Private Key Error", isPresented: $showsError) {
-            Button("OK", role: .cancel) {}
-        } message: { Text(errorMessage ?? "") }
-    }
-
-    private func keyRow(_ key: PrivateKeyModel.Summary) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "key.fill")
-                .foregroundStyle(.tint)
-                .frame(width: 24)
-                .accessibilityHidden(true)
-            Text(key.name)
-            Spacer()
-            if key.id == selectedKeyID {
-                Image(systemName: "checkmark").accessibilityHidden(true)
-            }
-        }
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
-    }
-
-    private func reload() {
-        do { keys = try PrivateKeyModel.list() } catch { show(error) }
-    }
-
-    private func show(_ error: Error) {
-        errorMessage = error.localizedDescription
-        showsError = true
-    }
-}
-
-private struct PrivateKeyEditorView: View {
-    @Environment(\.dismiss) private var dismiss
-    var existing: PrivateKeyModel.Summary? = nil
-    @State private var keyData: Data?
-    @State private var name = ""
-    @State private var passphrase = ""
-    @State private var syncs = false
-    @State private var originalSyncScope: Bool?
-    @State private var isImporting = false
-    @State private var errorMessage: String?
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                TextField("Key Name", text: $name)
-                Button(keyData == nil ? "Choose Private Key" : "Change Private Key") { isImporting = true }
-                SecureField("Key Passphrase (Optional)", text: $passphrase)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                if let errorMessage {
-                    Text(errorMessage).foregroundStyle(.red)
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle("Sync with iCloud Keychain", isOn: $syncs)
-                    if syncs {
-                        Text("The private key and its passphrase sync together. Save any existing hosts again to sync their key assignments.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("Private keys and passphrases stay on this device.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .navigationTitle(existing == nil ? "Add Private Key" : "Edit Private Key")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save)
-                        .disabled(keyData == nil || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
-            }
-            .task {
-                guard let existing else { return }
-                do {
-                    guard let key = try PrivateKeyModel.read(id: existing.id) else {
-                        throw HostCredentialModel.StorageError()
-                    }
-                    name = key.summary.name
-                    keyData = key.data
-                    passphrase = key.passphrase
-                    syncs = key.summary.syncs == true
-                    originalSyncScope = syncs
-                } catch { errorMessage = error.localizedDescription }
-            }
-            .fileImporter(isPresented: $isImporting, allowedContentTypes: [.item]) { result in
-                do {
-                    let url = try result.get()
-                    keyData = try OpenSSHClientKey.read(from: url)
-                    if name.isEmpty { name = url.lastPathComponent }
-                    // 新しい鍵に以前のパスフレーズを誤って紐付けない。
-                    passphrase = ""
-                    errorMessage = nil
-                } catch { errorMessage = error.localizedDescription }
-            }
-        }
-    }
-
-    private func save() {
-        guard let keyData else { return }
-        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return }
-        let summary = PrivateKeyModel.Summary(id: existing?.id ?? UUID(), name: name, syncs: syncs)
-        do {
-            try PrivateKeyModel(summary: summary, data: keyData, passphrase: passphrase).save(replacing: originalSyncScope)
-            dismiss()
-        } catch { errorMessage = error.localizedDescription }
-    }
-}
-
-#Preview("秘密鍵") {
-    NavigationStack { PrivateKeysView() }
 }

@@ -7,7 +7,6 @@
 
 import SwiftUI
 import UIKit
-import UIKit.UIGestureRecognizerSubclass
 
 // SwiftUIから同じUIKit端末へ設定を渡す。設定変更ではビューとSSHセッションを作り直さない。
 struct NativeTerminalView: UIViewRepresentable {
@@ -773,54 +772,11 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
     private func drawScreen(preserving preservedOffset: CGPoint? = nil) {
         let previousOffset = textView.contentOffset
         let selection = textView.selectedRange
-        let history = screen.usesAlternateScreen ? [] : screen.history
-        let bold = UIFont.monospacedSystemFont(ofSize: font.pointSize, weight: .bold)
-        let output = NSMutableAttributedString(string: "")
-        let line = NSMutableParagraphStyle()
-        line.minimumLineHeight = ceil(font.lineHeight)
-        line.maximumLineHeight = line.minimumLineHeight
-        let cursorRow = history.count + screen.cursor.row
-        cursorCharacterIndex = 0
-        for (row, cells) in (history + screen.lines).enumerated() {
-            var runText = ""
-            var runStyle = TerminalScreenModel.Style()
-            var runInverted = false
-            if row == cursorRow { cursorCharacterIndex = output.length }
-            func flushRun() {
-                guard !runText.isEmpty else { return }
-                let foreground = runStyle.foreground.map(uiColor) ?? defaultForeground
-                let background = runStyle.background.map(uiColor) ?? defaultBackground
-                output.append(NSAttributedString(string: runText, attributes: [
-                    .font: runStyle.bold ? bold : font,
-                    .paragraphStyle: line,
-                    .foregroundColor: runInverted ? background : foreground,
-                    .backgroundColor: runInverted ? foreground : background,
-                ]))
-                runText.removeAll(keepingCapacity: true)
-            }
-            // 同じ装飾の連続セルをひとつの描画単位にし、出力が多いときの組版負荷を減らす。
-            let cursor = screen.cursor
-            for (column, cell) in cells.enumerated() {
-                if row == cursorRow && column == screen.cursor.column {
-                    cursorCharacterIndex = output.length + runText.utf16.count
-                }
-                guard let text = cell.text else { continue }
-                // 変換中はUIKitが入力文字の後ろにカーソルを描く。SSH側のブロックは重ねない。
-                let atCursor = screen.cursorVisible && !inputField.isComposing
-                    && row == cursorRow && column == cursor.column
-                let inverted = cell.style.inverse != atCursor
-                if cell.style != runStyle || inverted != runInverted {
-                    flushRun()
-                    runStyle = cell.style
-                    runInverted = inverted
-                }
-                runText.append(text)
-            }
-            flushRun()
-            if row < history.count + screen.rows - 1 {
-                output.append(NSAttributedString(string: "\n", attributes: [.font: font, .paragraphStyle: line]))
-            }
-        }
+        let (output, cursorIndex) = TerminalTextRenderer.render(
+            screen, font: font, defaultForeground: defaultForeground,
+            defaultBackground: defaultBackground, isComposing: inputField.isComposing
+        )
+        cursorCharacterIndex = cursorIndex
         let heldRange = pointerSelection
         let heldText = pointerSelectionText
         pointerSelectionOriginal = nil
@@ -883,201 +839,7 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         inputField.font = font
         inputField.frame = CGRect(x: x, y: y, width: max(8, viewport.maxX - x - 4), height: font.lineHeight)
     }
-
-    private func uiColor(_ color: TerminalScreenModel.Color) -> UIColor {
-        switch color {
-        case .rgb(let red, let green, let blue):
-            UIColor(red: CGFloat(red) / 255, green: CGFloat(green) / 255, blue: CGFloat(blue) / 255, alpha: 1)
-        case .indexed(let index):
-            Self.palette[index]
-        }
-    }
-
-    private static let palette: [UIColor] = [
-        .black, .systemRed, .systemGreen, .systemYellow, .systemBlue, .systemPink, .systemTeal, .lightGray,
-        .darkGray, .red, .green, .yellow, .cyan, .magenta, .systemCyan, .white,
-    ] + (16..<256).map { index in
-        if index >= 232 {
-            return UIColor(white: CGFloat(8 + (index - 232) * 10) / 255, alpha: 1)
-        }
-        let levels: [CGFloat] = [0, 95, 135, 175, 215, 255]
-        let value = index - 16
-        return UIColor(red: levels[value / 36] / 255, green: levels[value / 6 % 6] / 255,
-                       blue: levels[value % 6] / 255, alpha: 1)
-    }
 }
-
-// ポインタの座標は押下時に保存する。クリックだけなら失敗にして、通常のタップや右クリックに操作を渡す。
-private final class TerminalPointerDragRecognizer: UIGestureRecognizer {
-    private var initialWindowPoint: CGPoint?
-    private var latestWindowPoint: CGPoint?
-    private weak var activeTouch: UITouch?
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard let touch = touches.first, touch.type == .indirectPointer,
-              event.buttonMask.isEmpty || event.buttonMask == .primary else {
-            state = .failed
-            return
-        }
-        activeTouch = touch
-        let point = touch.location(in: nil)
-        initialWindowPoint = point
-        latestWindowPoint = point
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard let activeTouch, touches.contains(activeTouch), let initialWindowPoint else { return }
-        let point = activeTouch.location(in: nil)
-        latestWindowPoint = point
-        if state == .possible {
-            if hypot(point.x - initialWindowPoint.x, point.y - initialWindowPoint.y) >= 2 {
-                state = .began
-            }
-        } else if state == .began || state == .changed {
-            state = .changed
-        }
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
-        if let activeTouch { latestWindowPoint = activeTouch.location(in: nil) }
-        state = state == .possible ? .failed : .ended
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
-        state = state == .possible ? .failed : .cancelled
-    }
-
-    override func reset() {
-        super.reset()
-        initialWindowPoint = nil
-        latestWindowPoint = nil
-        activeTouch = nil
-    }
-
-    func startLocation(in view: UIView) -> CGPoint? {
-        initialWindowPoint.map { view.convert($0, from: nil) }
-    }
-
-    override func location(in view: UIView?) -> CGPoint {
-        guard let latestWindowPoint else { return super.location(in: view) }
-        return view?.convert(latestWindowPoint, from: nil) ?? latestWindowPoint
-    }
-}
-
-// UIKitに変換・貼り付けを任せ、確定前のmarked textはSSHへ流さない。
-private final class NativeTerminalInputField: UITextField {
-    var onCommit: ((String) -> Void)?
-    var onEmptyDelete: (() -> Void)?
-    var onArrow: ((String) -> Void)?
-    var onEscape: (() -> Void)?
-    var onTab: (() -> Void)?
-    var hasTerminalSelection: (() -> Bool)?
-    var onCopyTerminalSelection: (() -> Void)?
-    var onCompositionChange: (() -> Void)?
-    private(set) var isComposing = false
-    var compositionColor = UIColor.white {
-        didSet {
-            textColor = compositionColor
-            if isComposing { tintColor = compositionColor }
-        }
-    }
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        addTarget(self, action: #selector(handleEditingChange), for: .editingChanged)
-    }
-
-    required init?(coder: NSCoder) { nil }
-
-    override var keyCommands: [UIKeyCommand]? {
-        // 入力欄がフォーカスを持つ間は、物理TabをUIKitのフォーカス移動より先に処理する。
-        let tab = UIKeyCommand(input: "\t", modifierFlags: [], action: #selector(sendHardwareTab))
-        tab.wantsPriorityOverSystemBehavior = true
-        var commands = (super.keyCommands ?? []) + [tab]
-        // iPadOSがEscapeを画面の操作に使う前にSSHへ渡す。IME変換中はUIKitにキーを任せる。
-        if markedTextRange == nil {
-            let escape = UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(sendHardwareEscape))
-            escape.wantsPriorityOverSystemBehavior = true
-            commands.append(escape)
-            // 矢印もフォーカス中の入力欄で受け、UIKitによるカーソル移動より先にSSHへ渡す。
-            // 画面の矢印ボタンと同じ送信経路で、Vimなどが指定したカーソルモードに従う。
-            for input in [UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow,
-                          UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow] {
-                let arrow = UIKeyCommand(input: input, modifierFlags: [], action: #selector(arrowCommand(_:)))
-                arrow.wantsPriorityOverSystemBehavior = true
-                commands.append(arrow)
-            }
-        }
-        if hasTerminalSelection?() == true {
-            let copy = UIKeyCommand(input: "c", modifierFlags: .command, action: #selector(copyTerminalSelection))
-            copy.wantsPriorityOverSystemBehavior = true
-            commands.append(copy)
-        }
-        return commands
-    }
-
-    @objc private func arrowCommand(_ command: UIKeyCommand) {
-        switch command.input {
-        case UIKeyCommand.inputUpArrow: onArrow?("A")
-        case UIKeyCommand.inputDownArrow: onArrow?("B")
-        case UIKeyCommand.inputRightArrow: onArrow?("C")
-        case UIKeyCommand.inputLeftArrow: onArrow?("D")
-        default: break
-        }
-    }
-
-    @objc private func sendHardwareEscape() { onEscape?() }
-    @objc private func sendHardwareTab() { onTab?() }
-    @objc private func copyTerminalSelection() { onCopyTerminalSelection?() }
-
-    override func insertText(_ text: String) {
-        if markedTextRange == nil && !hasText {
-            onCommit?(text)
-        } else {
-            super.insertText(text)
-            commitUnmarkedText()
-        }
-    }
-
-    override func deleteBackward() {
-        if markedTextRange != nil || hasText {
-            super.deleteBackward()
-        } else {
-            onEmptyDelete?()
-        }
-    }
-
-    override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
-        super.setMarkedText(markedText, selectedRange: selectedRange)
-        updateComposition()
-    }
-
-    override func unmarkText() {
-        super.unmarkText()
-        handleEditingChange()
-    }
-
-    @objc private func handleEditingChange() {
-        updateComposition()
-        commitUnmarkedText()
-    }
-
-    // 未確定文字がある間だけUIKitのキャレットを出す。通常時はリモート端末のブロックカーソルを表示する。
-    private func updateComposition() {
-        let composing = markedTextRange != nil && hasText
-        guard isComposing != composing else { return }
-        isComposing = composing
-        tintColor = composing ? compositionColor : .clear
-        onCompositionChange?()
-    }
-
-    @objc func commitUnmarkedText() {
-        guard markedTextRange == nil, let text, !text.isEmpty else { return }
-        self.text = nil
-        onCommit?(text)
-    }
-}
-
 
 #if DEBUG
 #Preview("ターミナルと特殊キー") {

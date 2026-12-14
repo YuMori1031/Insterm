@@ -16,6 +16,9 @@ struct SSHSetupModel: Sendable {
     let authentication: Authentication
     // 有効化した保存済みホストのID。再接続してもサーバー上の同じtmuxセッションを指定できる。
     var tmuxSessionID: UUID?
+    var method: HostConnectionMethod = .ssh
+    // 同じSSH接続設定から、今回だけファイル転送を開始する。ホストの保存データには含めない。
+    var opensFiles = false
 
     enum Authentication: Sendable {
         case password(String)
@@ -28,7 +31,7 @@ struct SSHSetupModel: Sendable {
         case .password: method = .password
         case .fileKey: method = .publicKey
         }
-        return SSHConnectionEndpoint(hostname: hostname, port: port, username: username, authenticationMethod: method)
+        return SSHConnectionEndpoint(hostname: hostname, port: port, username: username, authenticationMethod: method, method: self.method)
     }
 
     // 接続先をホスト名とポートの組で識別し、確認済みのホスト鍵を保存する。

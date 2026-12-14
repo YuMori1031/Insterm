@@ -22,6 +22,7 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
     private var socketFD: Int32 = -1
     private var session: OpaquePointer?
     private var channel: OpaquePointer?
+    private var sftp: OpaquePointer?
     private var readTimer: DispatchSourceTimer?
     private(set) var hostPlatform: HostPlatform?
     private var tmuxSessionID: UUID?
@@ -61,12 +62,13 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
     // プレビューとUIテストだけは共通のダミーセッションを返す。
     @MainActor
     static func connectForInterface(_ credentials: SSHSetupModel) async throws -> any SSHSession {
+        if credentials.method == .telnet { return try await TelnetConnectionModel.connect(credentials) }
         #if DEBUG
         // キャンバスから接続操作を試す場合は、入力検証を通過しても実ネットワークへ接続しない。
         let process = ProcessInfo.processInfo
         // UIテスト用の分岐はシミュレータ向けビルドだけに含める。
         #if targetEnvironment(simulator)
-        if process.arguments.contains("-use-preview-ssh-for-ui-tests") {
+        if !credentials.opensFiles, credentials.method == .ssh, process.arguments.contains("-use-preview-ssh-for-ui-tests") {
             // 行の接続中表示と取り消しを、実サーバーの待ち時間に依存せず確認する。
             if process.arguments.contains("-delay-preview-ssh-for-ui-tests") {
                 try await Task.sleep(for: .seconds(4))
@@ -74,9 +76,18 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
             return TerminalPreviewSession()
         }
         #endif
-        if process.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" { return TerminalPreviewSession() }
+        if !credentials.opensFiles, credentials.method == .ssh, process.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" { return TerminalPreviewSession() }
         #endif
-        return try await SSHConnectionModel.connect(credentials)
+        let connection = try await SSHConnectionModel.connect(credentials)
+        guard credentials.opensFiles else { return connection }
+        do {
+            // シェルやPTYを作る前にSFTPの受付を確認する。ファイル転送専用アカウントでも接続できる。
+            try await connection.prepareFileTransfer()
+            return connection
+        } catch {
+            connection.disconnect()
+            throw error
+        }
     }
 
     // 認証済みセッションにチャネルを作り、端末の初期サイズでPTYを確保してからシェルを起動する。
@@ -396,10 +407,186 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
         // 先にソケットを停止してからライブラリのリソースを解放し、切断をネットワーク待ちにしない。
         if socketFD >= 0 { shutdown(socketFD, SHUT_RDWR) }
         if let session { libssh2_session_set_blocking(session, 1) }
+        if let sftp { libssh2_sftp_shutdown(sftp) }
+        sftp = nil
         if let channel { libssh2_channel_free(channel) }
         channel = nil
         if let session { libssh2_session_free(session) }
         session = nil
         closeSocket()
+    }
+}
+
+// SFTPはSSHの認証済みセッションに専用チャネルを開く。ファイル操作も同じキューで直列に実行する。
+extension SSHConnectionModel {
+    struct RemoteFile: Identifiable, Sendable {
+        let name: String
+        let isDirectory: Bool
+        let isRegularFile: Bool
+        var id: String { name }
+    }
+
+    enum FileTransferError: LocalizedError {
+        case subsystemUnavailable, refused, invalidName
+
+        var errorDescription: String? {
+            switch self {
+            case .subsystemUnavailable: return String(localized: "Could not start SFTP. Check whether the server allows file transfer for this account.")
+            case .refused: return String(localized: "The server could not complete the SFTP operation.")
+            case .invalidName: return String(localized: "The file name cannot be used for this transfer.")
+            }
+        }
+    }
+
+    private func prepareFileTransfer() async throws {
+        try await withTaskCancellationHandler {
+            try await perform {
+                guard let session = self.session else { throw SSHSessionError.disconnected }
+                _ = try self.openSFTP(session)
+            }
+        } onCancel: {
+            self.disconnect()
+        }
+    }
+
+    func listFiles(at path: String) async throws -> [RemoteFile] {
+        try await perform {
+            try self.withRemoteFile(path, flags: 0, kind: LIBSSH2_SFTP_OPENDIR) { handle, session in
+                var files: [RemoteFile] = []
+                var buffer = [CChar](repeating: 0, count: 4096)
+                while true {
+                    var attributes = LIBSSH2_SFTP_ATTRIBUTES()
+                    let count = try self.fileOperation(session) {
+                        buffer.withUnsafeMutableBufferPointer { storage in
+                            Int(libssh2_sftp_readdir_ex(handle, storage.baseAddress, storage.count, nil, 0, &attributes))
+                        }
+                    }
+                    guard count != 0 else { return files }
+                    // 親フォルダへの移動は画面で扱う。サーバーから届いた名前を無条件にパスへ連結しない。
+                    guard let name = String(bytes: buffer.prefix(count).map({ UInt8(bitPattern: $0) }), encoding: .utf8),
+                          Self.isSafeFileName(name) else { continue }
+                    let kind = attributes.permissions & UInt(LIBSSH2_SFTP_S_IFMT)
+                    files.append(RemoteFile(name: name, isDirectory: kind == UInt(LIBSSH2_SFTP_S_IFDIR),
+                                            isRegularFile: kind == UInt(LIBSSH2_SFTP_S_IFREG) || kind == 0))
+                }
+            }
+        }
+    }
+
+    func downloadFile(at path: String, to local: URL) async throws {
+        try await perform {
+            guard FileManager.default.createFile(atPath: local.path, contents: nil) else { throw FileTransferError.refused }
+            do {
+                let file = try FileHandle(forWritingTo: local)
+                defer { try? file.close() }
+                try self.withRemoteFile(path, flags: UInt(LIBSSH2_FXF_READ), kind: LIBSSH2_SFTP_OPENFILE) { handle, session in
+                    var bytes = [CChar](repeating: 0, count: 64 * 1024)
+                    while true {
+                        let count = try bytes.withUnsafeMutableBufferPointer { buffer in
+                            try self.fileOperation(session) { libssh2_sftp_read(handle, buffer.baseAddress, buffer.count) }
+                        }
+                        if count == 0 { break }
+                        try file.write(contentsOf: Data(bytes.prefix(count).map { UInt8(bitPattern: $0) }))
+                    }
+                }
+            } catch {
+                try? FileManager.default.removeItem(at: local)
+                throw error
+            }
+        }
+    }
+
+    func uploadFile(from local: URL, to path: String) async throws {
+        try await perform {
+            let accessed = local.startAccessingSecurityScopedResource()
+            defer { if accessed { local.stopAccessingSecurityScopedResource() } }
+            let file = try FileHandle(forReadingFrom: local)
+            defer { try? file.close() }
+            // 既存ファイルは上書きしない。転送は固定サイズのバッファで行う。
+            let flags = UInt(LIBSSH2_FXF_WRITE | LIBSSH2_FXF_CREAT | LIBSSH2_FXF_EXCL)
+            var created = false
+            do {
+                try self.withRemoteFile(path, flags: flags, kind: LIBSSH2_SFTP_OPENFILE) { handle, session in
+                    created = true
+                    while let data = try file.read(upToCount: 64 * 1024), !data.isEmpty {
+                        try data.withUnsafeBytes { buffer in
+                            guard let start = buffer.bindMemory(to: CChar.self).baseAddress else { return }
+                            var offset = 0
+                            while offset < buffer.count {
+                                let count = try self.fileOperation(session) {
+                                    libssh2_sftp_write(handle, start + offset, buffer.count - offset)
+                                }
+                                guard count > 0 else { throw FileTransferError.refused }
+                                offset += count
+                            }
+                        }
+                    }
+                }
+            } catch {
+                // サーバーに書き始めた場合だけ、不完全なファイルを可能な範囲で片付ける。
+                if created, let session = self.session, let sftp = self.sftp {
+                    _ = try? self.fileOperation(session) {
+                        Int(libssh2_sftp_unlink_ex(sftp, path, UInt32(path.utf8.count)))
+                    }
+                }
+                throw error
+            }
+        }
+    }
+
+    static func isSafeFileName(_ name: String) -> Bool {
+        !name.isEmpty && name != "." && name != ".." &&
+            !name.contains("/") && !name.utf8.contains(0)
+    }
+
+    private func withRemoteFile<T>(_ path: String, flags: UInt, kind: Int32,
+                                   _ operation: (OpaquePointer, OpaquePointer) throws -> T) throws -> T {
+        guard let session else { throw SSHSessionError.disconnected }
+        let subsystem = try openSFTP(session)
+        let deadline = DispatchTime.now() + .seconds(15)
+        var handle: OpaquePointer?
+        while handle == nil {
+            try checkActive()
+            handle = libssh2_sftp_open_ex(subsystem, path, UInt32(path.utf8.count), flags, 0o600, kind)
+            if handle == nil {
+                guard libssh2_session_last_errno(session) == LIBSSH2_ERROR_EAGAIN else { throw FileTransferError.refused }
+                try waitForSocket(session, until: deadline)
+            }
+        }
+        guard let handle else { throw FileTransferError.refused }
+        let result = Result { try operation(handle, session) }
+        do {
+            _ = try fileOperation(session) { Int(libssh2_sftp_close_handle(handle)) }
+        } catch {
+            // ハンドルを閉じられない接続は破棄し、再利用時に途中の要求が残らないようにする。
+            close()
+            throw error
+        }
+        return try result.get()
+    }
+
+    private func openSFTP(_ session: OpaquePointer) throws -> OpaquePointer {
+        if let sftp { return sftp }
+        let deadline = DispatchTime.now() + .seconds(15)
+        while true {
+            try checkActive()
+            if let subsystem = libssh2_sftp_init(session) {
+                sftp = subsystem
+                return subsystem
+            }
+            guard libssh2_session_last_errno(session) == LIBSSH2_ERROR_EAGAIN else { throw FileTransferError.subsystemUnavailable }
+            try waitForSocket(session, until: deadline)
+        }
+    }
+
+    private func fileOperation(_ session: OpaquePointer, _ operation: () -> Int) throws -> Int {
+        let deadline = DispatchTime.now() + .seconds(15)
+        while true {
+            try checkActive()
+            let result = operation()
+            if result >= 0 { return result }
+            guard result == Int(LIBSSH2_ERROR_EAGAIN) else { throw FileTransferError.refused }
+            try waitForSocket(session, until: deadline)
+        }
     }
 }
