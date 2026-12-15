@@ -205,6 +205,8 @@ struct NavigationBarLayoutView: UIViewRepresentable {
     }
 }
 
+#if DEBUG
 #Preview("ホーム") {
-    ContentView().environmentObject(AdvertisingConsent())
+    InstermPreview.home()
 }
+#endif

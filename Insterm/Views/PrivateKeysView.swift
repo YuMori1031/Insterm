@@ -120,6 +120,8 @@ struct PrivateKeysView: View {
     }
 
     private func reload() {
+        // Canvasでは空のキーチェーンを表示し、端末の秘密鍵の一覧を読み込まない。
+        guard ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else { return }
         do { keys = try PrivateKeyModel.list() } catch { show(error) }
     }
 
@@ -211,6 +213,6 @@ private struct PrivateKeyEditorView: View {
     }
 }
 
-#Preview("秘密鍵") {
+#Preview("キーチェーン（空）") {
     NavigationStack { PrivateKeysView() }
 }

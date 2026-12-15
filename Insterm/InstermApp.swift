@@ -35,12 +35,12 @@ struct InstermApp: App {
     var body: some Scene {
         WindowGroup {
             InstermRootView(canDisplayAds: advertising.canDisplayAds, savedConnections: savedConnections)
-            .environmentObject(advertising)
-            // 同意フォームを表示できるよう、アプリが操作可能になってから準備する。
-            .task(id: scenePhase == .active) {
-                guard scenePhase == .active else { return }
-                await advertising.prepare()
-            }
+                .environmentObject(advertising)
+                // 同意フォームを表示できるよう、アプリが操作可能になってから準備する。
+                .task(id: scenePhase == .active) {
+                    guard scenePhase == .active else { return }
+                    await advertising.prepare()
+                }
         }
     }
 }
@@ -192,7 +192,30 @@ final class AdvertisingConsent: ObservableObject {
 }
 
 
-#Preview("アプリのルートと広告枠") {
-    InstermRootView(canDisplayAds: true)
-        .environmentObject(AdvertisingConsent())
+#if DEBUG
+// 各Canvasから本番と同じルートを開く。ホスト例はメモリ内にだけ保存し、端末の登録情報と分離する。
+@MainActor
+enum InstermPreview {
+    @ViewBuilder
+    static func home(canDisplayAds: Bool = false) -> some View {
+        if let container = try? HostPersistence.makeContainer(inMemory: true) {
+            let host = HostProfileModel(name: "Development Server", endpoint: .init(
+                hostname: "dev.example", port: 22, username: "admin", authenticationMethod: .password
+            ))
+            let router = HostProfileModel(name: "Lab Router", endpoint: .init(
+                hostname: "router.example", port: 23, username: "", authenticationMethod: .password, method: .telnet
+            ))
+            let _ = container.mainContext.insert(host)
+            let _ = container.mainContext.insert(router)
+            InstermRootView(canDisplayAds: canDisplayAds, savedConnections: container)
+                .environmentObject(AdvertisingConsent())
+        } else {
+            ContentUnavailableView("Hosts", systemImage: "exclamationmark.circle")
+        }
+    }
 }
+
+#Preview("アプリのルートと広告枠") {
+    InstermPreview.home(canDisplayAds: true)
+}
+#endif

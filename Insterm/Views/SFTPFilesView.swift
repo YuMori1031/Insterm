@@ -204,6 +204,20 @@ private struct SFTPDownloadPicker: UIViewControllerRepresentable {
     }
 }
 
-#Preview("SFTP") {
-    NavigationStack { SFTPFilesView(session: nil) }
+#if DEBUG
+extension SFTPFilesView {
+    // 本番の一覧をサンプルで描画する。セッションがないため転送や再読み込みは実行できない。
+    fileprivate static var preview: Self {
+        var view = Self(session: nil)
+        view._files = State(initialValue: [
+            .init(name: "documents", isDirectory: true, isRegularFile: false),
+            .init(name: "README.txt", isDirectory: false, isRegularFile: true)
+        ])
+        return view
+    }
 }
+
+#Preview("SFTPファイル一覧") {
+    NavigationStack { SFTPFilesView.preview }
+}
+#endif

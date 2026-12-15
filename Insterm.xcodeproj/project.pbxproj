@@ -23,7 +23,6 @@
 		138032B32B9512FF0014E9EA /* AppInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138032B22B9512FF0014E9EA /* AppInfoView.swift */; };
 		1387E5392BCDC6ED00191CE0 /* AdmobBannerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1387E5382BCDC6ED00191CE0 /* AdmobBannerModel.swift */; };
 		1387E53B2BCDC76300191CE0 /* AdmobBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1387E53A2BCDC76300191CE0 /* AdmobBannerView.swift */; };
-		13893B8E2B3902C90037F0E7 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 13893B8D2B3902C90037F0E7 /* LaunchScreen.storyboard */; };
 		139E261C2BB214D80047C294 /* ShellSetupModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 139E261B2BB214D80047C294 /* ShellSetupModel.swift */; };
 		13B935AB2BC9DD0B009D2949 /* TerminalModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B935AA2BC9DD0B009D2949 /* TerminalModel.swift */; };
 		20A3FB0C29369E59008E5FBB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20A3FB0B29369E59008E5FBB /* Assets.xcassets */; };
@@ -46,7 +45,6 @@
 		ACE058000000000000000008 /* InstermLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = ACE058000000000000000004 /* InstermLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DB750A622AF2E0D700F7E8E5 /* InstermApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */; };
 		DB750A642AF2E0E300F7E8E5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A632AF2E0E300F7E8E5 /* ContentView.swift */; };
-		DB750A752AF2F47200F7E8E5 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */; };
 		DB750A852AF2F59800F7E8E5 /* InstermTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A842AF2F59800F7E8E5 /* InstermTests.swift */; };
 		DB750A922AF2F60400F7E8E5 /* InstermUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A912AF2F60400F7E8E5 /* InstermUITests.swift */; };
 		DB750A942AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A932AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift */; };
@@ -106,7 +104,6 @@
 		138032B22B9512FF0014E9EA /* AppInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfoView.swift; sourceTree = "<group>"; };
 		1387E5382BCDC6ED00191CE0 /* AdmobBannerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdmobBannerModel.swift; sourceTree = "<group>"; };
 		1387E53A2BCDC76300191CE0 /* AdmobBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdmobBannerView.swift; sourceTree = "<group>"; };
-		13893B8D2B3902C90037F0E7 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		139E261B2BB214D80047C294 /* ShellSetupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellSetupModel.swift; sourceTree = "<group>"; };
 		13B935AA2BC9DD0B009D2949 /* TerminalModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalModel.swift; sourceTree = "<group>"; };
 		20A3FAFF29369E56008E5FBB /* Insterm.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Insterm.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -132,7 +129,6 @@
 		ACE058000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		DB750A612AF2E0D700F7E8E5 /* InstermApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InstermApp.swift; sourceTree = "<group>"; };
 		DB750A632AF2E0E300F7E8E5 /* ContentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		DB750A822AF2F59800F7E8E5 /* InstermTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InstermTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB750A842AF2F59800F7E8E5 /* InstermTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstermTests.swift; sourceTree = "<group>"; };
 		DB750A8F2AF2F60400F7E8E5 /* InstermUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InstermUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -236,13 +232,11 @@
 				1362C8862B8D2AF90010CDA6 /* Models */,
 				1362C88C2B8D2CDB0010CDA6 /* Views */,
 				7044394D2D1D278B007623F5 /* Config */,
-				13893B8D2B3902C90037F0E7 /* LaunchScreen.storyboard */,
 				20A3FB0B29369E59008E5FBB /* Assets.xcassets */,
 				ACE056000000000000000007 /* Insterm.entitlements */,
 				20A3FB1029369E59008E5FBB /* Info.plist */,
 				8DB339442BDF7928000E58FD /* InfoPlist.strings */,
 				8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */,
-				DB750A732AF2F47200F7E8E5 /* Preview Content */,
 			);
 			path = Insterm;
 			sourceTree = "<group>";
@@ -264,14 +258,6 @@
 				ACE058000000000000000013 /* Info.plist */,
 			);
 			path = InstermLiveActivity;
-			sourceTree = "<group>";
-		};
-		DB750A732AF2F47200F7E8E5 /* Preview Content */ = {
-			isa = PBXGroup;
-			children = (
-				DB750A742AF2F47200F7E8E5 /* Preview Assets.xcassets */,
-			);
-			path = "Preview Content";
 			sourceTree = "<group>";
 		};
 		DB750A832AF2F59800F7E8E5 /* InstermTests */ = {
@@ -440,8 +426,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DB750A752AF2F47200F7E8E5 /* Preview Assets.xcassets in Resources */,
-				13893B8E2B3902C90037F0E7 /* LaunchScreen.storyboard in Resources */,
 				8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */,
 				20A3FB0C29369E59008E5FBB /* Assets.xcassets in Resources */,
 				8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */,
@@ -715,15 +699,9 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2.0.3.1;
-				DEVELOPMENT_ASSET_PATHS = "\"Insterm/Preview Content\"";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Insterm/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Insterm;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "If you allow it, it will be used to serve you personalized ads.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -750,15 +728,9 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2.0.3.1;
-				DEVELOPMENT_ASSET_PATHS = "\"Insterm/Preview Content\"";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Insterm/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Insterm;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "If you allow it, it will be used to serve you personalized ads.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

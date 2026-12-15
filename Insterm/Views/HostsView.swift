@@ -606,9 +606,8 @@ struct NavigationListTopSpacing: ViewModifier {
     }
 }
 
+#if DEBUG
 #Preview("ホスト") {
-    if let container = try? HostPersistence.makeContainer(inMemory: true) {
-        HostsView()
-            .modelContainer(container)
-    }
+    InstermPreview.home()
 }
+#endif
