@@ -236,13 +236,10 @@ final class InstermUITests: XCTestCase {
         let appDismiss = app.buttons.matching(dismissLabel).firstMatch
         let springboardDismiss = XCUIApplication(bundleIdentifier: "com.apple.springboard")
             .buttons.matching(dismissLabel).firstMatch
-        let readyToConnect = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            row.isHittable || appDismiss.isHittable || springboardDismiss.isHittable
-        }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [readyToConnect], timeout: 8), .completed, app.debugDescription)
-        if appDismiss.isHittable {
+        // 一覧行はダイアログより先に操作可能になることがある。保存確認の出現を先に待つ。
+        if appDismiss.waitForExistence(timeout: 5) {
             appDismiss.tap()
-        } else if springboardDismiss.isHittable {
+        } else if !row.isHittable, springboardDismiss.waitForExistence(timeout: 5) {
             springboardDismiss.tap()
         }
         let rowIsHittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: row)
@@ -289,8 +286,11 @@ final class InstermUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         // スクロールやタップを挟まず、広告を表示した一覧に戻った直後の余白を比較する。
         XCTAssertEqual(row.frame.minY - title.frame.maxY, initialGap, accuracy: 3)
-        row.swipeLeft()
-        app.buttons["Delete"].firstMatch.tap()
+        // 接続試験で登録したホストは長押しメニューから後片付けする。スワイプ削除は登録・編集のテストで検証する。
+        row.press(forDuration: 0.8)
+        let delete = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
         app.sheets.buttons["Delete"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["No Hosts"].waitForExistence(timeout: 5))
     }

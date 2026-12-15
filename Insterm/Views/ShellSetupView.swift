@@ -705,6 +705,15 @@ struct SSHSetupView: View {
 
 }
      
-#Preview("SSH設定") {
-    NavigationStack { SSHSetupView() }
+#if DEBUG
+#Preview("クイック接続") {
+    NavigationStack { SSHSetupView(showsCancel: true, onConnected: { _, _, _ in }) }
 }
+
+#Preview("ホストを追加") {
+    if let container = try? HostPersistence.makeContainer(inMemory: true) {
+        NavigationStack { SSHSetupView(allowsSaving: true, showsCancel: true) }
+            .modelContainer(container)
+    }
+}
+#endif
