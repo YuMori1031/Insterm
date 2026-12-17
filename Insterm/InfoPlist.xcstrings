@@ -1,0 +1,1226 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm uses the local network to connect to SSH servers on your network."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instermは、同じネットワーク上のSSHサーバーに接続するためにローカルネットワークを使用します。"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm utilise le réseau local pour se connecter aux serveurs SSH de votre réseau."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنسترم يستخدم الشبكة المحلية للاتصال بخواديم SSH على شبكتك."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ইনস্টর্ম আপনার নেটওয়ার্কের SSH সার্ভারের সাথে সংযোগ স্থাপনের জন্য স্থানীয় নেটওয়ার্ক ব্যবহার করে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm utilitza la xarxa local per connectar-se a servidors SSH a la seva xarxa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm 使用本地网络连接到您的网络上的 SSH 服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm 使用本地網絡連接到您的網絡上的 SSH 服務器。"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm koristi lokalnu mrežu kako bi se povezala s SSH serverima na mreži."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm používá místní síť k připojení k serverům SSH na vaší síti."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm bruger det lokale netværk til at forbinde sig til SSH-servere på dit netværk."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm gebruikt het lokale netwerk om verbinding te maken met SSH-servers op uw netwerk."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm uses the local network to connect to SSH servers on your network."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm uses the local network to connect to SSH servers on your network."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm uses the local network to connect to SSH servers on your network."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm käyttää paikallista verkkoa yhdistääksesi verkossa oleviin SSH-palvelimiin."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm utilise le réseau local pour se connecter aux serveurs SSH de votre réseau."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm verwendet das lokale Netzwerk, um mit SSH-Server auf Ihrem Netzwerk zu verbinden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Insterm χρησιμοποιεί το τοπικό δίκτυο για να συνδεθεί με τους διακομιστές SSH στο δίκτυό σας."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm તમારા વેબસાઇટમાં SSH સેવાઓ સાથે સંકળાયેલા એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ પર એક વેબસાઇટ"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm משתמשת ברשת המקומית כדי להתחבר לשרתים SSH ברשת שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm अपने नेटवर्क पर SSH सर्वर से कनेक्ट करने के लिए स्थानीय नेटवर्क का उपयोग करता है।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Insterm a helyi hálózatot használja az SSH szerverekhez való csatlakozáshoz a hálózaton."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm menggunakan jaringan lokal untuk menghubungkan ke server SSH di jaringan Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm utilizza la rete locale per connettersi a server SSH sulla tua rete."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm ನಿಮ್ಮ ಆಧಾರ್ ನಲ್ಲಿ SSH Server ನಲ್ಲಿ ಸಂಪರ್ಕಿಸಿ Local Network ನ್ನು ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm은 네트워크에 있는 SSH 서버에 연결하기 위해 로컬 네트워크를 사용합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm menggunakan rangkaian tempatan untuk menyambung ke pelayan SSH di rangkaian anda."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm നിങ്ങളുടെ നെറ്റ്വർക്ക് SSH സെർബർക്ക് ബന്ധപ്പെടാൻ local network ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm आपल्या नेटवर्कवर SSH सर्वरला कनेक्ट करण्यासाठी स्थानीय नेटवर्क वापरतो."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm bruker det lokale nettverket for å koble til SSH-server på nettverket ditt."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ ଏହି ସତରେ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm korzysta z lokalnej sieci, aby połączyć się z serwerami SSH w sieci."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Insterm usa a rede local para se conectar a servidores SSH na sua rede."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Insterm usa a rede local para se conectar a servidores SSH na sua rede."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm ਆਪਣੇ ਸਾਈਟ 'ਤੇ SSH ਸਰਵਰ ਨਾਲ ਸੰਪਰਕ ਕਰਨ ਲਈ ਸਥਾਨ ਨੈੱਟਵਰਕ ਵਰਤਦਾ ਹੈ."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm utilizează rețeaua locală pentru a se conecta la servere SSH pe rețeaua dvs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm использует локальную сеть для подключения к серверам SSH в вашей сети."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm používa miestnu sieť na pripojenie k serverom SSH na vašej sieti."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm uporablja lokalno omrežje za povezavo z SSH strežniki v vaši omrežju."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm utiliza la red local para conectarse a servidores SSH en su red."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm utiliza la red local para conectarse a servidores SSH en su red."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm använder det lokala nätverket för att ansluta till SSH-servrar på ditt nätverk."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm உங்கள் வலைத்தளத்தில் SSH சேவையகங்களை இணைக்க உள்ளூர் நெட்வொர்க் பயன்படுத்துகிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీ నెట్వర్క్ పై SSH సర్వర్లకు అనుసంధానము చేయుటకు Insterm స్థానిక నెట్వర్క్ ను వుపయోగిస్తుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm ใช้เครือข่ายท้องถิ่นเพื่อเชื่อมต่อกับเซิร์ฟเวอร์ SSH บนเครือข่ายของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm, yerel ağınızı ağınızdaki SSH sunucularına bağlamak için kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm використовує локальну мережу для підключення до серверів SSH на вашій мережі."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm آپ کے نیٹ ورک پر SSH سرورز سے منسلک کرنے کے لئے مقامی نیٹ ورک کا استعمال کرتا ہے."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insterm sử dụng mạng lưới địa phương để kết nối với máy chủ SSH trên mạng của bạn."
+          }
+        }
+      }
+    },
+    "NSUserTrackingUsageDescription" : {
+      "comment" : "Privacy - Tracking Usage Description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it will be used to serve you personalized ads."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「許可」すると、あなたに最適化された広告が表示されます。"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous l’autorisez, le suivi permettra de vous présenter des annonces personnalisées."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا سمحت لها، فسوف تستخدم لخدمة إعلانات شخصية لك."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনি যদি এটিকে অনুমতি দেন, তাহলে এটি আপনাকে ব্যক্তিগত বিজ্ঞাপন প্রদান করতে ব্যবহার করা হবে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si ho permet, s'utilitzarà per servir-li anuncis personalitzats."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你允许,它将被用来为你提供个性化广告。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你允許,它將被用來為你提供個性化廣告。"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ako to dozvolite, koristi se za usluge personaliziranih oglasa."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud to dovolíte, bude použito k tomu, aby vám poskytly personalizované reklamy."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvis du tillader det, vil det blive brugt til at tjene dig til personlig annoncer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als u dat toestaat, wordt het gebruikt om u gepersonaliseerde advertenties te dienen."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it will be used to serve you personalised ads."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it will be used to serve you personalized ads."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow it, it will be used to serve you personalised ads."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jos sallit sen, sitä käytetään palvelemaan sinulle räätälöityjä mainoksia."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous l’autorisez, le suivi permettra de vous présenter des annonces personnalisées."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn Sie es zulassen, wird es verwendet, um Ihnen personalisierte Werbung zu dienen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν το επιτρέψετε, θα χρησιμοποιηθεί για να σας εξυπηρετήσει εξατομικευμένες διαφημίσεις."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "તમે આ રીતે ઉપયોગ કરી શકો છો, તે તમારા માટે personalized ads માટે ઉપયોગ કરી શકો છો."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם תיתן את זה, זה יהיה בשימוש כדי לשרת לך פרסומות מותאמות אישית."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यदि आप इसे अनुमति देते हैं, तो यह आपके लिए व्यक्तिगत विज्ञापनों की सेवा करने के लिए उपयोग किया जाएगा।"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha megengeded, akkor személyre szabott hirdetések szolgálására használják."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika Anda membiarkannya, akan digunakan untuk melayani Anda iklan yang disesuaikan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lo permetti, sarà utilizzato per servire gli annunci personalizzati."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನೀವು ಈ ಬಗ್ಗೆ ತಿಳಿದಿರುವುದರಿಂದ, ನೀವು ನಿಮ್ಮನ್ನು ಖರೀದಿಸಲು ಬಳಸಬಹುದು."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용하면, 그것은 당신에게 개인화 된 광고를 제공하는 데 사용됩니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika anda membenarkan, ia akan digunakan untuk berkhidmat anda iklan yang disesuaikan."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങൾക്ക് അനുവദിച്ചാൽ, അത് നിങ്ങൾക്ക് സ്വകാര്യ പ്രൊഫഷണൽ സേവനം ഉപയോഗിക്കും."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जर तुम्ही अनुमति देतो, तो तुम्हाला कसे व्यक्त केलेले विज्ञापन सेवा करण्यासाठी वापरले जाईल."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvis du tillater det, vil det bli brukt til å tjene deg personlig annonsering."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ ମୁଁ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli to pozwolić, będzie on używany do obsługi personalizowanych reklam."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você permitir, ele será usado para servir-lhe anúncios personalizados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você permitir, ele será usado para servir-lhe anúncios personalizados."
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਤੁਹਾਨੂੰ ਇਸ ਨੂੰ அனுமதிக்கிறீர்கள், ਇਸ ਨੂੰ ਤੁਹਾਡੇ ਲਈ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱਧ ਪ੍ਰਸਿੱ"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dacă permiteți, va fi folosit pentru a vă servi anunțuri personalizate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы это разрешите, то его будут использовать для обслуживания персонализированных объявлений."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak to dovolíte, bude použitý na poskytovanie personalizovaných reklám."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Če to dovolite, se bo uporabljal za vaše prilagojene oglase."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permitas, se utilizará para servirle anuncios personalizados."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo permitas, se utilizará para servirle anuncios personalizados."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du tillåter det, kommer det att användas för att tjäna dig personliga annonser."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நீங்கள் அனுமதித்தால், அது உங்களுக்கு தனிப்பட்ட விளம்பரங்களை சேவை செய்ய பயன்படுத்தப்படும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీరు అనుమతించినట్లయితే, ఇది మీకు వ్యక్తిగత ప్రకటనలను అందించుటకు వుపయోగించబడుతుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากคุณอนุญาตให้มันจะถูกใช้เพื่อให้บริการโฆษณาที่กําหนดเอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eğer izin verirseniz, size kişiselleştirilmiş reklamlar sunmak için kullanılacaktır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ви дозволите, він буде використовуватися для обслуговування персоналізованих оголошень."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر آپ اس کی اجازت دیتے ہیں تو، یہ آپ کو ذاتی اشتہارات کی خدمت کرنے کے لئے استعمال کیا جائے گا."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu bạn cho phép, nó sẽ được sử dụng để phục vụ bạn quảng cáo cá nhân."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -161,19 +161,44 @@ final class AdvertisingConsent: ObservableObject {
 
         // 同意状態は起動時に更新し、必要なフォームの完了まで広告の読み込みを待つ。
         // ATTの案内が必要な場合は、AdMobで設定したIDFAメッセージをUMPが表示する。
+        let parameters = RequestParameters()
+        #if DEBUG && targetEnvironment(simulator)
+        // 同意フォームの初回表示を、実際の現在地に依存せずシミュレータで確認する。
+        let testsEuropeanConsent = ProcessInfo.processInfo.arguments.contains("-test-european-ad-consent")
+        let consentLogger = Logger(subsystem: "dev.yumori.Insterm", category: "ConsentProbe")
+        if testsEuropeanConsent {
+            ConsentInformation.shared.reset()
+            let debug = DebugSettings()
+            debug.geography = .EEA
+            parameters.debugSettings = debug
+        }
+        #endif
         do {
-            try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters())
+            try await ConsentInformation.shared.requestConsentInfoUpdate(with: parameters)
+            #if DEBUG && targetEnvironment(simulator)
+            if testsEuropeanConsent {
+                let consent = ConsentInformation.shared
+                consentLogger.notice("Consent status: \(consent.consentStatus.rawValue, privacy: .public), form: \(consent.formStatus.rawValue, privacy: .public)")
+            }
+            #endif
             try await ConsentForm.loadAndPresentIfRequired(from: nil)
         } catch {
             // 取得に失敗しても、前回の状態で広告を出せるかはUMPが判断する。
+            #if DEBUG && targetEnvironment(simulator)
+            if testsEuropeanConsent {
+                consentLogger.error("\(error.localizedDescription, privacy: .public)")
+            }
+            #endif
             print("AdMob consent: \(error.localizedDescription)")
         }
         updateAdvertising()
     }
 
-    // 選択を変更して閉じたあと、広告を要求できるかと設定の入口が必要かを読み直す。
+    // 選択中は現在のバナーを取り除く。フォームを閉じたらUMPの最新状態で
+    // 配信可否を判断し、許可されている場合は新しい設定で広告を取り直す。
     func showPrivacyOptions() async throws {
         guard requiresPrivacyOptions else { return }
+        canDisplayAds = false
         defer { updateAdvertising() }
         try await ConsentForm.presentPrivacyOptionsForm(from: nil)
     }
