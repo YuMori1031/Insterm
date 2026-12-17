@@ -16,6 +16,14 @@ struct HostsView: View {
     @EnvironmentObject private var advertising: AdvertisingConsent
     // SwiftDataが反映したローカル更新とCloudKitからの変更を同じ一覧に表示する。
     @Query(sort: \HostProfileModel.name) private var connections: [HostProfileModel]
+    @Query(sort: \HostFolderModel.name) private var folders: [HostFolderModel]
+    @State private var expandedFolders: Set<UUID> = []
+    @State private var editingFolder: HostFolderModel?
+    @State private var deletingFolder: HostFolderModel?
+    @State private var folderName = ""
+    @State private var showsFolderEditor = false
+    @State private var showsFolderDeletion = false
+    @State private var showsFolderError = false
     @State private var editingHost: HostProfileModel?
     @State private var isAddingHost = false
     @State private var connectingHostID: UUID?
@@ -185,10 +193,24 @@ struct HostsView: View {
                 }
                 .accessibilityIdentifier("hosts-quick-connect")
             }
-            ForEach(filteredConnections) { connection in
-                hostRow(connection)
+            if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                ForEach(folders) { folder in
+                    folderRow(folder)
+                }
+                // CloudKitが別の順番で変更を受信した場合も、所属先が見つからないホストを表示する。
+                let folderIDs = Set(folders.map(\.id))
+                ForEach(connections.filter { host in
+                    host.folderID.map { !folderIDs.contains($0) } ?? true
+                }) { host in
+                    hostRow(host)
+                }
+            } else {
+                // フォルダが閉じていても、検索結果から直接ホストへ接続できる。
+                ForEach(filteredConnections) { host in
+                    hostRow(host)
+                }
             }
-            if connections.isEmpty {
+            if connections.isEmpty && folders.isEmpty {
                 ContentUnavailableView {
                     Label("No Hosts", systemImage: "server.rack")
                 } actions: {
@@ -196,7 +218,7 @@ struct HostsView: View {
                         .accessibilityIdentifier("empty-add-host")
                 }
                 .listRowBackground(Color.clear)
-            } else if filteredConnections.isEmpty {
+            } else if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && filteredConnections.isEmpty {
                 ContentUnavailableView.search(text: searchText)
                     .listRowBackground(Color.clear)
             }
@@ -246,6 +268,7 @@ struct HostsView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button("New Folder", systemImage: "folder.badge.plus") { editFolder(nil) }
                     Button("Keychain", systemImage: "key") { openManagement(.privateKeys) }
                     Button("Known Hosts", systemImage: "touchid") { openManagement(.knownHosts) }
                     Button("Terminal Logs", systemImage: "doc.text") { openManagement(.terminalLogs) }
@@ -269,9 +292,75 @@ struct HostsView: View {
         } message: {
             Text("The host will also be removed from your synced devices.")
         }
+        .alert(editingFolder == nil ? LocalizedStringKey("New Folder") : LocalizedStringKey("Rename Folder"),
+               isPresented: $showsFolderEditor) {
+            TextField("Folder Name", text: $folderName)
+            Button("Save", action: saveFolder)
+                .disabled(folderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog("Delete Folder?", isPresented: $showsFolderDeletion, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                guard let folder = deletingFolder, folder.modelContext != nil, !folder.isDeleted else { return }
+                do { try folder.remove(from: context) }
+                catch { showsFolderError = true }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Hosts in this folder will return to the main list.")
+        }
+        .alert("Could Not Update Folders", isPresented: $showsFolderError) {
+            Button("OK", role: .cancel) {}
+        }
         .alert("Could Not Delete Host", isPresented: $showsDeletionError) {
             Button("OK", role: .cancel) {}
         }
+    }
+
+    private func folderRow(_ folder: HostFolderModel) -> some View {
+        DisclosureGroup(isExpanded: Binding(
+            get: { expandedFolders.contains(folder.id) },
+            set: { expanded in
+                if expanded { expandedFolders.insert(folder.id) }
+                else { expandedFolders.remove(folder.id) }
+            }
+        )) {
+            ForEach(connections.filter { $0.folderID == folder.id }) { host in
+                hostRow(host)
+            }
+        } label: {
+            Label(folder.name, systemImage: "folder")
+        }
+        .contextMenu {
+            Button("Rename", systemImage: "pencil") { editFolder(folder) }
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                deletingFolder = folder
+                showsFolderDeletion = true
+            }
+        }
+    }
+
+    private func editFolder(_ folder: HostFolderModel?) {
+        editingFolder = folder
+        folderName = folder?.name ?? ""
+        showsFolderEditor = true
+    }
+
+    private func saveFolder() {
+        let name = folderName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        if let folder = editingFolder {
+            guard folder.modelContext != nil, !folder.isDeleted else { return }
+            folder.name = name
+        } else {
+            context.insert(HostFolderModel(name: name))
+        }
+        saveFolderChanges()
+    }
+
+    private func saveFolderChanges() {
+        do { try HostPersistence.save(context) }
+        catch { showsFolderError = true }
     }
 
     private func hostRow(_ connection: HostProfileModel) -> some View {
@@ -325,6 +414,23 @@ struct HostsView: View {
                     startConnection(to: connection, opensFiles: true)
                 }
                 .accessibilityIdentifier("saved-host-open-sftp")
+            }
+            if !folders.isEmpty || connection.folderID != nil {
+                Menu("Move to Folder", systemImage: "folder") {
+                    Button("Main List", systemImage: "list.bullet") {
+                        connection.folderID = nil
+                        saveFolderChanges()
+                    }
+                    .disabled(connection.folderID == nil)
+                    ForEach(folders) { folder in
+                        Button(folder.name) {
+                            guard folder.modelContext != nil, !folder.isDeleted else { return }
+                            connection.folderID = folder.id
+                            saveFolderChanges()
+                        }
+                        .disabled(connection.folderID == folder.id)
+                    }
+                }
             }
             Button("Edit", systemImage: "pencil") { editingHost = connection }
             Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = connection }

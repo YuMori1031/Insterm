@@ -61,6 +61,8 @@ struct SSHConnectionEndpoint: Codable, Equatable {
 final class HostProfileModel {
     var id: UUID = UUID()
     var name: String = ""
+    // 未割り当ての既存ホストは一覧直下に表示する。端末間ではフォルダのUUIDで所属を照合する。
+    var folderID: UUID?
     var hostname: String = ""
     var port: Int = 22
     var username: String = ""
@@ -113,7 +115,31 @@ final class HostProfileModel {
     }
 }
 
+// ホストとは別のレコードにして、フォルダの名前変更や削除で接続情報を変更しない。
+@Model
+final class HostFolderModel {
+    var id: UUID = UUID()
+    var name: String = ""
+
+    init(name: String) {
+        self.name = name
+    }
+
+    func remove(from context: ModelContext) throws {
+        // 所属の解除とフォルダの削除を同じ保存で確定する。
+        let folderID = id
+        let members = try context.fetch(FetchDescriptor<HostProfileModel>(
+            predicate: #Predicate { $0.folderID == folderID }
+        ))
+        for host in members { host.folderID = nil }
+        context.delete(self)
+        try HostPersistence.save(context)
+    }
+}
+
 enum HostPersistence {
+    static let modelTypes: [any PersistentModel.Type] = [HostProfileModel.self, HostFolderModel.self]
+
     static let cloudContainerID = "iCloud.dev.yumori.Insterm"
 
     // 実運用はプライベートデータベースを明示する。プレビューとUIテストは別の一時ストアを使う。
@@ -127,7 +153,7 @@ enum HostPersistence {
             try initializeDevelopmentSchema(at: configuration.url)
         }
         #endif
-        return try ModelContainer(for: HostProfileModel.self, configurations: configuration)
+        return try ModelContainer(for: Schema(modelTypes), configurations: configuration)
     }
 
     #if DEBUG
@@ -139,7 +165,7 @@ enum HostPersistence {
     // 同じストアをCore DataとSwiftDataから同時に開かないよう、初期化後にCore Data側を閉じる。
     private static func initializeDevelopmentSchema(at url: URL) throws {
         try autoreleasepool {
-            guard let model = NSManagedObjectModel.makeManagedObjectModel(for: [HostProfileModel.self]) else {
+            guard let model = NSManagedObjectModel.makeManagedObjectModel(for: modelTypes) else {
                 throw SchemaInitializationError.invalidModel
             }
             let description = NSPersistentStoreDescription(url: url)

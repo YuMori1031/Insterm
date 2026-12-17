@@ -176,6 +176,46 @@ final class InstermUITests: XCTestCase {
         XCTAssertTrue(app.buttons["hosts-quick-connect"].isHittable)
     }
 
+    // フォルダへの移動と削除を画面から行い、ホストが一覧直下に戻ることを確認する。
+    @MainActor
+    func testDeletingHostFolderReturnsHostToMainList() {
+        let app = launchHome()
+        app.buttons["hosts-add"].tap()
+        fillHostForm(in: app, name: "Folder Test Host")
+        app.navigationBars["Add Host"].buttons["Save"].tap()
+
+        app.buttons["hosts-management"].tap()
+        app.buttons["New Folder"].tap()
+        let editor = app.alerts["New Folder"]
+        let name = editor.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Lab Folder")
+        editor.buttons["Save"].tap()
+
+        let host = app.buttons["saved-ssh-connection-row"].firstMatch
+        XCTAssertTrue(host.waitForExistence(timeout: 5))
+        host.press(forDuration: 0.8)
+        app.buttons["Move to Folder"].firstMatch.tap()
+        app.buttons["Lab Folder"].firstMatch.tap()
+
+        // フォルダを開くまでホストが一覧の直下に現れないことを確かめる。
+        let folder = app.staticTexts["Lab Folder"].firstMatch
+        XCTAssertTrue(folder.waitForExistence(timeout: 5))
+        XCTAssertFalse(host.exists)
+        folder.tap()
+        XCTAssertTrue(host.waitForExistence(timeout: 5))
+
+        folder.press(forDuration: 0.8)
+        app.buttons["Delete"].firstMatch.tap()
+        let confirmation = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        confirmation.tap()
+        XCTAssertTrue(host.waitForExistence(timeout: 5))
+        XCTAssertFalse(folder.exists)
+        XCTAssertTrue(host.label.contains("Folder Test Host"))
+    }
+
     // 保存したプロフィールを一覧から開き直し、編集か削除かを選べることを確認する。
     @MainActor
     func testSavedSSHConnectionCanBeCreatedEditedAndDeleted() {
