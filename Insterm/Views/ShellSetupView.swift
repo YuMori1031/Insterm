@@ -345,9 +345,14 @@ struct SSHSetupView: View {
                         Text("Telnet does not encrypt your connection.")
                     }
                 }
+                if !allowsSaving && connectionAttemptID == nil {
+                    // 接続操作もフォームの一部にして、入力欄の直後まで一緒にスクロールする。
+                    connectButton
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
             }
             // 戻る際に広告枠が再表示されても、フォームの上端をナビゲーションバーの下端に揃える。
-            // 接続ボタンはフォームの外に置いたままにして、下端の位置は補正の影響を受けない。
             .padding(.top, isEditingInCompactHeight ? 0 : formTopOffset)
             // 試行中の接続先と認証情報を保持する。キャンセルはフォーム外から操作できる。
             .disabled(connectionAttemptID != nil)
@@ -394,8 +399,6 @@ struct SSHSetupView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
-            } else if !allowsSaving {
-                connectButton
             }
         }
         .background {
@@ -512,12 +515,9 @@ struct SSHSetupView: View {
 
     var connectButton: some View {
         HStack {
-            Button { startConnection() } label: {
-                Text("Connect")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .accessibilityIdentifier("quick-connect-submit")
+            Button("Connect") { startConnection() }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("quick-connect-submit")
 
             if method == .ssh {
                 Menu {
@@ -530,11 +530,12 @@ struct SSHSetupView: View {
                         .labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44)
                 }
+                .buttonStyle(.borderless)
                 .accessibilityIdentifier("quick-connect-actions")
             }
         }
         .controlSize(.large)
-        .padding()
+        .frame(maxWidth: .infinity)
     }
 
     private func startConnection(opensFiles: Bool = false) {

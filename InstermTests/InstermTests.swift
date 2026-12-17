@@ -14,7 +14,67 @@ import UIKit
 
 @testable import Insterm
 
+// フォルダ追加前の永続化属性とエンティティ名を再現する。既存ストアの移行検証にだけ使う。
+private enum BeforeHostFolders {
+    @Model
+    final class HostProfileModel {
+        var id: UUID = UUID()
+        var name: String = ""
+        var hostname: String = ""
+        var port: Int = 22
+        var username: String = ""
+        var authenticationMethodName: String = SSHAuthenticationMethod.password.rawValue
+        var inputEncodingName: String = TerminalEncoding.utf8.rawValue
+        var outputEncodingName: String = TerminalEncoding.utf8.rawValue
+        // ホストごとの作業再開設定。既存の保存データや新規ホストでは既定で無効にする。
+        var usesTmux: Bool = false
+        // 既存ホストは未設定をオフとして扱い、ログ本体はCloudKitに保存しない。
+        var automaticallyRecordsLog: Bool?
+        var connectionMethodName: String = HostConnectionMethod.ssh.rawValue
+        var textSize: Double = 12
+        var foregroundRGB: Int = 0xFFFFFF
+        var backgroundRGB: Int = 0x000000
+        var platformName: String?
+        // 自動検出と明示的な指定を別々に保存する。再接続で利用者の選択を上書きしない。
+        var platformOverrideName: String?
+        init() {}
+    }
+}
+
 final class InstermTests: XCTestCase {
+
+    // フォルダだけを削除し、ホストの所属解除と接続設定の保持を保存し直したストアから確認する。
+    @MainActor
+    func testDeletingFolderKeepsHostsAtRoot() throws {
+        let container = try HostPersistence.makeContainer(inMemory: true)
+        let context = container.mainContext
+        let folder = HostFolderModel(name: "Home")
+        let otherFolder = HostFolderModel(name: "Work")
+        let endpoint = SSHConnectionEndpoint(hostname: "example.test", port: 2222,
+                                             username: "demo", authenticationMethod: .password)
+        let host = HostProfileModel(name: "Home server", endpoint: endpoint)
+        let otherHost = HostProfileModel(name: "Work server", endpoint: endpoint)
+        let hostID = host.id
+        host.folderID = folder.id
+        otherHost.folderID = otherFolder.id
+        host.textSize = 18
+        context.insert(folder)
+        context.insert(otherFolder)
+        context.insert(host)
+        context.insert(otherHost)
+        try HostPersistence.save(context)
+
+        try folder.remove(from: context)
+
+        let reader = ModelContext(container)
+        let hosts = try reader.fetch(FetchDescriptor<HostProfileModel>())
+        let restored = try XCTUnwrap(hosts.first { $0.id == hostID })
+        XCTAssertNil(restored.folderID)
+        XCTAssertEqual(restored.endpoint, endpoint)
+        XCTAssertEqual(restored.textSize, 18)
+        XCTAssertEqual(hosts.first { $0.id == otherHost.id }?.folderID, otherFolder.id)
+        XCTAssertEqual(try reader.fetch(FetchDescriptor<HostFolderModel>()).map(\.id), [otherFolder.id])
+    }
     // 旧形式で保存された鍵を一覧に表示し、指定ポートの鍵だけが次回の再確認対象になるか検証する。
     func testKnownHostsReadsLegacyEntriesAndRevokesOnlySelectedPort() throws {
         let suite = "InstermTests.KnownHosts.\(UUID().uuidString)"
@@ -156,20 +216,31 @@ final class InstermTests: XCTestCase {
 
         let recordID: UUID
         do {
-            let container = try ModelContainer(for: HostProfileModel.self, configurations: configuration)
-            let profile = HostProfileModel(name: "Test host", endpoint: endpoint)
-            container.mainContext.insert(profile)
-            // 同期された別の属性を上書きせず、変更した表示設定だけ保存する。
-            preferences.applyChanges(since: TerminalPreferences(), to: profile)
-            try HostPersistence.save(container.mainContext)
+            let oldContainer = try ModelContainer(for: BeforeHostFolders.HostProfileModel.self,
+                                                  configurations: configuration)
+            let profile = BeforeHostFolders.HostProfileModel()
+            profile.name = "Test host"
+            profile.hostname = endpoint.hostname
+            profile.port = endpoint.port
+            profile.username = endpoint.username
+            profile.authenticationMethodName = endpoint.authenticationMethod.rawValue
+            profile.connectionMethodName = endpoint.method.rawValue
+            profile.textSize = preferences.textSize
+            profile.foregroundRGB = preferences.foregroundRGB
+            profile.backgroundRGB = preferences.backgroundRGB
+            profile.inputEncodingName = preferences.inputEncodingName
+            profile.outputEncodingName = preferences.outputEncodingName
+            oldContainer.mainContext.insert(profile)
+            try oldContainer.mainContext.save()
             recordID = profile.id
         }
 
-        let reopened = try ModelContainer(for: HostProfileModel.self, configurations: configuration)
+        let reopened = try ModelContainer(for: Schema(HostPersistence.modelTypes), configurations: configuration)
         let profiles = try reopened.mainContext.fetch(FetchDescriptor<HostProfileModel>())
         XCTAssertEqual(profiles.count, 1)
         let profile = try XCTUnwrap(profiles.first)
         XCTAssertEqual(profile.id, recordID)
+        XCTAssertNil(profile.folderID)
         XCTAssertEqual(profile.name, "Test host")
         XCTAssertEqual(profile.endpoint, endpoint)
         let restored = TerminalPreferences(profile: profile)
