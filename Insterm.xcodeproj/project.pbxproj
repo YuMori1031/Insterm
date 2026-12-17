@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ACE068000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ACE068000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		D67F5212EF414862A287DEDB /* ConnectionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C442C274914E66BFD3763C /* ConnectionUITests.swift */; };
 		CF8F6D66D5FB4EA4B39A6826 /* TerminalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3893E84835C4472BB97CB852 /* TerminalTests.swift */; };
 		21460EFD924648978A539A7B /* TerminalTextRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C053D1727C67450BA45D5CBD /* TerminalTextRenderer.swift */; };
@@ -29,7 +30,7 @@
 		ACE066000000000000000004 /* TerminalLogModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE066000000000000000003 /* TerminalLogModel.swift */; };
 		20A3FB0C29369E59008E5FBB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20A3FB0B29369E59008E5FBB /* Assets.xcassets */; };
 		8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */; };
-		8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339442BDF7928000E58FD /* InfoPlist.strings */; };
+		8DB339462BDF7928000E58FD /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339442BDF7928000E58FD /* InfoPlist.xcstrings */; };
 		ACE034000000000000000002 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = ACE034000000000000000001 /* GoogleUserMessagingPlatform */; };
 		ACE042000000000000000001 /* ShellConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE042000000000000000002 /* ShellConnectionModel.swift */; };
 		ACE042000000000000000004 /* libssh2 in Frameworks */ = {isa = PBXBuildFile; productRef = ACE042000000000000000003 /* libssh2 */; };
@@ -94,6 +95,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		ACE068000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B2C442C274914E66BFD3763C /* ConnectionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionUITests.swift; sourceTree = "<group>"; };
 		3893E84835C4472BB97CB852 /* TerminalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTests.swift; sourceTree = "<group>"; };
 		C053D1727C67450BA45D5CBD /* TerminalTextRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTextRenderer.swift; sourceTree = "<group>"; };
@@ -118,9 +120,8 @@
 		20A3FB1029369E59008E5FBB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7044394E2D1D27C4007623F5 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		704439522D1D27FF007623F5 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		8DB339442BDF7928000E58FD /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		8DB339452BDF7928000E58FD /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		8DB339472BDF796C000E58FD /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		ACE042000000000000000002 /* ShellConnectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellConnectionModel.swift; sourceTree = "<group>"; };
 		ACE050000000000000000001 /* TerminalScreenModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalScreenModel.swift; sourceTree = "<group>"; };
 		ACE050000000000000000003 /* NativeTerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTerminalView.swift; sourceTree = "<group>"; };
@@ -248,7 +249,8 @@
 				20A3FB0B29369E59008E5FBB /* Assets.xcassets */,
 				ACE056000000000000000007 /* Insterm.entitlements */,
 				20A3FB1029369E59008E5FBB /* Info.plist */,
-				8DB339442BDF7928000E58FD /* InfoPlist.strings */,
+				8DB339442BDF7928000E58FD /* InfoPlist.xcstrings */,
+				ACE068000000000000000001 /* PrivacyInfo.xcprivacy */,
 				8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */,
 			);
 			path = Insterm;
@@ -414,9 +416,57 @@
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				ja,
-				Base,
-				en,
+				"Base",
+				"ar",
+				"bn",
+				"ca",
+				"cs",
+				"da",
+				"de",
+				"el",
+				"en",
+				"en-AU",
+				"en-CA",
+				"en-GB",
+				"es-ES",
+				"es-MX",
+				"fi",
+				"fr",
+				"fr-CA",
+				"gu",
+				"he",
+				"hi",
+				"hr",
+				"hu",
+				"id",
+				"it",
+				"ja",
+				"kn",
+				"ko",
+				"ml",
+				"mr",
+				"ms",
+				"nb",
+				"nl",
+				"or",
+				"pa",
+				"pl",
+				"pt-BR",
+				"pt-PT",
+				"ro",
+				"ru",
+				"sk",
+				"sl",
+				"sv",
+				"ta",
+				"te",
+				"th",
+				"tr",
+				"uk",
+				"ur",
+				"vi",
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 20A3FAF629369E56008E5FBB;
 			packageReferences = (
@@ -444,7 +494,8 @@
 			files = (
 				8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */,
 				20A3FB0C29369E59008E5FBB /* Assets.xcassets in Resources */,
-				8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */,
+				8DB339462BDF7928000E58FD /* InfoPlist.xcstrings in Resources */,
+				ACE068000000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -582,18 +633,6 @@
 			targetProxy = DB750A952AF2F60400F7E8E5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
-
-/* Begin PBXVariantGroup section */
-		8DB339442BDF7928000E58FD /* InfoPlist.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				8DB339452BDF7928000E58FD /* en */,
-				8DB339472BDF796C000E58FD /* ja */,
-			);
-			name = InfoPlist.strings;
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		20A3FB1129369E59008E5FBB /* Debug */ = {

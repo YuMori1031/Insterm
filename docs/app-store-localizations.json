@@ -1,0 +1,302 @@
+{
+  "ar-SA": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "إنسترم يسمح لك بالاتصال بالخواديم وأجهزة الشبكة من جهاز iPhone أو iPad الخاص بك.\n\nحفظ المضيفين للوصول إلى لمس واحد، أو استخدام Quick Connect لاتصال مرة واحدة.\n\nنقل الملفات مع SFTP والتبديل بين جلسات المحطات الطرفية المفتوحة.\n\nإنشاء أو استيراد مفاتيح SSH، وتعديل الطرفية، وحفظ أو تقاسم سجلات الطرفية.\n\nاستخدم SSH للاتصالات المشفرة. Telnet متاح للأجهزة القديمة ولا تشفر حركة المرور.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "bn-BD": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "ইনস্টর্ম আপনাকে আপনার আইফোন বা আইপ্যাড থেকে সার্ভার এবং নেটওয়ার্ক ডিভাইস সংযোগ করতে দেয়।\n\nএকবার চাপ দিয়ে ব্যবহারের জন্য হোস্ট সংরক্ষণ করুন, অথবা একবার সংযোগের জন্য দ্রুত সংযোগ ব্যবহার করুন।\n\nSFTP ব্যবহার করে ফাইল স্থানান্তর করুন এবং টার্মিনাল সেশনের মধ্যে পরিবর্তন করুন।\n\nSSH কী তৈরি অথবা ইম্পোর্ট করুন, টার্মিনাল স্বনির্বাচিত করুন, এবং টার্মিনাল লগ সংরক্ষণ অথবা শেয়ার করুন।\n\nএনক্রিপ্ট করা সংযোগের জন্য SSH ব্যবহার করো । টেলনেট পুরনো ডিভাইসের জন্য উপলব্ধ এবং ট্রাফিক এনক্রিপ্ট করে না । (Telnet)",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "ca": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm li permet connectar-se a servidors i dispositius de xarxa des del seu iPhone o iPad.\n\nSalvar hosts per a accés de una sola vegada o utilitzar Quick Connect per a una connexió de una sola vegada.\n\nTransferir arxius amb SFTP i canviar entre sessions de terminals obertes.\n\nCrear o importar les claus SSH, personalitzar el terminal i salvar o compartir els logs del terminal.\n\nUtilitza SSH per a connexions encriptades. Telnet està disponible per a dispositius més antics i no encreuja el trànsit.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "zh-Hans": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm 允许您从您的 iPhone 或 iPad 连接到服务器和网络设备。\n\n保存主机以单击访问,或者使用 Quick Connect 为一次连接。\n\n通过 SFTP 传输文件,并在开放式终端会议之间交换。\n\n创建或进口SSH键,自定义终端,并保存或共享终端日志。\n\n使用 SSH 用于加密连接. Telnet 可用于较旧的设备,并且不加密流量。",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "zh-Hant": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm 允許您從您的 iPhone 或 iPad 連接到服務器和網絡設備。\n\n保存主機以單擊訪問,或者使用 Quick Connect 為一次連接。\n\n通過 SFTP 傳輸文件,並在開放式終端會議之間交換。\n\n創建或進口SSH鍵,自定義終端,並保存或共享終端日誌。\n\n使用 SSH 用於加密連接. Telnet 可用於較舊的設備,並且不加密流量。",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "hr": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm vam omogućuje povezivanje sa serverima i mrežnim uređajima iz vašeg iPhonea ili iPad-a.\n\nShrani hostove za pristup jednim tipom ili koristite Quick Connect za jedinstvenu vezu.\n\nPrenos datoteka s SFTP-om i prebacivanje između otvorenih terminala.\n\nStvorite ili uvozite SSH ključeve, prilagodite terminal i sačuvajte ili dijelite logove terminala.\n\nKoristite SSH za šifrirane veze.Telnet je dostupan za starije uređaje i ne šifriraju promet.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "cs": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm vám umožňuje připojit se k serverům a síťovým zařízením z vašeho iPhone nebo iPad.\n\nUložte hosty pro jednotapový přístup, nebo použijte Quick Connect pro jednočasové připojení.\n\nPřenos souborů pomocí SFTP a přepínání mezi otevřenými terminálními sezeními.\n\nVytvořte nebo importujte klíče SSH, přizpůsobte terminál a uložte nebo sdílejte logy terminálu.\n\nPoužijte SSH pro šifrované připojení.Telnet je k dispozici pro starší zařízení a nekrytuje provoz.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "da": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm giver dig mulighed for at oprette forbindelse til servere og netværksenheder fra din iPhone eller iPad.\n\nSpare hosts til en enkelt adgang eller brug Quick Connect til en enkelt forbindelse.\n\nOverfør filer med SFTP og skift mellem åbne terminalsessioner.\n\nSkab eller import SSH-nøgler, tilpasse terminalerne og gem eller dele terminalloger.\n\nBrug SSH til krypterede forbindelser. Telnet er tilgængelig for ældre enheder og krypterer ikke trafik.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "nl-NL": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm maakt het mogelijk om verbinding te maken met servers en netwerkapparaten van uw iPhone of iPad.\n\nSpeel hosts voor eenmalig toegang, of gebruik Quick Connect voor eenmalige verbinding.\n\nOverdragen van bestanden met SFTP en schakelen tussen open terminalsessies.\n\nCreëer of import SSH-toets, aanpassen van de terminal en bewaar of deel de terminallogs.\n\nGebruik SSH voor gecodeerde verbindingen.Telnet is beschikbaar voor oudere apparaten en versleutelt geen verkeer.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "en-AU": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm lets you connect to servers and network devices from your iPhone or iPad.\n\nSave hosts for one-tap access, or use Quick Connect for a one-time connection.\n\nTransfer files with SFTP and switch between open terminal sessions.\n\nCreate or import SSH keys, customise the terminal, and save or share terminal logs.\n\nUse SSH for encrypted connections. Telnet is available for older devices and does not encrypt traffic.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "en-CA": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm lets you connect to servers and network devices from your iPhone or iPad.\n\nSave hosts for one-tap access, or use Quick Connect for a one-time connection.\n\nTransfer files with SFTP and switch between open terminal sessions.\n\nCreate or import SSH keys, customize the terminal, and save or share terminal logs.\n\nUse SSH for encrypted connections. Telnet is available for older devices and does not encrypt traffic.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "en-GB": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm lets you connect to servers and network devices from your iPhone or iPad.\n\nSave hosts for one-tap access, or use Quick Connect for a one-time connection.\n\nTransfer files with SFTP and switch between open terminal sessions.\n\nCreate or import SSH keys, customise the terminal, and save or share terminal logs.\n\nUse SSH for encrypted connections. Telnet is available for older devices and does not encrypt traffic.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "en-US": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm lets you connect to servers and network devices from your iPhone or iPad.\n\nSave hosts for one-tap access, or use Quick Connect for a one-time connection.\n\nTransfer files with SFTP and switch between open terminal sessions.\n\nCreate or import SSH keys, customize the terminal, and save or share terminal logs.\n\nUse SSH for encrypted connections. Telnet is available for older devices and does not encrypt traffic.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "fi": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm sallii sinut yhdistää palvelimiin ja verkko-laitteisiin iPhonestasi tai iPadin.\n\nTallenna hostit yhden askeleen pääsyyn tai käytä Quick Connectia yhden kerran yhteyden vuoksi.\n\nSiirrä tiedostoja SFTP:llä ja vaihda avoimen terminaalin istuntojen välillä.\n\nLuo tai tuoda SSH-tunnukset, mukauta terminaali ja tallenna tai jakaa terminaali-tiedostoja.\n\nKäytä SSH:tä salaamille yhteyksille.Telnet on käytettävissä vanhemmille laitteille ja ei salaa liikennettä.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "fr-FR": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm vous permet de vous connecter à des serveurs et à des équipements réseau depuis votre iPhone ou votre iPad.\n\nEnregistrez vos hôtes pour y accéder d’un toucher ou utilisez la connexion rapide pour un accès ponctuel.\n\nTransférez des fichiers via SFTP et passez d’une session de terminal ouverte à une autre.\n\nGénérez ou importez des clés SSH, personnalisez le terminal, puis enregistrez ou partagez ses journaux.\n\nUtilisez SSH pour les connexions chiffrées. Telnet est disponible pour les anciens équipements et ne chiffre pas le trafic.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "fr-CA": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm vous permet de vous connecter à des serveurs et à des équipements réseau depuis votre iPhone ou votre iPad.\n\nEnregistrez vos hôtes pour y accéder d’un toucher ou utilisez la connexion rapide pour un accès ponctuel.\n\nTransférez des fichiers via SFTP et passez d’une session de terminal ouverte à une autre.\n\nGénérez ou importez des clés SSH, personnalisez le terminal, puis enregistrez ou partagez ses journaux.\n\nUtilisez SSH pour les connexions chiffrées. Telnet est disponible pour les anciens équipements et ne chiffre pas le trafic.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "de-DE": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm ermöglicht Ihnen, mit Server und Netzwerkgeräten von Ihrem iPhone oder iPad verbinden zu können.\n\nSpeichern Sie Hosts für einen einstündigen Zugriff oder verwenden Sie Quick Connect für eine einstündige Verbindung.\n\nÜbertragen von Dateien mit SFTP und wechseln zwischen offenen Terminalsitzungen.\n\nErstellen oder importieren Sie SSH-Schlüssel, personalisieren Sie den Terminal und speichern oder teilen Sie Terminallogs.\n\nVerwenden Sie SSH für verschlüsselte Verbindungen. Telnet ist für ältere Geräte verfügbar und verschlüsselt keinen Verkehr.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "el": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Το Insterm σας επιτρέπει να συνδεθείτε με διακομιστές και συσκευές δικτύου από το iPhone ή το iPad σας.\n\nΑποθηκεύστε τους φιλοξενείς για πρόσβαση με ένα βήμα ή χρησιμοποιήστε το Quick Connect για μια σύνδεση με ένα βήμα.\n\nΜεταφορά αρχείων με SFTP και μετακίνηση μεταξύ ανοικτών συνεδριών τερματικού.\n\nΔημιουργήστε ή εισάγετε κλειδιά SSH, προσαρμόστε το τερματικό και αποθηκεύστε ή μοιραστείτε τα αρχεία τερματικού λογοτύπου.\n\nΧρησιμοποιήστε SSH για κρυπτογραφημένες συνδέσεις. το Telnet είναι διαθέσιμο για παλαιότερες συσκευές και δεν κρυπτογραφεί την κυκλοφορία.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "gu-IN": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm તમે તમારા iPhone અથવા iPadના સેવાઓ અને સાધનો સાથે સંકળાયેલા હોય છે.\n\nએક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક-પાંચમાં એક\n\nSFTP સાથે ફીચર અને Open Terminal Sessions વચ્ચે કૉંગ્રેસ\n\nSSH Key, Terminal Customization, અને Terminal Logs Save or Share માટે આયોજન કરો.\n\nઆ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરાંત, આ ઉપરા (Telnet)",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "he": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm מאפשר לך להתחבר לשרתים ומכשירים ברשת מ- iPhone או iPad שלך.\n\nשמור את האורחים עבור גישה חד פעמית, או להשתמש Quick Connect עבור חיבור חד פעמי.\n\nהעברת קבצים באמצעות SFTP והחלפת בין ישיבות טרמינל פתוחות.\n\nיצירת או ייבוא מפתחות SSH, התאמה אישית של המסוף, ושמור או לשתף את היומנים מסוף.\n\nשימוש ב- SSH עבור חיבורים מוצפנים.Telnet זמין למכשירים ישנים ואינו מצפין את התנועה.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "hi": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm आपको अपने iPhone या iPad से सर्वर और नेटवर्क उपकरणों से कनेक्ट करने की अनुमति देता है।\n\nएक-टॉप एक्सेस के लिए होस्ट्स को सहेजें, या एक-एक बार कनेक्शन के लिए Quick Connect का उपयोग करें।\n\nSFTP के साथ फ़ाइलों को स्थानांतरित करें और ओपन टर्मिनल सत्रों के बीच स्विच करें।\n\nSSH कुंजी बनाएं या आयात करें, टर्मिनल को अनुकूलित करें, और टर्मिनल लॉग को सहेजें या साझा करें।\n\nएन्क्रिप्टेड कनेक्शन के लिए SSH का उपयोग करें. Telnet पुराने उपकरणों के लिए उपलब्ध है और ट्रैफ़िक को एन्क्रिप्ट नहीं करता है.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "hu": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Az Insterm lehetővé teszi, hogy csatlakozzon a szerverekhez és hálózati eszközökhöz az iPhone vagy iPad készülékéről.\n\nA tárhelyek mentése egy lépésben történő hozzáféréshez, vagy a Quick Connect használatával egy egyszerre történő kapcsolathoz.\n\nA fájlok átadása SFTP-vel és a nyitott terminál ülések között.\n\nHozzon létre vagy importáljon SSH kulcsokat, személyre szabja a terminálokat, és mentse vagy osztja meg a terminál naplókat.\n\nAz SSH használata titkosított kapcsolatokhoz.A Telnet idősebb eszközökön érhető el, és nem titkosítja a forgalomot.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "id": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm memungkinkan Anda untuk menghubungkan ke server dan perangkat jaringan dari iPhone atau iPad Anda.\n\nSimpan host untuk akses satu langkah, atau gunakan Quick Connect untuk koneksi satu kali.\n\nTransfer file dengan SFTP dan beralih antara sesi terminal terbuka.\n\nMencipta atau mengimpor kunci SSH, menyesuaikan terminal, dan menyimpan atau berbagi log terminal.\n\nGunakan SSH untuk koneksi terenkripsi.Telnet tersedia untuk perangkat yang lebih tua dan tidak mengenkripsi lalu lintas.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "it": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm ti consente di connetterti a server e dispositivi di rete dal tuo iPhone o iPad.\n\nSalva gli host per un accesso a un passo o utilizza Quick Connect per una connessione a un tempo.\n\nTrasferire i file con SFTP e scorrere tra le sessioni terminali aperte.\n\nCreare o importare le chiavi SSH, personalizzare il terminal e salvare o condividere i log del terminal.\n\nUtilizzare SSH per le connessioni crittografate.Telnet è disponibile per dispositivi più vecchi e non crittografano il traffico.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "ja": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Instermは、iPhoneやiPadからサーバーやネットワーク機器に接続できるアプリです。\n\nよく使うホストは保存してタップで接続。一度だけの接続にはクイック接続を使えます。\n\nSFTPでファイルを転送し、複数のターミナルセッションを切り替えられます。\n\nSSH鍵の作成と読み込み、ターミナルの表示設定、ログの保存と共有に対応しています。\n\n暗号化された接続にはSSHを使用できます。旧式の機器向けに用意されているTelnetの通信は暗号化されません。",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "kn-IN": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm ನೀವು ನಿಮ್ಮ iPhone ಅಥವಾ iPad ಗಳಲ್ಲಿ ನಿಮ್ಮ ಕ್ಯಾಮೆರಾ ಮತ್ತು ಕ್ಯಾಮೆರಾ ಗಳನ್ನು ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತದೆ.\n\nSubscribe to: ಈ ಪುಟವನ್ನು ಟ್ವಿಟರ್ ನಲ್ಲಿ ಪ್ರಕಟಿಸಲಾಯಿತು.\n\nSubscribe to: SFTP ಮತ್ತು Open Terminal Sessions ನಲ್ಲಿ ಕ್ಯಾಮೆರಾಗಳನ್ನು ಕ್ಯಾಮೆರಾ ಮಾಡಬಹುದು.\n\n* SSH Key ಗಳನ್ನು ಅಳವಡಿಸಿ, Terminal ಗಳನ್ನು Customize, and save or share Terminal Logs.\n\nSSLC ಗಳನ್ನು ಬಳಸಿಕೊಂಡು, Telnet ಗಳನ್ನು ಸುತ್ತುವರಿ ಮತ್ತು ಸುತ್ತುವರಿಗಳನ್ನು ಸುತ್ತುವರಿಗೊಳಿಸಲು ಬಳಸಿಕೊಳ್ಳಬಹುದು.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "ko": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm은 iPhone 또는 iPad에서 서버 및 네트워크 장치에 연결할 수 있습니다.\n\n호스트를 한 번 접속을 위해 저장하거나 Quick Connect를 한 번 연결하기 위해 사용합니다.\n\nSFTP를 사용하여 파일을 전송하고 열려있는 터미널 세션 사이를 스위치합니다.\n\nSSH 키를 만들거나 가져오거나, 터미널을 사용자 정의하고, 터미널 로그를 저장하거나 공유합니다.\n\n암호화된 연결을 위한 SSH를 사용합니다.Telnet은 오래된 장치에서 사용할 수 있으며 트래픽을 암호화하지 않습니다.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "ms": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm membolehkan anda menyambung ke pelayan dan peranti rangkaian daripada iPhone atau iPad anda.\n\nSimpan host untuk akses satu langkah, atau gunakan Quick Connect untuk sambungan satu kali.\n\nMemindahkan fail dengan SFTP dan beralih antara sesi terminal terbuka.\n\nMencipta atau mengimport kunci SSH, menyesuaikan terminal, dan menyimpan atau berkongsi log terminal.\n\nGunakan SSH untuk sambungan yang disulitkan.Telnet boleh didapati untuk peranti yang lebih tua dan tidak menyulitkan trafik.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "ml-IN": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm നിങ്ങളുടെ iPhone അല്ലെങ്കിൽ iPad ൽ നിന്ന് സെർർബർകളും നെറ്റ്വർക്ക് ഉപകരണങ്ങളോടു ബന്ധപ്പെടാൻ നിങ്ങൾക്ക് അനുവദിക്കുന്നു.\n\nഒരു തവണക്ക് അക്കൗണ്ട് ലഭിക്കാൻ ഹോസ്റ്റുകൾ സംരക്ഷിക്കുക, അല്ലെങ്കിൽ ഒരു തവണക്ക് ഒരു ബന്ധം Quick Connect ഉപയോഗിക്കുക.\n\nSFTP ഉപയോഗിച്ച് ഫയലുകൾ വിതരണം, തുറന്ന ടൈപ്പ് സെൻസുകൾ തമ്മിൽ മാറ്റുക.\n\nSSH കളികൾ സൃഷ്ടിക്കുകയോ ഉൾപ്പെടുത്തുക, ടർമൽ നിർമ്മിക്കുക, ടർമൽ ഓർഡർ രേഖകൾ സൂക്ഷിക്കുകയോ പങ്കെടുക്കുക.\n\nSSL ഉപയോഗിക്കുക ക്രൂരമായി ബന്ധങ്ങൾക്ക്.Telnet പഴയ ഉപകരണങ്ങൾക്ക് ലഭ്യമാണ്, ട്രാഫിക് ക്രൂരമായി പ്രവർത്തിക്കുന്നില്ല.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "mr-IN": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm तुम्हाला आपल्या आईफोन किंवा आईपैडच्या सर्वर आणि नेटवर्क डिवाइसमध्ये कनेक्ट करा.\n\nएक-टॅप एक्सेससाठी होस्ट्स बचाव, किंवा एक-टॅप कनेक्शनसाठी Quick Connect वापरून.\n\nSFTP वर फ़ाइल स्थानांतरित करा आणि खुली टर्मिनल सत्रंंतर स्विच करा.\n\nSSH कुंजी तयार किंवा आयात, टर्मिनल अनुकूलित करा आणि टर्मिनल लॉग साझा करा किंवा साझा करा.\n\nटेलीनेट पुरावे उपकरणे उपलब्ध आहे आणि ट्रॅफ़िक कोन्क्रिप्ट नाही. (Telnet)",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "no": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm lar deg koble til servere og nettverksenheter fra iPhone eller iPad.\n\nSpare hoster for enstopp tilgang, eller bruk Quick Connect for en enstopp forbindelse.\n\nOverfør filer med SFTP og skift mellom åpne terminalsessjoner.\n\nSkap eller importere SSH-nøkler, tilpasse terminalene og lagre eller dele terminalloggene.\n\nBruk SSH for krypterte forbindelser. Telnet er tilgjengelig for eldre enheter og krypterer ikke trafikk.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "or-IN": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ ଏହି ଫାଲରେ\n\nକିନ୍ତୁ ସେ କହିଲେ yemiti huye 1st 1st.\n\nSFTP ରେ ଫିଟକ ଆକଳନ ଓ ଫିଟକ ଆକଳନ ଓ ଫିଟକ ଆକଳନ.\n\nSSH key create or import, terminal customize, and save or share terminal logs. SSH key create or import, terminal customize, and save or share terminal logs. SSH key create or import, terminal customize, and save or share terminal logs. SSH key create or import, terminal logs. SSH key create or import, terminal logs. SSH key create or import, terminal logs.\n\nSSH ରେ ସତରେ କେବେ ଦେଖିଛନ୍ତି. Telnet ରେ ସତରେ କେବେ ଦେଖିଛନ୍ତି. Telnet ରେ ସତରେ କେବେ ଦେଖିଛନ୍ତି. Telnet ରେ ସତରେ କେବେ ଦେଖିଛନ୍ତି. Telnet ରେ ସତରେ କେବେ ଦେଖିଛନ୍ତି. Telnet ରେ ସତରେ କେବେ ଦେଖିଛନ୍ତି. Telnet ରେ ସତରେ କେବେ ଦେଖିଛନ୍ତି. Telnet ରେ ସତରେ କେବେ ଦେଖିଛନ୍ତି. Telnet ରେ ସତରେ କେ",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "pl": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm pozwala na połączenie z serwerami i urządzeniami sieciowymi z iPhone'a lub iPada.\n\nZapisz hosty do jednego wejścia lub użyj Quick Connect do jednego połączenia.\n\nPrzekazywanie plików za pomocą SFTP i przełączanie między otwartymi sesjami terminali.\n\nTworzenie lub importowanie kluczy SSH, dostosowanie terminalu oraz zapisanie lub udostępnianie logów terminalu.\n\nUżyj SSH do szyfrowania połączeń. Telnet jest dostępny dla starszych urządzeń i nie szyfrowa ruchu.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "pt-BR": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "O Insterm permite que você se conecte a servidores e dispositivos de rede do seu iPhone ou iPad.\n\nSalve hosts para acesso de uma única pegada ou use Quick Connect para uma conexão de uma única vez.\n\nTransferir arquivos com SFTP e mudar entre sessões de terminal abertas.\n\nCrie ou importar chaves SSH, personalize o terminal e salve ou compartilhe logs do terminal.\n\nUse SSH para conexões criptografadas. Telnet está disponível para dispositivos mais antigos e não criptografará o tráfego.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "pt-PT": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "O Insterm permite que você se conecte a servidores e dispositivos de rede do seu iPhone ou iPad.\n\nSalve hosts para acesso de uma única pegada ou use Quick Connect para uma conexão de uma única vez.\n\nTransferir ficheiros com SFTP e mudar entre sessões de terminal abertas.\n\nCrie ou importar chaves SSH, personalize o terminal e salve ou compartilhe logs do terminal.\n\nUse SSH para conexões criptografadas. Telnet está disponível para dispositivos mais antigos e não criptografará o tráfego.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "pa-IN": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm ਤੁਹਾਨੂੰ ਆਪਣੇ iPhone ਜ iPad ਤੋਂ ਸਾਰਟਰ ਅਤੇ नेटवर्क डिवाइस ਨੂੰ ਸੰਪਰਕ ਕਰਨ ਲਈ ਯੋਗ ਕਰਦਾ ਹੈ.\n\nਇੱਕ ਟੈਪ-ਅੱਪ ਤੇ ਹਾਰਡਵੇਅਰ ਨੂੰ ਸਬੂਤ, ਜ ਇੱਕ ਇੱਕ ਵਾਰ ਸੰਪਰਕ ਲਈ Quick Connect ਵਰਤੋ.\n\nSFTP ਨਾਲ ਫਾਇਲ ਨੂੰ ਡਾਊਨਲੋਡ ਅਤੇ ਆਟੋਮੈਟਿਕ ਤਾਪਮਾਨ ਦੇ ਸਿਸਟਮ ਦੇ बीच ਚੈੱਕ ਕਰੋ.\n\nSSH ਕਲਾ ਬਣਾਉਣ ਜਾਂ ਆਯੋਜਿਤ ਕਰਨ, ਟੈਮਿਨਲ ਨੂੰ ਕਲਾ ਕਰਨ, ਅਤੇ ਟੈਮਿਨਲ ਲੋਗ ਨੂੰ ਸਲਾਹ ਜਾਂ ਕਲਾ ਕਰਨ.\n\nSSH ਨੂੰ ਛੁਪਾਓ ਸੰਪਰਕ ਲਈ ਵਰਤੋ. Telnet vector ਸੰਦ ਲਈ ਉਪਲੱਬਧ ਹੈ ਅਤੇ ਟੈਟੂ ਨੂੰ ਛੁਪਾਓ ਕਰਨ ਲਈ ਨਹੀਂ ਹੈ.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "ro": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm vă permite să vă conectați la servere și la dispozitive de rețea de pe iPhone sau iPad.\n\nSalvați host-urile pentru acces la un singur tip sau utilizați Quick Connect pentru o conexiune de o singură dată.\n\nTransferarea fișierelor cu SFTP și schimbarea între sesiunile terminale deschise.\n\nCreați sau importăți cheile SSH, personalizați terminalul și salvați sau împărtășiți log-urile terminalului.\n\nUtilizarea SSH pentru conexiunile criptate. Telnet este disponibil pentru dispozitivele mai vechi și nu criptă traficul.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "ru": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm позволяет подключиться к серверам и сетевым устройствам с вашего iPhone или iPad.\n\nСохраните хостера для одноразового доступа или используйте Quick Connect для одноразового подключения.\n\nПередача файлов с помощью SFTP и переключение между открытыми терминальными сессиями.\n\nСоздайте или импортируйте ключи SSH, настраивайте терминал и сохраните или делите записи терминала.\n\nИспользуйте SSH для шифрованных соединений. Telnet доступен для старых устройств и не шифрует трафик.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "sk": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm vám umožňuje pripojiť sa k serverom a sieťovým zariadeniam z vášho iPhone alebo iPad.\n\nUložiť hosty pre jednočasový prístup alebo použiť Quick Connect pre jednočasové pripojenie.\n\nPrenos súborov pomocou SFTP a prepínanie medzi otvorenými terminálovými reláciami.\n\nVytvorte alebo importujte kľúče SSH, prispôsobte terminál a uložíte alebo zdieľajte logy terminálu.\n\nPoužite SSH pre šifrované pripojenia. Telnet je k dispozícii pre staršie zariadenia a nekrytuje prevádzku.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "sl-SI": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm vam omogoča povezavo s strežniki in omrežno napravo iz vašega iPhone ali iPad.\n\nShrani gostje za enostavno dostop ali uporabite Quick Connect za enokratno povezavo.\n\nPrenos datotek s SFTP in preklop med odprtimi terminali.\n\nUstvarite ali uvozite ključe SSH, prilagodite terminal in shranite ali delite logove terminala.\n\nUporabite SSH za šifrirane povezave.Telnet je na voljo za starejše naprave in ne šifrirajo prometa.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "es-MX": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm le permite conectarse a servidores y dispositivos de red desde su iPhone o iPad.\n\nSalva los hosts para un acceso de una sola tapada o usa Quick Connect para una conexión de una sola vez.\n\nTransferir archivos con SFTP y cambiar entre sesiones de terminales abiertas.\n\nCrea o importa las claves SSH, personalize el terminal y almacenes o comparte los logs del terminal.\n\nUtilice SSH para conexiones cifradas. Telnet está disponible para dispositivos más antiguos y no cifra el tráfico.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "es-ES": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm le permite conectarse a servidores y dispositivos de red desde su iPhone o iPad.\n\nSalva los hosts para un acceso de una sola tapada o usa Quick Connect para una conexión de una sola vez.\n\nTransferir archivos con SFTP y cambiar entre sesiones de terminales abiertas.\n\nCrea o importa las claves SSH, personalize el terminal y almacenes o comparte los logs del terminal.\n\nUtilice SSH para conexiones cifradas. Telnet está disponible para dispositivos más antiguos y no cifra el tráfico.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "sv": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm låter dig ansluta till servrar och nätverksenheter från din iPhone eller iPad.\n\nSpara värdar för enstaka åtkomst, eller använda Quick Connect för en enstaka anslutning.\n\nÖverför filer med SFTP och växla mellan öppna terminalsessioner.\n\nSkapa eller importera SSH-nycklar, anpassa terminal och spara eller dela terminalloggar.\n\nAnvänd SSH för krypterade anslutningar. Telnet är tillgängligt för äldre enheter och krypterar inte trafiken.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "ta-IN": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm உங்களுடைய iPhone அல்லது iPad இல் இருந்து சேவையகங்கள் மற்றும் நெட்வொர்க் சாதனங்கள் இணைக்க அனுமதிக்கிறது.\n\nஹோஸ்டிங் சேமிக்க ஒரு முறை அணுகலாம், அல்லது Quick Connect ஐ ஒரு முறை இணைப்புக்கு பயன்படுத்தலாம்.\n\nSFTP மூலம் கோப்புகளை மாற்றவும், திறந்த இறுதி சந்திப்புகளில் மாற்றவும்.\n\nSSH Key Create or Import, Customize the terminal, and Save or Share terminal logs, இறுதித் தளத்தை தனிப்பயனாக்கவும் அல்லது சேமிக்கவும்.\n\nSSL பயன்படுத்தி குறியீடு இணைப்புகளுக்கு.Telnet பழைய சாதனங்களுக்கு கிடைக்கும் மற்றும் போக்குவரத்து குறியீடு இல்லை.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "te-IN": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "ఇన్స్టర్మ్ మీ iPhone లేదా iPad నుండి సర్వర్లు మరియు నెట్వర్క్ పరికరాలకు కనెక్ట్ చేయడానికి అనుమతిస్తుంది.\n\nఒక- టచ్ అనుసంధానము కొరకు హోస్ట్లను దాచుము, లేదా ఒకసారి అనుసంధానము కొరకు క్విక్ కనెక్ట్ ను వుపయోగించుము.\n\nSFTPతో ఫైళ్ళను బదిలీచేయుము మరియు తెరిచిన టెర్మినల్ సెషన్ల మధ్య మార్చుము. Name\n\nSSH కీలను సృష్టించుము లేదా దిగుమతిచేయుము, టెర్మినల్ ను మలచుకొనుము, మరియు టెర్మినల్ లాగ్స్ ను దాచుము లేదా పంచుకొనుము. Name\n\nఎన్క్రిప్టెడ్ అనుసంధానముల కొరకు SSH వుపయోగించుము. టెల్నెట్ పాత పరికరముల కొరకు అందుబాటులో వుంది మరియు ట్రాక్సీ ఎన్క్రిప్ట్ చేయదు. (Telnet)",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "th": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm ช่วยให้คุณเชื่อมต่อกับเซิร์ฟเวอร์และอุปกรณ์เครือข่ายจาก iPhone หรือ iPad ของคุณ\n\nเก็บโฮสต์สําหรับเข้าถึงแบบเดียวหรือใช้ Quick Connect สําหรับการเชื่อมต่อแบบเดียว\n\nการถ่ายโอนไฟล์ด้วย SFTP และเปลี่ยนระหว่างการประชุมแบบเปิด\n\nสร้างหรือนําเข้าคีย์ SSH, ปรับแต่งไดมินัลและบันทึกหรือแบ่งปันจดหมายไดมินัล\n\nใช้ SSH สําหรับการเชื่อมต่อที่เข้ารหัส Telnet มีสําหรับอุปกรณ์ที่เก่าและไม่เข้ารหัสการเข้าชม",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "tr": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm, iPhone veya iPad'inizden sunucular ve ağ cihazlarına bağlanmanıza olanak tanır.\n\nHost'ları tek tek giriş için kaydetmek veya tek giriş için Quick Connect'i kullanmak.\n\nDosyaları SFTP ile aktarın ve açık terminal oturumları arasında geçin.\n\nSSH anahtarları oluşturun veya ithal edin, terminal'i özelleştirin ve terminal günlükleri kaydetin veya paylaşın.\n\nŞifreli bağlantılar için SSH kullanın. Telnet eski cihazlar için mevcuttur ve trafiği şifrelemez.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "uk": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm дозволяє підключитися до серверів і мережевих пристроїв з вашого iPhone або iPad.\n\nЗберегти хостери для одноразового доступу або використовувати Quick Connect для одноразового підключення.\n\nПередача файлів за допомогою SFTP і перехід між відкритими терміновими сесіями.\n\nСтворіть або імпортуйте ключі SSH, налаштуйте термінал і збережіть або поділіться термінальними записами.\n\nTelnet доступний для старих пристроїв і не шифрує трафік.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "ur-PK": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm آپ کو آپ کے iPhone یا iPad سے سرور اور نیٹ ورک کے آلات سے منسلک کرنے کی اجازت دیتا ہے.\n\nایک ٹاپ تک رسائی کے لئے میزبان کو محفوظ کریں، یا ایک بار کنکشن کے لئے Quick Connect کا استعمال کریں.\n\nSFTP کے ساتھ فائلوں کو منتقل کریں اور کھلے ٹرمینل سیشنوں کے درمیان منتقل کریں.\n\nSSH کلیدوں کو پیدا یا درآمد کریں، ٹرمینل کو اپنی مرضی کے مطابق کریں، اور ٹرمینل لوگوں کو محفوظ یا اشتراک کریں.\n\nکوڈنگ کے لئے SSH کا استعمال کریں۔ Telnet پر پرانے آلات کے لئے دستیاب ہے اور ٹریفک کو کوڈنگ نہیں کرتا۔",
+    "keywords": "ssh,sftp,telnet,tmux"
+  },
+  "vi": {
+    "name": "Insterm",
+    "subtitle": "SSH · SFTP · Telnet",
+    "description": "Insterm cho phép bạn kết nối với máy chủ và thiết bị mạng từ iPhone hoặc iPad của bạn.\n\nLưu các host cho truy cập một lần, hoặc sử dụng Quick Connect cho kết nối một lần.\n\nChuyển tập tin với SFTP và chuyển đổi giữa các phiên cuối mở.\n\nTạo hoặc nhập các khóa SSH, tùy chỉnh terminal, và lưu hoặc chia sẻ log terminal.\n\nSử dụng SSH cho kết nối mã hóa.Telnet có sẵn cho các thiết bị cũ và không mã hóa lưu lượng truy cập.",
+    "keywords": "ssh,sftp,telnet,tmux"
+  }
+}
