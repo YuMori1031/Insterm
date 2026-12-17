@@ -20,19 +20,28 @@ final class InstermUITests: XCTestCase {
         let app = launchHome(simulatesSSH: true)
         func connect(_ name: String) {
             openSSHSetup(in: app)
-            for (field, value) in [(app.textFields["Host"], name), (app.textFields["Username"], "demo"),
-                                   (app.secureTextFields["Password"], "demo")] {
+            // 固定IDを優先し、IDのない入力欄は端末の日本語・英語どちらでも特定する。
+            let username = app.textFields.matching(NSPredicate(format: "label IN %@", ["Username", "ユーザ名"])).firstMatch
+            let password = app.secureTextFields.matching(NSPredicate(format: "label IN %@", ["Password", "パスワード"])).firstMatch
+            for (field, value) in [(app.textFields["connection-host-field"], name), (username, "demo"), (password, "demo")] {
                 XCTAssertTrue(field.waitForExistence(timeout: 5))
                 field.tap()
                 field.typeText(value + "\n")
             }
-            app.buttons["Connect"].tap()
+            app.buttons["quick-connect-submit"].tap()
             XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 8))
             XCTAssertTrue(app.textViews["native-terminal-output"].waitForExistence(timeout: 5))
-            // iOSの保存確認が出たときはタブや端末への入力が遮られるため閉じる。
-            let label = NSPredicate(format: "label IN %@", ["今はしない", "Not Now"])
-            let dismiss = app.buttons.matching(label).firstMatch
-            if dismiss.waitForExistence(timeout: 3) { dismiss.tap() }
+            // iOSのパスワード保存確認は画面遷移の後に遅れて出ることがある。
+            // ターミナルへ入力する前に、アプリとシステムの両方で確認を閉じる。
+            let label = NSPredicate(format: "label ==[c] %@ OR label == %@", "Not Now", "今はしない")
+            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            let dismissButtons = [app, springboard].map { $0.buttons.matching(label).firstMatch }
+            let prompt = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                dismissButtons.contains { $0.exists && $0.isHittable }
+            }, object: nil)
+            if XCTWaiter.wait(for: [prompt], timeout: 8) == .completed {
+                dismissButtons.first { $0.exists && $0.isHittable }?.tap()
+            }
         }
         // 表示の変化を後から確認できるよう、成功時も各スクリーンショットをテスト結果に残す。
         func capture(_ name: String) {
@@ -81,18 +90,68 @@ final class InstermUITests: XCTestCase {
         XCTAssertTrue((app.textViews["native-terminal-output"].value as? String)?.contains("build output") == true)
 
         // 選択中の1件を切断し、別の接続が画面に残ることを確認する。
+        app.buttons["terminal-settings"].tap()
         app.buttons["terminal-disconnect"].tap()
-        app.alerts["Disconnect from this host?"].buttons["Disconnect"].tap()
+        let disconnect = app.alerts.firstMatch.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Disconnect", "接続を終了"])
+        ).firstMatch
+        XCTAssertTrue(disconnect.waitForExistence(timeout: 5))
+        disconnect.tap()
         XCTAssertTrue(app.navigationBars["monitor.example"].waitForExistence(timeout: 5))
         capture("04-other-session-remains")
 
         app.navigationBars["monitor.example"].buttons.firstMatch.tap()
         app.buttons["hosts-add"].tap()
         // このテストでは設定への導線を確認する。tmuxサーバーへの再接続は別の検証で扱う。
-        let tmux = app.switches["Resume work with tmux"]
+        let tmux = app.switches.matching(
+            NSPredicate(format: "label IN %@", ["Resume work with tmux", "tmuxで作業を再開"])
+        ).firstMatch
         for _ in 0..<3 where !tmux.isHittable { app.collectionViews.firstMatch.swipeUp() }
         XCTAssertTrue(tmux.isHittable)
         capture("05-tmux-setting")
+    }
+
+    // 記録中にiPadの詳細列をログ一覧へ切り替えても、同じ端末に戻って記録を停止できる。
+    @MainActor
+    func testIPadOpensLogListWhileRecording() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        let app = launchHome(simulatesSSH: true)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        openSSHSetup(in: app)
+        for (field, value) in [(app.textFields["Host"], "log-navigation.example"),
+                               (app.textFields["Username"], "demo"),
+                               (app.secureTextFields["Password"], "demo")] {
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            field.tap()
+            field.typeText(value + "\n")
+        }
+        app.buttons["Connect"].tap()
+        let terminal = app.navigationBars["log-navigation.example"]
+        XCTAssertTrue(terminal.waitForExistence(timeout: 10))
+        let passwordPrompt = app.buttons.matching(NSPredicate(format: "label IN %@", ["今はしない", "Not Now"])).firstMatch
+        if passwordPrompt.waitForExistence(timeout: 3) { passwordPrompt.tap() }
+
+        terminal.buttons["Terminal Settings"].tap()
+        app.buttons["terminal-log"].tap()
+        app.buttons["Record from Now"].tap()
+        XCTAssertTrue(app.staticTexts["Recording Terminal Log"].exists || app.buttons["Stop Recording"].exists)
+
+        // 最初のタップでiPadのポップオーバーが閉じる場合も、同じ管理ボタンからログ一覧を開く。
+        let more = app.buttons["hosts-management"]
+        let logs = app.buttons["Terminal Logs"]
+        more.tap()
+        if !logs.waitForExistence(timeout: 2) { more.tap() }
+        XCTAssertTrue(logs.waitForExistence(timeout: 5))
+        logs.tap()
+        XCTAssertTrue(app.navigationBars["Terminal Logs"].waitForExistence(timeout: 8))
+
+        app.buttons["open-sessions"].tap()
+        app.buttons["log-navigation.example"].tap()
+        XCTAssertTrue(terminal.waitForExistence(timeout: 8))
+        terminal.buttons["Terminal Settings"].tap()
+        app.buttons["terminal-log"].tap()
+        XCTAssertTrue(app.buttons["Stop Recording"].waitForExistence(timeout: 5))
+        app.buttons["Stop Recording"].tap()
     }
 
     // ホストを登録していなくても、ホームから信頼記録の管理画面を開けることを確認する。
@@ -188,6 +247,7 @@ final class InstermUITests: XCTestCase {
         let list = app.navigationBars["Keychain"]
         XCTAssertTrue(list.waitForExistence(timeout: 5))
         list.buttons["Add Private Key"].tap()
+        app.buttons["Import Private Key"].tap()
         let editor = app.navigationBars["Add Private Key"]
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Choose Private Key"].exists)
@@ -272,12 +332,14 @@ final class InstermUITests: XCTestCase {
         let terminalTitle = app.navigationBars["One Tap"]
         XCTAssertTrue(terminalTitle.exists)
         // キャンセルでは接続を保ち、終了を選んだときだけホスト一覧へ戻る。
-        let disconnect = terminalTitle.buttons["terminal-disconnect"]
+        let disconnect = app.buttons["terminal-disconnect"]
+        terminalTitle.buttons["Terminal Settings"].tap()
         disconnect.tap()
         let confirmation = app.alerts["Disconnect from this host?"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
         confirmation.buttons["Cancel"].tap()
         XCTAssertTrue(terminalTitle.exists)
+        terminalTitle.buttons["Terminal Settings"].tap()
         disconnect.tap()
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
         confirmation.buttons["Disconnect"].tap()
@@ -459,7 +521,7 @@ final class InstermUITests: XCTestCase {
             XCTAssertFalse(app.buttons["Done"].exists)
         }
 
-        let header = app.staticTexts["Connection Details"]
+        let header = app.staticTexts["connection-details-heading"]
         XCTAssertTrue(header.isHittable)
         header.tap()
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
@@ -473,7 +535,7 @@ final class InstermUITests: XCTestCase {
 
         // 横向きでも見出しが表示されていれば、同じタップ操作で閉じられることを確かめる。
         // 画面が狭く見出しが隠れる場合は、フォーカス中の入力欄のすぐ上にあるラベルを使う。
-        if header.isHittable {
+        if header.isHittable && app.frame.contains(CGPoint(x: header.frame.midX, y: header.frame.midY)) {
             header.tap()
         } else {
             port.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0))
@@ -571,7 +633,7 @@ final class InstermUITests: XCTestCase {
     @MainActor
     func openSSHSetup(in app: XCUIApplication) {
         app.buttons["hosts-quick-connect"].tap()
-        XCTAssertTrue(app.navigationBars["Quick Connect"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["quick-connect-submit"].waitForExistence(timeout: 8))
     }
 
     func testLaunchPerformance() throws {

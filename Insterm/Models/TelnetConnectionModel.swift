@@ -92,11 +92,62 @@ struct TelnetNegotiationModel {
     }
 }
 
+// サーバーが接続直後に出す既知のプロンプトにだけ、ユーザー名とパスワードを一度ずつ返す。
+struct TelnetLoginModel {
+    private var username: String?
+    private let password: String
+    private let deadline = ContinuousClock.now + .seconds(30)
+    private var line: [UInt8] = []
+
+    init?(settings: SSHSetupModel) {
+        guard settings.method == .telnet, case .password(let password) = settings.authentication,
+              Self.canSubmit(username: settings.username, password: password) else { return nil }
+        self.username = settings.username.isEmpty ? nil : settings.username
+        self.password = password
+    }
+
+    static func canSubmit(username: String, password: String) -> Bool {
+        !password.isEmpty && [username, password].allSatisfy {
+            $0.rangeOfCharacter(from: .controlCharacters) == nil
+        }
+    }
+
+    // 受信境界では行を終わらせず、返答後は次のプロンプトを独立して照合する。
+    // 長いバナーを保持せず、見慣れないプロンプトや再認証は端末から手入力できるようにする。
+    mutating func receive(_ text: [UInt8]) -> (reply: [UInt8], finished: Bool) {
+        guard ContinuousClock.now < deadline else { return ([], true) }
+        for byte in text {
+            if byte == 10 || byte == 13 {
+                line.removeAll(keepingCapacity: true)
+            } else if line.count <= 256 {
+                line.append(byte)
+            }
+        }
+        guard line.count <= 256 else { return ([], false) }
+        let prompt = String(decoding: line, as: UTF8.self)
+            .trimmingCharacters(in: .whitespaces).lowercased()
+        let asksForUsername = prompt == "username:" || prompt == "user name:" || prompt == "login:"
+            || prompt.range(of: #"^[a-z0-9][a-z0-9.-]* login:$"#, options: .regularExpression) != nil
+        if asksForUsername {
+            guard let username else { return ([], true) }
+            self.username = nil
+            line.removeAll(keepingCapacity: true)
+            return (Array(username.utf8) + [13, 10], false)
+        }
+        if prompt == "password:" {
+            guard username == nil else { return ([], true) }
+            return (Array(password.utf8) + [13, 10], true)
+        }
+        return ([], false)
+    }
+}
+
 // SSHと同じ端末インターフェースを使い、Telnet固有の交渉は画面から隠す。
 @MainActor
 final class TelnetConnectionModel: SSHSession {
     private let connection: NWConnection
     private var negotiation = TelnetNegotiationModel()
+    private var login: TelnetLoginModel?
     private var output: AsyncThrowingStream<[UInt8], Error>.Continuation?
     private var readiness: AsyncThrowingStream<Void, Error>.Continuation?
 
@@ -109,6 +160,7 @@ final class TelnetConnectionModel: SSHSession {
             throw SSHSessionError.invalidPort
         }
         let session = TelnetConnectionModel(hostname: settings.hostname, port: port)
+        session.login = TelnetLoginModel(settings: settings)
         let (ready, continuation) = AsyncThrowingStream<Void, Error>.makeStream()
         session.readiness = continuation
         session.connection.stateUpdateHandler = { [weak session] state in
@@ -150,13 +202,23 @@ final class TelnetConnectionModel: SSHSession {
         return stream
     }
 
-    func send(_ bytes: ArraySlice<UInt8>) { write(negotiation.encode(bytes)) }
+    func send(_ bytes: ArraySlice<UInt8>) {
+        // 先に利用者が操作した場合は、自動入力と混ざらないように中止する。
+        login = nil
+        sendTerminalResponse(bytes)
+    }
+
+    // 端末状態の問い合わせへの応答は、利用者によるログイン操作とは別に送る。
+    func sendTerminalResponse(_ bytes: ArraySlice<UInt8>) {
+        write(negotiation.encode(bytes))
+    }
 
     func resize(columns: Int, rows: Int) { write(negotiation.resize(columns: columns, rows: rows)) }
 
     func disconnect() { finish() }
 
     private func finish(_ error: Error? = nil) {
+        login = nil
         readiness?.finish(throwing: error)
         readiness = nil
         output?.finish(throwing: error)
@@ -171,7 +233,13 @@ final class TelnetConnectionModel: SSHSession {
                 if let bytes {
                     let result = self.negotiation.receive(bytes)
                     self.write(result.reply)
-                    if !result.text.isEmpty { self.output?.yield(result.text) }
+                    if !result.text.isEmpty {
+                        if let response = self.login?.receive(result.text) {
+                            if response.finished { self.login = nil }
+                            self.write(self.negotiation.encode(response.reply[...]))
+                        }
+                        self.output?.yield(result.text)
+                    }
                 }
                 if complete || error != nil { self.finish(error) } else { self.receive() }
             }

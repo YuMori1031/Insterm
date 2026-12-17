@@ -19,12 +19,14 @@
 		135823D72B184DEC00C91BFA /* ShellSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135823D62B184DEC00C91BFA /* ShellSetupView.swift */; };
 		1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1362C8982B8E7DC60010CDA6 /* ContentModel.swift */; };
 		137A2F472B4C8819001BA0E4 /* TerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 137A2F462B4C8819001BA0E4 /* TerminalView.swift */; };
+		ACE066000000000000000006 /* TerminalLogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE066000000000000000005 /* TerminalLogsView.swift */; };
 		138032B12B9512B30014E9EA /* AppInfoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138032B02B9512B30014E9EA /* AppInfoModel.swift */; };
 		138032B32B9512FF0014E9EA /* AppInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138032B22B9512FF0014E9EA /* AppInfoView.swift */; };
 		1387E5392BCDC6ED00191CE0 /* AdmobBannerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1387E5382BCDC6ED00191CE0 /* AdmobBannerModel.swift */; };
 		1387E53B2BCDC76300191CE0 /* AdmobBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1387E53A2BCDC76300191CE0 /* AdmobBannerView.swift */; };
 		139E261C2BB214D80047C294 /* ShellSetupModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 139E261B2BB214D80047C294 /* ShellSetupModel.swift */; };
 		13B935AB2BC9DD0B009D2949 /* TerminalModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B935AA2BC9DD0B009D2949 /* TerminalModel.swift */; };
+		ACE066000000000000000004 /* TerminalLogModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE066000000000000000003 /* TerminalLogModel.swift */; };
 		20A3FB0C29369E59008E5FBB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 20A3FB0B29369E59008E5FBB /* Assets.xcassets */; };
 		8DB339432BDDBFAD000E58FD /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339422BDDBFAD000E58FD /* Localizable.xcstrings */; };
 		8DB339462BDF7928000E58FD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8DB339442BDF7928000E58FD /* InfoPlist.strings */; };
@@ -36,6 +38,7 @@
 		ACE050000000000000000004 /* NativeTerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE050000000000000000003 /* NativeTerminalView.swift */; };
 		ACE056000000000000000002 /* HostProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000001 /* HostProfileModel.swift */; };
 		ACE056000000000000000004 /* HostCredentialModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000003 /* HostCredentialModel.swift */; };
+		ACE066000000000000000002 /* SSHKeyModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE066000000000000000001 /* SSHKeyModel.swift */; };
 		ACE056000000000000000006 /* HostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000005 /* HostsView.swift */; };
 		ACE05600000000000000000A /* KnownHostModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE056000000000000000009 /* KnownHostModel.swift */; };
 		ACE05600000000000000000C /* KnownHostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE05600000000000000000B /* KnownHostsView.swift */; };
@@ -48,6 +51,8 @@
 		DB750A852AF2F59800F7E8E5 /* InstermTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A842AF2F59800F7E8E5 /* InstermTests.swift */; };
 		DB750A922AF2F60400F7E8E5 /* InstermUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A912AF2F60400F7E8E5 /* InstermUITests.swift */; };
 		DB750A942AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB750A932AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift */; };
+		ACE058000000000000000015 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = ACE058000000000000000014 /* Localizable.xcstrings */; };
+		ACE058000000000000000017 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = ACE058000000000000000018 /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -100,12 +105,14 @@
 		135823D62B184DEC00C91BFA /* ShellSetupView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShellSetupView.swift; sourceTree = "<group>"; };
 		1362C8982B8E7DC60010CDA6 /* ContentModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentModel.swift; sourceTree = "<group>"; };
 		137A2F462B4C8819001BA0E4 /* TerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalView.swift; sourceTree = "<group>"; };
+		ACE066000000000000000005 /* TerminalLogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalLogsView.swift; sourceTree = "<group>"; };
 		138032B02B9512B30014E9EA /* AppInfoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfoModel.swift; sourceTree = "<group>"; };
 		138032B22B9512FF0014E9EA /* AppInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfoView.swift; sourceTree = "<group>"; };
 		1387E5382BCDC6ED00191CE0 /* AdmobBannerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdmobBannerModel.swift; sourceTree = "<group>"; };
 		1387E53A2BCDC76300191CE0 /* AdmobBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdmobBannerView.swift; sourceTree = "<group>"; };
 		139E261B2BB214D80047C294 /* ShellSetupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellSetupModel.swift; sourceTree = "<group>"; };
 		13B935AA2BC9DD0B009D2949 /* TerminalModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalModel.swift; sourceTree = "<group>"; };
+		ACE066000000000000000003 /* TerminalLogModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalLogModel.swift; sourceTree = "<group>"; };
 		20A3FAFF29369E56008E5FBB /* Insterm.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Insterm.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		20A3FB0B29369E59008E5FBB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		20A3FB1029369E59008E5FBB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -119,6 +126,7 @@
 		ACE050000000000000000003 /* NativeTerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTerminalView.swift; sourceTree = "<group>"; };
 		ACE056000000000000000001 /* HostProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostProfileModel.swift; sourceTree = "<group>"; };
 		ACE056000000000000000003 /* HostCredentialModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostCredentialModel.swift; sourceTree = "<group>"; };
+		ACE066000000000000000001 /* SSHKeyModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHKeyModel.swift; sourceTree = "<group>"; };
 		ACE056000000000000000005 /* HostsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostsView.swift; sourceTree = "<group>"; };
 		ACE056000000000000000007 /* Insterm.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Insterm.entitlements; sourceTree = "<group>"; };
 		ACE056000000000000000009 /* KnownHostModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownHostModel.swift; sourceTree = "<group>"; };
@@ -134,6 +142,8 @@
 		DB750A8F2AF2F60400F7E8E5 /* InstermUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InstermUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB750A912AF2F60400F7E8E5 /* InstermUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstermUITests.swift; sourceTree = "<group>"; };
 		DB750A932AF2F60400F7E8E5 /* InstermUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstermUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		ACE058000000000000000014 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		ACE058000000000000000018 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -170,6 +180,7 @@
 			children = (
 				ACE056000000000000000001 /* HostProfileModel.swift */,
 				ACE056000000000000000003 /* HostCredentialModel.swift */,
+				ACE066000000000000000001 /* SSHKeyModel.swift */,
 				ACE056000000000000000009 /* KnownHostModel.swift */,
 				1362C8982B8E7DC60010CDA6 /* ContentModel.swift */,
 				138032B02B9512B30014E9EA /* AppInfoModel.swift */,
@@ -178,6 +189,7 @@
 				ACE062000000000000000002 /* TelnetConnectionModel.swift */,
 				ACE050000000000000000001 /* TerminalScreenModel.swift */,
 				13B935AA2BC9DD0B009D2949 /* TerminalModel.swift */,
+				ACE066000000000000000003 /* TerminalLogModel.swift */,
 				1387E5382BCDC6ED00191CE0 /* AdmobBannerModel.swift */,
 			);
 			path = Models;
@@ -193,6 +205,7 @@
 				138032B22B9512FF0014E9EA /* AppInfoView.swift */,
 				135823D62B184DEC00C91BFA /* ShellSetupView.swift */,
 				137A2F462B4C8819001BA0E4 /* TerminalView.swift */,
+				ACE066000000000000000005 /* TerminalLogsView.swift */,
 				ACE062000000000000000004 /* SFTPFilesView.swift */,
 				ACE050000000000000000003 /* NativeTerminalView.swift */,
 				C053D1727C67450BA45D5CBD /* TerminalTextRenderer.swift */,
@@ -256,6 +269,8 @@
 				ACE058000000000000000002 /* SSHActivityAttributes.swift */,
 				ACE058000000000000000003 /* InstermLiveActivity.swift */,
 				ACE058000000000000000013 /* Info.plist */,
+				ACE058000000000000000014 /* Localizable.xcstrings */,
+				ACE058000000000000000018 /* InfoPlist.xcstrings */,
 			);
 			path = InstermLiveActivity;
 			sourceTree = "<group>";
@@ -313,6 +328,7 @@
 			buildConfigurationList = ACE05800000000000000000C /* Build configuration list for PBXNativeTarget "InstermLiveActivity" */;
 			buildPhases = (
 				ACE05800000000000000000B /* Sources */,
+				ACE058000000000000000016 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -446,6 +462,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		ACE058000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ACE058000000000000000015 /* Localizable.xcstrings in Resources */,
+				ACE058000000000000000017 /* InfoPlist.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -482,6 +507,7 @@
 				138032B12B9512B30014E9EA /* AppInfoModel.swift in Sources */,
 				138032B32B9512FF0014E9EA /* AppInfoView.swift in Sources */,
 				137A2F472B4C8819001BA0E4 /* TerminalView.swift in Sources */,
+				ACE066000000000000000006 /* TerminalLogsView.swift in Sources */,
 				ACE062000000000000000003 /* SFTPFilesView.swift in Sources */,
 				ACE050000000000000000004 /* NativeTerminalView.swift in Sources */,
 				21460EFD924648978A539A7B /* TerminalTextRenderer.swift in Sources */,
@@ -489,10 +515,12 @@
 				3AFEB56C2DE04B29B3017386 /* TerminalPointerDragRecognizer.swift in Sources */,
 				ACE050000000000000000002 /* TerminalScreenModel.swift in Sources */,
 				13B935AB2BC9DD0B009D2949 /* TerminalModel.swift in Sources */,
+				ACE066000000000000000004 /* TerminalLogModel.swift in Sources */,
 				1362C8992B8E7DC60010CDA6 /* ContentModel.swift in Sources */,
 				DB750A642AF2E0E300F7E8E5 /* ContentView.swift in Sources */,
 				ACE056000000000000000002 /* HostProfileModel.swift in Sources */,
 				ACE056000000000000000004 /* HostCredentialModel.swift in Sources */,
+				ACE066000000000000000002 /* SSHKeyModel.swift in Sources */,
 				ACE05600000000000000000A /* KnownHostModel.swift in Sources */,
 				ACE056000000000000000006 /* HostsView.swift in Sources */,
 				8578B7677D6E4BA49670E6E5 /* PrivateKeysView.swift in Sources */,

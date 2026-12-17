@@ -7,6 +7,7 @@
 
 import UIKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 // UIKitの端末と読み取りタスクを画面遷移から分離する。切り替え後も同じ出力・カーソル位置を使う。
 @MainActor @Observable
@@ -29,6 +30,7 @@ final class OpenTerminalSession: Identifiable {
         preferences = host.map(TerminalPreferences.init(profile:)) ?? TerminalPreferences()
         surface = NativeTerminalSurface(connection: connection)
         surface.isRetainedSession = true
+        if host?.automaticallyRecordsLog == true { surface.log.start(title: title) }
         // 初回の受信データから、保存済みホストの文字コードと文字サイズを適用する。
         surface.applySettings(preferences.terminalSettings)
         surface.setTextSize(CGFloat(preferences.textSize))
@@ -60,11 +62,20 @@ struct SSHTerminalView: View {
     @State private var terminalTextSize = TerminalTextSize.standard
     @State private var settings = TerminalSettings()
     @State private var showsSettings = false
+    private enum SettingsAction { case disconnect, openFiles }
+    @State private var pendingSettingsAction: SettingsAction?
+    @State private var fileSession: SFTPFilesView.Session?
     @State private var confirmsDisconnect = false
     @State private var showsEncodingError = false
     @State private var ended = false
     @State private var endMessage = ""
     @State private var showsPreferencesError = false
+    @State private var standaloneLog = TerminalLogModel()
+    @State private var logDocument: TerminalLogDocument?
+    @State private var exportsLog = false
+    @State private var logError: String?
+
+    private var log: TerminalLogModel { retainedSession?.surface.log ?? standaloneLog }
 
     init(
         model: SSHTerminalModel,
@@ -98,23 +109,24 @@ struct SSHTerminalView: View {
         .toolbar {
             if isVisible {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Disconnect", systemImage: "rectangle.portrait.and.arrow.right") {
-                        confirmsDisconnect = true
-                    }
-                    .accessibilityIdentifier("terminal-disconnect")
-                }
-            }
-            if isVisible {
-                ToolbarItem(placement: .topBarTrailing) {
                     Button("Terminal Settings", systemImage: "gearshape") {
                         showsSettings = true
                     }
+                    .accessibilityIdentifier("terminal-settings")
                     .popover(isPresented: $showsSettings, arrowEdge: .top) {
                         settingsPanel
                             .presentationCompactAdaptation(.popover)
+                            .onDisappear(perform: performPendingSettingsAction)
                     }
                 }
             }
+        }
+        .sheet(item: $fileSession) { files in
+            NavigationStack { SFTPFilesView(session: files, disconnectOnDismiss: false) }
+        }
+        .onChange(of: isVisible) { _, visible in
+            // iPadでサイドバーから管理画面へ移る際、詳細列に設定ポップオーバーを残さない。
+            if !visible { showsSettings = false }
         }
         // 通常接続ではコールバックを設定せず、保存済み接続に限って次回の表示へ引き継ぐ。
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -133,11 +145,10 @@ struct SSHTerminalView: View {
         }
         .alert("Disconnect from this host?", isPresented: $confirmsDisconnect) {
             Button("Cancel", role: .cancel) {}
-            Button("Disconnect", role: .destructive) {
-                // iPadの詳細ペインは親が閉じる。プッシュ遷移は標準で戻り、既存の終了処理に任せる。
-                if let onDisconnect { onDisconnect() }
-                else { dismiss() }
+            if log.hasOutput && !log.isRecording {
+                Button("Save Log and Disconnect", action: saveLogAndDisconnect)
             }
+            Button("Disconnect", role: .destructive, action: disconnect)
         } message: {
             if model.connection is TelnetConnectionModel {
                 Text("The current Telnet session will end.")
@@ -145,6 +156,12 @@ struct SSHTerminalView: View {
                 Text("The current SSH session will end.")
             }
         }
+        .onChange(of: log.errorMessage, initial: true) { _, error in
+            if let error { logError = error }
+        }
+        .alert("Terminal Log Error", isPresented: Binding(get: { logError != nil }, set: { if !$0 { logError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(logError ?? "") }
         .alert("Could Not Save Terminal Settings", isPresented: $showsPreferencesError) {
             Button("OK", role: .cancel) {}
         }
@@ -165,7 +182,41 @@ struct SSHTerminalView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Terminal Settings").font(.headline)
-                // 設定を端末の向きやポップオーバーのサイズクラスに依存させず、先頭で切り替えられるようにする。
+                logAction("Disconnect", icon: "rectangle.portrait.and.arrow.right") {
+                    pendingSettingsAction = .disconnect
+                    showsSettings = false
+                }
+                .tint(.red)
+                .accessibilityIdentifier("terminal-disconnect")
+                Divider()
+                if fileTransferConnection != nil {
+                    Button("Open Files (SFTP)", systemImage: "folder") {
+                        pendingSettingsAction = .openFiles
+                        showsSettings = false
+                    }
+                    .accessibilityIdentifier("terminal-open-sftp")
+                }
+                // サイドバーにもメニューがあるので、ログの操作は設定パネル内で展開する。
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if log.isRecording {
+                            logAction("Stop Recording", icon: "stop.circle") { log.stop() }
+                        } else {
+                            logAction("Record from Now", icon: "record.circle") { log.start(title: model.title) }
+                                .disabled(ended || retainedSession?.endMessage != nil)
+                        }
+                        logAction(log.wasTruncated ? "Export Recent Log" : "Export Log",
+                                  icon: "square.and.arrow.up") { exportLog() }
+                            .disabled(!log.hasOutput)
+                    }
+                    .padding(.leading, 24)
+                } label: {
+                    Label(log.isRecording ? "Recording Terminal Log" : "Terminal Log",
+                          systemImage: log.isRecording ? "record.circle.fill" : "doc.text")
+                        .foregroundStyle(log.isRecording ? Color.red : Color.accentColor)
+                }
+                .accessibilityIdentifier("terminal-log")
+                Divider()
                 Toggle("Show Special Keys", isOn: $showsSpecialKeys)
                 Stepper(value: $terminalTextSize, in: TerminalTextSize.limits, step: 1) {
                     Text("Text Size: \(Int(terminalTextSize)) pt")
@@ -205,6 +256,37 @@ struct SSHTerminalView: View {
         }
         .accessibilityIdentifier("terminal-settings-panel")
         .frame(idealWidth: 290, idealHeight: 340)
+        .fileExporter(isPresented: $exportsLog, document: logDocument, contentType: .plainText,
+                      defaultFilename: "Insterm-session.txt") { result in
+            defer { logDocument = nil }
+            switch result {
+            case .success:
+                if let logDocument {
+                    // 保存先を選んでいる間も出力は届くため、書き出した時点と同じ内容を一覧に残す。
+                    do {
+                        try TerminalLogModel.saveLog(logDocument.contents, title: model.title)
+                    } catch {
+                        logError = error.localizedDescription
+                    }
+                }
+            case .failure(let error): logError = error.localizedDescription
+            }
+        }
+    }
+
+    private func logAction(_ title: LocalizedStringKey, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label {
+                Text(title)
+                    .multilineTextAlignment(.leading)
+            } icon: {
+                Image(systemName: icon)
+                    .frame(width: 24)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
     }
 
     // 色見本と任意色は同じ設定を更新する。変更は接続を維持したまま端末へ反映される。
@@ -275,7 +357,48 @@ struct SSHTerminalView: View {
     private var terminal: some View {
         NativeTerminalView(connection: model.connection, textSize: $terminalTextSize, settings: settings,
                            didEnd: handleEnd, didRejectInput: { showsEncodingError = true },
-                           showsSpecialKeys: showsSpecialKeys, isVisible: isVisible, retainedSurface: retainedSession?.surface)
+                           showsSpecialKeys: showsSpecialKeys, isVisible: isVisible, retainedSurface: retainedSession?.surface,
+                           sessionLog: log)
+    }
+
+    private var fileTransferConnection: SSHConnectionModel? {
+        guard isVisible, !ended, retainedSession?.endMessage == nil else { return nil }
+        return model.connection as? SSHConnectionModel
+    }
+
+    private func performPendingSettingsAction() {
+        guard let action = pendingSettingsAction else { return }
+        pendingSettingsAction = nil
+        guard isVisible else { return }
+        // ポップオーバーを閉じてから、確認やファイル画面を開く。
+        switch action {
+        case .disconnect:
+            confirmsDisconnect = true
+        case .openFiles:
+            guard let connection = fileTransferConnection else { return }
+            fileSession = SFTPFilesView.Session(name: model.title, connection: connection)
+        }
+    }
+
+    private func exportLog() {
+        logDocument = TerminalLogDocument(contents: log.snapshot)
+        exportsLog = true
+    }
+
+    private func saveLogAndDisconnect() {
+        do {
+            try TerminalLogModel.saveLog(log.snapshot, title: model.title)
+            disconnect()
+        } catch {
+            logError = error.localizedDescription
+        }
+    }
+
+    private func disconnect() {
+        log.stop()
+        // iPadの詳細ペインは親が閉じる。プッシュ遷移は標準のdismissで戻す。
+        if let onDisconnect { onDisconnect() }
+        else { dismiss() }
     }
 
     private func handleEnd(_ error: Error?) {
@@ -284,6 +407,22 @@ struct SSHTerminalView: View {
     }
 }
 
+
+private struct TerminalLogDocument: FileDocument {
+    static let readableContentTypes: [UTType] = [.plainText]
+    let contents: Data
+
+    init(contents: Data) { self.contents = contents }
+
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents else { throw CocoaError(.fileReadCorruptFile) }
+        contents = data
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: contents)
+    }
+}
 
 #if DEBUG
 // 両方のターミナルViewで使うプレビュー用の接続。実際のSSHサーバーには接続せず、入力をローカルで返す。

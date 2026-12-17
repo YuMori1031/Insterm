@@ -69,6 +69,8 @@ final class HostProfileModel {
     var outputEncodingName: String = TerminalEncoding.utf8.rawValue
     // ホストごとの作業再開設定。既存の保存データや新規ホストでは既定で無効にする。
     var usesTmux: Bool = false
+    // 既存ホストは未設定をオフとして扱い、ログ本体はCloudKitに保存しない。
+    var automaticallyRecordsLog: Bool?
     var connectionMethodName: String = HostConnectionMethod.ssh.rawValue
     var textSize: Double = 12
     var foregroundRGB: Int = 0xFFFFFF

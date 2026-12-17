@@ -17,8 +17,8 @@ struct InstermLiveActivity: Widget {
             HStack {
                 Image(systemName: "terminal")
                 VStack(alignment: .leading) {
-                    Text("Insterm")
-                    Text("\(context.state.count) SSH sessions")
+                    Text(verbatim: "Insterm")
+                    Text("\(context.state.count, specifier: "%lld") SSH sessions")
                     // staleはActivityKit側の期限切れ、needsVerificationはアプリ側の状態を示す。
                     if context.isStale || context.state.needsVerification {
                         Text("Connection status unverified").font(.caption).foregroundStyle(.secondary)
@@ -38,7 +38,7 @@ struct InstermLiveActivity: Widget {
                     if context.isStale || context.state.needsVerification {
                         Text("Connection status unverified")
                     } else {
-                        Text("\(context.state.count) SSH sessions")
+                        Text("\(context.state.count, specifier: "%lld") SSH sessions")
                     }
                 }
             } compactLeading: {

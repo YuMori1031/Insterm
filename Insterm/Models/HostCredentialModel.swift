@@ -44,10 +44,12 @@ enum HostCredentialModel {
     // 保存した接続先と一致する認証情報だけを取り出す。この端末にない場合は通信を始めない。
     @MainActor
     static func connectionCredentials(id: UUID, endpoint: SSHConnectionEndpoint, usesTmux: Bool = false) throws -> SSHSetupModel {
-        // Telnetのログイン情報は接続に自動送信しない。サーバーのプロンプトに利用者が入力する。
         if endpoint.method == .telnet {
-            return SSHSetupModel(hostname: endpoint.hostname, port: endpoint.port, username: "",
-                                 authentication: .password(""), method: .telnet)
+            // Telnetの自動入力は、同じ接続先に対してこの端末で保存された資格情報だけを使う。
+            let entry = try entry(id: id, endpoint: endpoint)
+            let password = entry?.syncs == false ? entry?.credential.password ?? "" : ""
+            return SSHSetupModel(hostname: endpoint.hostname, port: endpoint.port, username: endpoint.username,
+                                 authentication: .password(password), method: .telnet)
         }
         let credential = try read(id: id, endpoint: endpoint)
         let authentication: SSHSetupModel.Authentication
@@ -160,6 +162,8 @@ struct PrivateKeyModel: Codable {
     var summary: Summary
     var data: Data
     var passphrase: String
+    // 旧レコードは公開鍵を持たない。生成済みの鍵だけ公開鍵のコピーを提供する。
+    var publicKey: String? = nil
 
     private static let serviceQuery: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
