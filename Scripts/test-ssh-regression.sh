@@ -41,8 +41,7 @@ case ${1:-} in
         sftp=true
         required_test='InstermTests/testSFTPListsAndTransfersFiles()'
         test_description='SFTP integration test'
-        selection=(-only-testing:InstermTests/InstermTests/testSFTPListsAndTransfersFiles
-            -only-testing:InstermUITests/InstermUITests/testQuickConnectOpensSFTPFiles)
+        selection=(-only-testing:InstermTests/InstermTests/testSFTPListsAndTransfersFiles)
         execution_allowance=180
         export TEST_RUNNER_INSTERM_SFTP_TEST=1
         ;;
@@ -394,6 +393,11 @@ run_selected_tests || status=1
 # スクリプト経由ではxcodebuildの終了コードに加え、指定したSSHテストが実際に通ったことを確かめる。
 require_passed "$required_test" || status=1
 if "$sftp"; then
+    # 同じサーバーとビルドを使い、単体テストのホストアプリとUIテストの起動を分ける。
+    result_bundle="${result_bundle%.xcresult}-ui.xcresult"
+    test_description='SFTP quick connect UI test'
+    selection=(-only-testing:InstermUITests/InstermUITests/testQuickConnectOpensSFTPFiles)
+    run_selected_tests || status=1
     require_passed 'InstermUITests/testQuickConnectOpensSFTPFiles()' || status=1
 fi
 
