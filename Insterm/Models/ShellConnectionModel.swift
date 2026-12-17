@@ -236,10 +236,16 @@ final class SSHConnectionModel: SSHSession, @unchecked Sendable {
                                              password, UInt32(password.utf8.count), nil)
             }
         case .fileKey(let key, let passphrase):
-            try key.withUnsafeBytes { bytes in
+            let unlocked: (data: Data, passphrase: String)
+            do {
+                unlocked = try GeneratedSSHKeyProtection.open(key, passphrase: passphrase)
+            } catch {
+                throw SSHSessionError.fileKeyAuthenticationFailed
+            }
+            try unlocked.data.withUnsafeBytes { bytes in
                 try retry(session, until: authenticationDeadline, error: { _ in .fileKeyAuthenticationFailed }) {
                     libssh2_userauth_publickey_frommemory(session, credentials.username, credentials.username.utf8.count,
-                        nil, 0, bytes.bindMemory(to: CChar.self).baseAddress, bytes.count, passphrase)
+                        nil, 0, bytes.bindMemory(to: CChar.self).baseAddress, bytes.count, unlocked.passphrase)
                 }
             }
         }

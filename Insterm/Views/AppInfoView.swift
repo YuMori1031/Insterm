@@ -25,7 +25,7 @@ struct AppInfoView: View {
     var body: some View {
         VStack {
             HStack {
-                Image("Logo")
+                Image("LaunchLogo")
                     .resizable()
                     .scaledToFit()
                     .frame(height: 80)

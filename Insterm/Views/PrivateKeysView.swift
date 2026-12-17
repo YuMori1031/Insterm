@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 // ホスト登録とは別に鍵を管理する。同じ鍵を複数のホストから選べる。
@@ -19,6 +20,7 @@ struct PrivateKeysView: View {
     @State private var keys: [PrivateKeyModel.Summary] = []
     @State private var editingKey: PrivateKeyModel.Summary?
     @State private var isAddingKey = false
+    @State private var isGeneratingKey = false
     @State private var deletion: PrivateKeyModel.Summary?
     @State private var errorMessage: String?
     @State private var showsError = false
@@ -76,10 +78,14 @@ struct PrivateKeysView: View {
         .navigationTitle("Keychain")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            Button("Add Private Key", systemImage: "plus") { isAddingKey = true }
+            Menu("Add Private Key", systemImage: "plus") {
+                Button("Generate Key", systemImage: "key") { isGeneratingKey = true }
+                Button("Import Private Key", systemImage: "square.and.arrow.down") { isAddingKey = true }
+            }
         }
         .onAppear(perform: reload)
         .sheet(isPresented: $isAddingKey, onDismiss: reload) { PrivateKeyEditorView() }
+        .sheet(isPresented: $isGeneratingKey, onDismiss: reload) { PrivateKeyGeneratorView() }
         .sheet(item: $editingKey, onDismiss: reload) { key in PrivateKeyEditorView(existing: key) }
         .confirmationDialog("Delete This Private Key from the Keychain?", isPresented: Binding(
             get: { deletion != nil }, set: { if !$0 { deletion = nil } }
@@ -135,6 +141,7 @@ private struct PrivateKeyEditorView: View {
     @Environment(\.dismiss) private var dismiss
     var existing: PrivateKeyModel.Summary? = nil
     @State private var keyData: Data?
+    @State private var publicKey: String?
     @State private var name = ""
     @State private var passphrase = ""
     @State private var syncs = false
@@ -147,9 +154,14 @@ private struct PrivateKeyEditorView: View {
             Form {
                 TextField("Key Name", text: $name)
                 Button(keyData == nil ? "Choose Private Key" : "Change Private Key") { isImporting = true }
-                SecureField("Key Passphrase (Optional)", text: $passphrase)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
+                if let publicKey {
+                    Button("Copy Public Key", systemImage: "doc.on.doc") { UIPasteboard.general.string = publicKey }
+                } else {
+                    // 読み込んだ鍵の場合だけ、外部で設定された復号用パスフレーズを修正できる。
+                    SecureField("Key Passphrase (Optional)", text: $passphrase)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
                 if let errorMessage {
                     Text(errorMessage).foregroundStyle(.red)
                 }
@@ -183,6 +195,7 @@ private struct PrivateKeyEditorView: View {
                     }
                     name = key.summary.name
                     keyData = key.data
+                    publicKey = key.publicKey
                     passphrase = key.passphrase
                     syncs = key.summary.syncs == true
                     originalSyncScope = syncs
@@ -192,6 +205,7 @@ private struct PrivateKeyEditorView: View {
                 do {
                     let url = try result.get()
                     keyData = try OpenSSHClientKey.read(from: url)
+                    publicKey = nil
                     if name.isEmpty { name = url.lastPathComponent }
                     // 新しい鍵に以前のパスフレーズを誤って紐付けない。
                     passphrase = ""
@@ -207,12 +221,84 @@ private struct PrivateKeyEditorView: View {
         guard !name.isEmpty else { return }
         let summary = PrivateKeyModel.Summary(id: existing?.id ?? UUID(), name: name, syncs: syncs)
         do {
-            try PrivateKeyModel(summary: summary, data: keyData, passphrase: passphrase).save(replacing: originalSyncScope)
+            try PrivateKeyModel(summary: summary, data: keyData, passphrase: passphrase, publicKey: publicKey).save(replacing: originalSyncScope)
             dismiss()
         } catch { errorMessage = error.localizedDescription }
     }
 }
 
+// RSAの生成は時間がかかるためフォームの描画から分離する。結果には公開鍵の操作だけを出す。
+private struct PrivateKeyGeneratorView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var algorithm = SSHKeyAlgorithm.ed25519
+    @State private var passphrase = ""
+    @State private var syncs = false
+    @State private var isGenerating = false
+    @State private var publicKey: String?
+    @State private var errorMessage: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let publicKey {
+                    Button("Copy Public Key", systemImage: "doc.on.doc") { UIPasteboard.general.string = publicKey }
+                } else {
+                    TextField("Key Name", text: $name)
+                    Picker("Key Type", selection: $algorithm) {
+                        ForEach(SSHKeyAlgorithm.allCases) { type in Text(verbatim: type.rawValue).tag(type) }
+                    }
+                    SecureField("Key Passphrase (Optional)", text: $passphrase)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Toggle("Sync with iCloud Keychain", isOn: $syncs)
+                    if isGenerating { ProgressView() }
+                    if let errorMessage { Text(errorMessage).foregroundStyle(.red) }
+                }
+            }
+            .disabled(isGenerating)
+            .interactiveDismissDisabled(isGenerating)
+            .navigationTitle("Generate Key")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(publicKey == nil ? "Cancel" : "Done") { dismiss() }.disabled(isGenerating)
+                }
+                if publicKey == nil {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Generate", action: generate)
+                            .disabled(isGenerating || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                }
+            }
+        }
+    }
+
+    private func generate() {
+        let keyName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let type = algorithm
+        let sync = syncs
+        let password = passphrase
+        isGenerating = true
+        errorMessage = nil
+        Task {
+            defer { isGenerating = false }
+            do {
+                let generated = try await Task.detached(priority: .userInitiated) { try type.generate(passphrase: password) }.value
+                let summary = PrivateKeyModel.Summary(name: keyName, syncs: sync)
+                try PrivateKeyModel(summary: summary, data: generated.privateKey, passphrase: password,
+                                    publicKey: generated.publicKey).save()
+                passphrase = ""
+                publicKey = generated.publicKey
+            } catch { errorMessage = error.localizedDescription }
+        }
+    }
+}
+
 #Preview("キーチェーン（空）") {
     NavigationStack { PrivateKeysView() }
+}
+
+#Preview("SSH key generation") {
+    PrivateKeyGeneratorView()
 }

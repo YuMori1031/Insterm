@@ -8,7 +8,7 @@
 // ホームの1行分の表示データ。翻訳されるタイトルと遷移先の識別子を分ける。
 struct ContentModel {
     enum Destination: Hashable {
-        case savedConnections, quickConnect, privateKeys, knownHosts, about
+        case savedConnections, quickConnect, privateKeys, knownHosts, terminalLogs, about
     }
 
     var destination: Destination

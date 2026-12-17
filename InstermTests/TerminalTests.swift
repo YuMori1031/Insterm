@@ -11,6 +11,44 @@ import XCTest
 @testable import Insterm
 
 extension InstermTests {
+    @MainActor
+    func testTerminalLogRecordsOnlyOutputReceivedAfterStart() throws {
+        let log = TerminalLogModel()
+        // 受信チャンクをまたいだANSI制御列は、保存する本文から除去する。
+        log.append(Array("開始\u{1B}[3".utf8))
+        log.append(Array("1m\r\n".utf8))
+        log.start(title: "Regression")
+        let url = try XCTUnwrap(log.recordingURL, log.errorMessage ?? "")
+        defer {
+            log.stop()
+            try? FileManager.default.removeItem(at: url)
+        }
+
+        XCTAssertFalse(try TerminalLogModel.savedLogs().contains(url))
+        log.append(Array("記録中\n".utf8))
+        log.stop()
+        log.append(Array("停止後\n".utf8))
+
+        // 停止後の出力は履歴だけに残る。
+        XCTAssertTrue(try TerminalLogModel.savedLogs().contains(url))
+        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "記録中\n")
+        XCTAssertEqual(String(decoding: log.snapshot, as: UTF8.self), "開始\n記録中\n停止後\n")
+    }
+
+    @MainActor
+    func testExportedTerminalLogCopyIsListedWithTheSameContents() throws {
+        let log = TerminalLogModel()
+        log.append(Array("before export\n".utf8))
+        let exported = log.snapshot
+        // 保存先を選んでいる間に届いた出力は、書き出し済みのファイルや控えに混ぜない。
+        log.append(Array("after export\n".utf8))
+
+        let url = try TerminalLogModel.saveLog(exported, title: "Regression")
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertTrue(try TerminalLogModel.savedLogs().contains(url))
+        XCTAssertEqual(try Data(contentsOf: url), Data("before export\n".utf8))
+    }
+
     func testPrototypeTerminalDecodesFragmentedUTF8AndColorSequences() {
         var screen = TerminalScreenModel(columns: 8, rows: 2)
         let bytes = Array("\u{1B}[31m日A".utf8)
@@ -229,7 +267,7 @@ extension InstermTests {
         }
         let startOfKeys = session.sent.count
         // 物理Tabのキーコマンドがフォーカス移動より優先され、画面上のTabと同じバイトを送る。
-        let hardwareTab = try XCTUnwrap(inputField.keyCommands?.last { $0.input == "\t" })
+        let hardwareTab = try XCTUnwrap(inputField.keyCommands?.last { $0.input == "\t" && $0.modifierFlags.isEmpty })
         XCTAssertTrue(hardwareTab.wantsPriorityOverSystemBehavior)
         XCTAssertTrue(UIApplication.shared.sendAction(try XCTUnwrap(hardwareTab.action), to: inputField, from: hardwareTab, for: nil))
         try press("Tab")
@@ -244,6 +282,25 @@ extension InstermTests {
         try press("^S")
         try press("^Z")
         XCTAssertEqual(Array(session.sent.dropFirst(startOfKeys)), [0x09, 0x09, 0x7C, 0x03, 0x78, 0x1B, 0x62, 0x79, 0x1D, 0x13, 0x1A])
+
+        // 同じ移動キーを両方の入口から発火し、サーバーに同じシーケンスが届くことを確認する。
+        let specialKeyStart = session.sent.count
+        for (title, input, modifiers) in [
+            ("Home", UIKeyCommand.inputHome, UIKeyModifierFlags()),
+            ("PgDn", UIKeyCommand.inputPageDown, []),
+            ("F12", UIKeyCommand.f12, []),
+            ("⇧Tab", "\t", .shift)
+        ] {
+            try press(title)
+            let command = try XCTUnwrap(inputField.keyCommands?.last {
+                $0.input == input && $0.modifierFlags == modifiers
+            })
+            XCTAssertTrue(UIApplication.shared.sendAction(try XCTUnwrap(command.action), to: inputField, from: command, for: nil))
+        }
+        try press("Ins")
+        try press("Del")
+        XCTAssertEqual(Array(session.sent.dropFirst(specialKeyStart)),
+                       Array("\u{1B}[H\u{1B}[H\u{1B}[6~\u{1B}[6~\u{1B}[24~\u{1B}[24~\u{1B}[Z\u{1B}[Z\u{1B}[2~\u{1B}[3~".utf8))
 
         // 同じ接続の描画済みテキストと、変更後の送受信に新設定が反映される。
         var settings = TerminalSettings()

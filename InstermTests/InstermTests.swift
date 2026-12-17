@@ -216,6 +216,7 @@ final class InstermTests: XCTestCase {
         let username: String
         let key: Data
         let passphrase: String
+        let generatedKeys: [Data]
         let fingerprint: String
     }
 
@@ -398,10 +399,38 @@ final class InstermTests: XCTestCase {
         let transcript = String(decoding: output, as: UTF8.self)
         XCTAssertTrue(transcript.contains("PTY:31 101"), transcript)
         XCTAssertTrue(transcript.contains("INPUT:insterm-test-input"), transcript)
+
+        // アプリの生成鍵をそのまま本番と同じlibssh2に渡し、両方で認証できることを確認する。
+        if !requiresLegacy {
+            XCTAssertEqual(fixture.generatedKeys.count, SSHKeyAlgorithm.allCases.count)
+            for key in fixture.generatedKeys {
+                // 生成した秘密鍵を暗号化しても、接続時に復号して同じ公開鍵で認証できる。
+                let passphrase = "fixture-generated-key-passphrase"
+                let protectedKey = try GeneratedSSHKeyProtection.seal(key, passphrase: passphrase)
+                let configuration = SSHSetupModel(hostname: "127.0.0.1", port: fixture.port,
+                                                  username: fixture.username,
+                                                  authentication: .fileKey(protectedKey, passphrase: passphrase))
+                let generatedConnection = try await SSHConnectionModel.connect(configuration)
+                generatedConnection.disconnect()
+            }
+        }
     }
 }
 
 extension InstermTests {
+    // どちらの鍵も秘密部を暗号化し、正しいパスフレーズだけで既存の読み込み形式に戻せることを確認する。
+    func testGeneratedKeysCanBeProtectedWithAnOptionalPassphrase() throws {
+        let passphrase = "fixture-passphrase"
+        for algorithm in SSHKeyAlgorithm.allCases {
+            let pair = try algorithm.generate(passphrase: passphrase)
+            XCTAssertFalse(String(decoding: pair.privateKey, as: UTF8.self).contains("-----BEGIN"))
+            XCTAssertThrowsError(try GeneratedSSHKeyProtection.open(pair.privateKey, passphrase: "incorrect"))
+            let unlocked = try GeneratedSSHKeyProtection.open(pair.privateKey, passphrase: passphrase)
+            XCTAssertTrue(String(decoding: unlocked.data, as: UTF8.self).contains("PRIVATE KEY-----"))
+            XCTAssertTrue(unlocked.passphrase.isEmpty)
+        }
+    }
+
     // 方式情報を持たない旧KeychainレコードはSSHとして扱い、Telnet用には使わない。
     func testLegacyConnectionEndpointDefaultsToSSH() throws {
         let legacy = Data(#"{"hostname":"lab.example","port":22,"username":"admin","authenticationMethod":"password"}"#.utf8)
@@ -460,6 +489,81 @@ extension InstermTests {
         for try await bytes in stream { prompt += bytes }
         XCTAssertEqual(String(decoding: prompt, as: UTF8.self), "login:")
         await fulfillment(of: [negotiation], timeout: 5)
+    }
+
+    // 保存した資格情報を本番と同じ経路で読み、TCP上でプロンプトの順番と送信内容を照合する。
+    @MainActor
+    func testSavedTelnetCredentialsLogInOverLoopback() async throws {
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        let listener = try NWListener(using: parameters)
+        let listening = expectation(description: "Telnet login fixture ready")
+        listener.stateUpdateHandler = { state in
+            if case .ready = state { listening.fulfill() }
+        }
+        listener.newConnectionHandler = { client in
+            client.start(queue: .main)
+            client.send(content: Data("fixture log".utf8), completion: .contentProcessed { _ in
+                client.send(content: Data("in: ".utf8), completion: .contentProcessed { _ in })
+            })
+            let username = Data("fixture-user\r\n".utf8)
+            client.receive(minimumIncompleteLength: username.count, maximumLength: username.count) { bytes, _, _, _ in
+                XCTAssertEqual(bytes, username)
+                client.send(content: Data("\r\nPassword: ".utf8), completion: .contentProcessed { _ in })
+                let password = Data("fixture-password\r\n".utf8)
+                client.receive(minimumIncompleteLength: password.count, maximumLength: password.count) { bytes, _, _, _ in
+                    XCTAssertEqual(bytes, password)
+                    client.send(content: Data("\r\nfixture$ ".utf8), isComplete: true, completion: .contentProcessed { _ in
+                        client.cancel()
+                    })
+                }
+            }
+        }
+        listener.start(queue: .main)
+        defer { listener.cancel() }
+        await fulfillment(of: [listening], timeout: 5)
+
+        let port = try XCTUnwrap(listener.port)
+        let id = UUID()
+        let endpoint = SSHConnectionEndpoint(hostname: "127.0.0.1", port: Int(port.rawValue), username: "fixture-user",
+                                            authenticationMethod: .password, method: .telnet)
+        defer { try? HostCredentialModel.remove(id: id) }
+        try HostCredentialModel.save(HostCredential(endpoint: endpoint, password: "fixture-password"), id: id)
+        let credentials = try HostCredentialModel.connectionCredentials(id: id, endpoint: endpoint)
+        let telnet = try await TelnetConnectionModel.connect(credentials)
+        let timeout = Task { @MainActor in
+            do { try await Task.sleep(for: .seconds(5)) } catch { return }
+            telnet.disconnect()
+        }
+        defer { timeout.cancel(); telnet.disconnect() }
+        let stream = try await telnet.openShell(columns: 80, rows: 24)
+        var output: [UInt8] = []
+        for try await bytes in stream { output += bytes }
+        XCTAssertTrue(String(decoding: output, as: UTF8.self).contains("fixture$ "))
+    }
+
+    func testTelnetLoginDoesNotRepeatOrSendPasswordBeforeUsername() throws {
+        let settings = SSHSetupModel(hostname: "example.invalid", port: 23, username: "user",
+                                     authentication: .password("secret"), method: .telnet)
+        var login = try XCTUnwrap(TelnetLoginModel(settings: settings))
+        XCTAssertTrue(login.receive(Array("Welcome. Contact support about your password:".utf8)).reply.isEmpty)
+        XCTAssertEqual(login.receive(Array("\r\nUsername: ".utf8)).reply, Array("user\r\n".utf8))
+        let retry = login.receive(Array("login: ".utf8))
+        XCTAssertTrue(retry.reply.isEmpty)
+        XCTAssertTrue(retry.finished)
+
+        var unexpected = try XCTUnwrap(TelnetLoginModel(settings: settings))
+        let passwordFirst = unexpected.receive(Array("Password: ".utf8))
+        XCTAssertTrue(passwordFirst.reply.isEmpty)
+        XCTAssertTrue(passwordFirst.finished)
+
+        // パスワードだけを要求する機器向けに、ユーザー名が空の場合だけ最初のPasswordに応じる。
+        let passwordOnly = SSHSetupModel(hostname: "example.invalid", port: 23, username: "",
+                                         authentication: .password("secret"), method: .telnet)
+        var loginWithoutUsername = try XCTUnwrap(TelnetLoginModel(settings: passwordOnly))
+        let passwordReply = loginWithoutUsername.receive(Array("Password: ".utf8))
+        XCTAssertEqual(passwordReply.reply, Array("secret\r\n".utf8))
+        XCTAssertTrue(passwordReply.finished)
     }
 
     @MainActor

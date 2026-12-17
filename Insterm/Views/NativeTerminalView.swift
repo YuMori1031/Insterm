@@ -19,9 +19,11 @@ struct NativeTerminalView: UIViewRepresentable {
     var isVisible = true
     // セッションが所有する端末を再利用する。タブ切り替え後も受信処理とスクロール履歴が続く。
     var retainedSurface: NativeTerminalSurface?
+    var sessionLog: TerminalLogModel?
 
     func makeUIView(context: Context) -> NativeTerminalSurface {
         let view = retainedSurface ?? NativeTerminalSurface(connection: connection)
+        if let sessionLog { view.log = sessionLog }
         updateUIView(view, context: context)
         if retainedSurface == nil { view.start(didEnd: didEnd) }
         return view
@@ -32,8 +34,7 @@ struct NativeTerminalView: UIViewRepresentable {
         view.didRejectInput = didRejectInput
         view.setTextSize(textSize)
         view.setSpecialKeysVisible(showsSpecialKeys)
-        // 管理画面へ移ったとき、背後で維持している端末にキーボード入力を残さない。
-        if !isVisible { view.endEditing(true) }
+        view.setTerminalVisible(isVisible)
         view.onPinch = { scale in textSize = TerminalTextSize.clamped(textSize * scale) }
     }
 
@@ -46,13 +47,16 @@ struct NativeTerminalView: UIViewRepresentable {
 // 出力を選択できるテキストビューと、SSHに直接入力を送るUIKitのレスポンダーを組み合わせる。
 final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelegate, UIGestureRecognizerDelegate, UIEditMenuInteractionDelegate {
     var isRetainedSession = false
+    var log = TerminalLogModel()
     private let connection: any SSHSession
     private var screen = TerminalScreenModel(columns: 80, rows: 24)
     private var sessionTask: Task<Void, Never>?
     private var drawingTask: Task<Void, Never>?
     private var font = UIFont.monospacedSystemFont(ofSize: TerminalTextSize.standard, weight: .regular)
+    private var terminalIsVisible = true
     private var shellOpened = false
     private var initialFocusScheduled = false
+    private var inheritedKeyboardVisibility: Bool?
     private var keyboardDismissalHeight: NSLayoutConstraint?
     private var keyboardDismissalOffset: CGPoint?
     private var keyboardDismissalSnapshot: UIView?
@@ -140,9 +144,8 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         inputField.delegate = self
         inputField.onCommit = { [weak self] in self?.insertText($0) }
         inputField.onEmptyDelete = { [weak self] in self?.deleteBackward() }
-        inputField.onArrow = { [weak self] direction in self?.sendArrow(direction) }
-        inputField.onEscape = { [weak self] in self?.sendEscape() }
-        inputField.onTab = { [weak self] in self?.sendTab() }
+        inputField.onPaste = { [weak self] in self?.pasteInput() }
+        inputField.onSpecialKey = { [weak self] key in self?.sendSpecialKey(key) }
         inputField.hasTerminalSelection = { [weak self] in self?.pointerSelectionText != nil }
         inputField.onCopyTerminalSelection = { [weak self] in self?.copyPointerSelection() }
         inputField.onCompositionChange = { [weak self] in
@@ -205,7 +208,7 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         sessionTask = Task { @MainActor [weak self, connection] in
             await Task.yield()
             guard !Task.isCancelled, let dimensions = self.map({ ($0.screen.columns, $0.screen.rows) }) else { return }
-            defer { connection.disconnect() }
+            defer { self?.log.stop(); connection.disconnect() }
             do {
                 let stream = try await connection.openShell(columns: dimensions.0, rows: dimensions.1)
                 guard !Task.isCancelled else { return }
@@ -216,9 +219,17 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
                 }
                 for try await bytes in stream {
                     guard !Task.isCancelled, let self else { break }
-                    screen.feed(outputDecoder.decode(bytes))
+                    let decoded = outputDecoder.decode(bytes)
+                    log.append(decoded)
+                    screen.feed(decoded)
                     let responses = screen.takeResponses()
-                    if !responses.isEmpty { connection.send(responses[...]) }
+                    if !responses.isEmpty {
+                        if let telnet = connection as? TelnetConnectionModel {
+                            telnet.sendTerminalResponse(responses[...])
+                        } else {
+                            connection.send(responses[...])
+                        }
+                    }
                     scheduleDraw()
                 }
                 if !Task.isCancelled { didEnd(nil) }
@@ -230,6 +241,7 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
     }
 
     func stop() {
+        log.stop()
         sessionTask?.cancel()
         drawingTask?.cancel()
         sessionTask = nil
@@ -321,6 +333,18 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
     }
 
     // 設定はスクロールする特殊キーだけに適用し、右端の開閉ボタンとタップ領域を残す。
+    func setTerminalVisible(_ visible: Bool) {
+        guard terminalIsVisible != visible else { return }
+        terminalIsVisible = visible
+        guard !visible else { return }
+
+        // 詳細列を切り替えるSwiftUIの更新中に、キーボードのレイアウト変更を同期的に起こさない。
+        Task { @MainActor [weak self] in
+            guard let self, !terminalIsVisible else { return }
+            endEditing(true)
+        }
+    }
+
     func setSpecialKeysVisible(_ visible: Bool) {
         specialKeyScrollView?.isHidden = !visible
         keyboardToolbar?.backgroundColor = visible ? .secondarySystemBackground : .clear
@@ -436,8 +460,8 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
             return button
         }
 
-        addKey("Esc") { $0.sendEscape() }
-        addKey("Tab") { $0.sendTab() }
+        addKey("Esc") { $0.sendSpecialKey(.escape) }
+        addKey("Tab") { $0.sendSpecialKey(.tab) }
         controlButton = addKey("Ctrl") {
             $0.control.toggle()
             $0.updateModifierButtons()
@@ -452,11 +476,11 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         for (title, byte) in [("^C", "\u{03}"), ("^]", "\u{1D}"), ("^S", "\u{13}"), ("^Z", "\u{1A}")] {
             addKey(title) { $0.send(byte) }
         }
-        addKey("↑") { $0.sendArrow("A") }
-        addKey("↓") { $0.sendArrow("B") }
-        addKey("←") { $0.sendArrow("D") }
-        addKey("→") { $0.sendArrow("C") }
-        addKey(String(localized: "Paste")) { $0.pasteInput() }
+        for key in TerminalSpecialKey.arrows { addKey(key.title) { $0.sendSpecialKey(key) } }
+        // 追加の移動キーとFキーは、既存操作と同じ横スクロール列に並べる。
+        for key in TerminalSpecialKey.navigation + TerminalSpecialKey.functions {
+            addKey(key.title) { $0.sendSpecialKey(key) }
+        }
         return bar
     }
 
@@ -469,13 +493,8 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         }
     }
 
-    private func sendEscape() { send("\u{1B}") }
-
-    private func sendTab() { send("\t") }
-
-    // 全画面アプリがアプリケーションカーソルモードにした場合は、そのモードの矢印シーケンスを送る。
-    private func sendArrow(_ direction: String) {
-        send((screen.applicationCursorKeys ? "\u{1B}O" : "\u{1B}[") + direction)
+    private func sendSpecialKey(_ key: TerminalSpecialKey) {
+        send(key.sequence(applicationCursorMode: screen.applicationCursorKeys))
     }
 
     private func pasteInput() {
@@ -519,6 +538,16 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
         send("\r")
     }
 
+    var isSoftwareKeyboardVisible: Bool {
+        inputField.isFirstResponder && keyboardLayoutGuide.layoutFrame.height > safeAreaInsets.bottom
+    }
+
+    // 端末ごとに入力欄があるため、切り替え先がウインドウに入ってからフォーカスを渡す。
+    func inheritKeyboardVisibility(_ visible: Bool) {
+        inheritedKeyboardVisibility = visible
+        scheduleInitialFocus()
+    }
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
         if window == nil {
@@ -532,8 +561,12 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
     }
 
     private func scheduleInitialFocus() {
-        guard shellOpened, window != nil, !initialFocusScheduled else { return }
+        guard shellOpened, window != nil,
+              inheritedKeyboardVisibility != nil || !initialFocusScheduled else { return }
         initialFocusScheduled = true
+        let shouldFocus = inheritedKeyboardVisibility ?? true
+        inheritedKeyboardVisibility = nil
+        guard shouldFocus else { return }
 
         // シェルが先に開いてもナビゲーション遷移中は待ち、表示が確定してからターミナルに入力を渡す。
         // 外付けキーボード接続時を含め、ソフトウェアキーボードの表示判断はUIKitに任せる。
@@ -553,7 +586,7 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
     }
 
     private func focusInitialInput() {
-        guard shellOpened, window != nil else { return }
+        guard shellOpened, window != nil, terminalIsVisible else { return }
         focusTerminal()
     }
 
@@ -629,7 +662,7 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
             showsSelectionHandles = true
             selectWord(at: point)
         case .ended:
-            if pointerSelectionText != nil {
+            if pointerSelectionText != nil || UIPasteboard.general.hasStrings {
                 pointerMenu?.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: point))
             }
         case .cancelled:
@@ -750,11 +783,20 @@ final class NativeTerminalSurface: UIView, UITextFieldDelegate, UITextViewDelega
 
     func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration,
                              suggestedActions: [UIMenuElement]) -> UIMenu? {
-        guard pointerSelectionText != nil else { return nil }
-        let copy = UIAction(title: String(localized: "Copy"), image: UIImage(systemName: "doc.on.doc")) { [weak self] _ in
-            self?.copyPointerSelection()
+        var actions: [UIAction] = []
+        if pointerSelectionText != nil {
+            actions.append(UIAction(title: String(localized: "Copy"), image: UIImage(systemName: "doc.on.doc")) { [weak self] _ in
+                self?.copyPointerSelection()
+            })
         }
-        return UIMenu(children: [copy])
+        // ペーストボードの本文は、利用者がメニューから貼り付けを選ぶまで読み取らない。
+        if UIPasteboard.general.hasStrings {
+            actions.append(UIAction(title: String(localized: "Paste"), image: UIImage(systemName: "doc.on.clipboard")) { [weak self] _ in
+                self?.setPointerSelection(nil)
+                self?.pasteInput()
+            })
+        }
+        return actions.isEmpty ? nil : UIMenu(children: actions)
     }
 
     private func scheduleDraw() {

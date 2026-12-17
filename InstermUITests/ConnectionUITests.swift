@@ -19,7 +19,8 @@ extension InstermUITests {
         picker.tap()
         app.buttons["Telnet"].tap()
         XCTAssertEqual(app.textFields["Port"].value as? String, "23")
-        XCTAssertFalse(app.textFields["Username"].exists)
+        XCTAssertTrue(app.textFields["Username"].exists)
+        XCTAssertTrue(app.secureTextFields["Password"].exists)
         let host = app.textFields["Host"]
         host.tap()
         host.typeText("127.0.0.1\n")
@@ -63,12 +64,142 @@ extension InstermUITests {
         input.typeText("show status\n")
         // 入力のエコーと区別するため、交渉と改行を受理したサーバーだけが返す応答を照合する。
         expectOutput("Interface is up")
+        app.buttons["Terminal Settings"].tap()
         app.buttons["terminal-disconnect"].tap()
         app.alerts["Disconnect from this host?"].buttons["Disconnect"].tap()
         XCTAssertTrue(app.buttons["hosts-quick-connect"].waitForExistence(timeout: 8))
     }
 
+    // 入力した認証情報で確認画面を経由し、保存せずにログイン後の端末を開く。
+    @MainActor
+    func testTelnetQuickConnectLogsInWithCredentials() throws {
+        guard let portNumber = ProcessInfo.processInfo.environment["INSTERM_TELNET_UI_PORT"] else {
+            throw XCTSkip("Run Scripts/test-ssh-regression.sh with --telnet-quick-login.")
+        }
+        let app = launchHome()
+        openSSHSetup(in: app)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Connection Method")).firstMatch.tap()
+        app.buttons["Telnet"].tap()
+        let port = app.textFields["Port"]
+        port.tap()
+        port.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + portNumber)
+        for (field, value) in [(app.textFields["Host"], "127.0.0.1"), (app.textFields["Username"], "fixture-user"),
+                               (app.secureTextFields["Password"], "fixture-password")] {
+            if !field.isHittable { app.collectionViews.firstMatch.swipeUp() }
+            XCTAssertTrue(field.isHittable)
+            field.tap()
+            field.typeText(value + "\n")
+        }
+        app.buttons["Connect"].tap()
+        let alert = app.alerts["Connect Using Telnet?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Connect"].tap()
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", "Fixture shell ready"),
+                                               object: app.textViews["native-terminal-output"])
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+        app.terminate()
+    }
+
+    // 追加フォームから保存し、ホスト行を一度押すだけでサーバーのログイン後の出力が届くことを確かめる。
+    @MainActor
+    func testSavedTelnetHostLogsInWithOneTap() throws {
+        guard let portNumber = ProcessInfo.processInfo.environment["INSTERM_TELNET_UI_PORT"] else {
+            throw XCTSkip("Run Scripts/test-ssh-regression.sh with --telnet-login.")
+        }
+        let app = launchHome()
+        app.buttons["hosts-add"].tap()
+        let form = app.navigationBars["Add Host"]
+        XCTAssertTrue(form.waitForExistence(timeout: 5))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Connection Method")).firstMatch.tap()
+        app.buttons["Telnet"].tap()
+
+        let port = app.textFields["Port"]
+        port.tap()
+        port.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + portNumber)
+        for (field, value) in [(app.textFields["Host"], "127.0.0.1"), (app.textFields["Username"], "fixture-user"),
+                               (app.secureTextFields["Password"], "fixture-password")] {
+            if !field.isHittable { app.collectionViews.firstMatch.swipeUp() }
+            XCTAssertTrue(field.isHittable)
+            field.tap()
+            field.typeText(value + "\n")
+        }
+        let autoLogin = app.switches["Save Password and Log In Automatically"]
+        app.collectionViews.firstMatch.swipeUp()
+        XCTAssertTrue(autoLogin.isHittable)
+        autoLogin.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        if autoLogin.value as? String == "0" { autoLogin.tap() }
+        XCTAssertEqual(autoLogin.value as? String, "1")
+        form.buttons["Save"].tap()
+
+        // 保存シートの閉じるアニメーションが終わってから、背景のホスト行を押す。
+        let row = app.buttons["saved-ssh-connection-row"].firstMatch
+        // OSのパスワード保存提案が表示された場合は閉じ、Instermの保存だけを検証する。
+        let dismissLabel = NSPredicate(format: "label IN %@", ["今はしない", "Not Now"])
+        let appDismiss = app.buttons.matching(dismissLabel).firstMatch
+        let springboardDismiss = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            .buttons.matching(dismissLabel).firstMatch
+        if appDismiss.waitForExistence(timeout: 5) {
+            appDismiss.tap()
+        } else if !row.isHittable, springboardDismiss.waitForExistence(timeout: 5) {
+            springboardDismiss.tap()
+        }
+        let readyToTap = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: row)
+        guard XCTWaiter.wait(for: [readyToTap], timeout: 10) == .completed else {
+            XCTFail("Saved host row is not tappable. " + app.debugDescription)
+            return
+        }
+        XCTAssertFalse(form.exists, app.debugDescription)
+        row.tap()
+        let terminal = app.textViews["native-terminal-output"]
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", "Fixture shell ready"),
+                                               object: terminal)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+        XCTAssertFalse(app.alerts["Connect Using Telnet?"].exists)
+        app.buttons["Terminal Settings"].tap()
+        app.buttons["terminal-disconnect"].tap()
+        app.alerts["Disconnect from this host?"].buttons["Disconnect"].tap()
+    }
+
     // SFTPはSSHと同じホスト鍵確認を表示し、承認後は端末ではなくファイル一覧を開く。
+    @MainActor
+    func testTerminalOpensSFTPAndReturnsToSameShell() throws {
+        guard ProcessInfo.processInfo.environment["INSTERM_TERMINAL_SFTP_TEST"] == "1" else {
+            throw XCTSkip("Run Scripts/test-ssh-regression.sh with --terminal-sftp.")
+        }
+        let fixture = try XCTUnwrap(ProcessInfo.processInfo.environment["INSTERM_SSH_TEST_FIXTURE"])
+        let app = XCUIApplication()
+        XCUIDevice.shared.orientation = .portrait
+        app.launchArguments += ["-AppleLanguages", "(en)", "-skip-advertising-for-ui-tests", "-seed-native-terminal-simulator-fixture"]
+        app.launchEnvironment["INSTERM_SSH_TEST_FIXTURE"] = fixture
+        app.launch()
+        XCTAssertTrue(app.buttons["hosts-quick-connect"].waitForExistence(timeout: 15))
+        openSSHSetup(in: app)
+        app.buttons["quick-connect-submit"].tap()
+        let trust = app.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Trust and Connect", "信頼して接続"])).firstMatch
+        XCTAssertTrue(trust.waitForExistence(timeout: 15))
+        trust.tap()
+
+        let terminal = app.textViews["native-terminal-output"]
+        XCTAssertTrue(terminal.waitForExistence(timeout: 15))
+        let input = app.textFields["native-terminal-input"]
+        func expectOutput(_ value: String) {
+            let output = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", value), object: terminal)
+            XCTAssertEqual(XCTWaiter.wait(for: [output], timeout: 12), .completed)
+        }
+        input.tap()
+        input.typeText("before-sftp\n")
+        expectOutput("Input received: before-sftp")
+
+        app.buttons["terminal-settings"].tap()
+        app.buttons["terminal-open-sftp"].tap()
+        XCTAssertTrue(app.staticTexts["terminal-sftp-example.txt"].waitForExistence(timeout: 15))
+        app.buttons["sftp-close"].tap()
+        expectOutput("Input received: before-sftp")
+        input.tap()
+        input.typeText("after-sftp\n")
+        expectOutput("Input received: after-sftp")
+    }
+
     @MainActor
     func testQuickConnectOpensSFTPFiles() throws {
         guard ProcessInfo.processInfo.environment["INSTERM_SFTP_TEST"] == "1" else {
@@ -83,24 +214,24 @@ extension InstermUITests {
         XCTAssertTrue(app.buttons["hosts-quick-connect"].waitForExistence(timeout: 10))
         openSSHSetup(in: app)
 
-        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Connection Method")).firstMatch
+        let picker = app.buttons["connection-method"]
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
         picker.tap()
         XCTAssertFalse(app.buttons["SFTP"].exists)
         app.buttons["SSH"].tap()
         app.buttons["quick-connect-actions"].tap()
-        app.buttons["Open Files (SFTP)"].tap()
-        let trust = app.alerts.buttons["Trust and Connect"]
+        app.buttons["quick-connect-open-sftp"].tap()
+        let trust = app.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Trust and Connect", "信頼して接続"])).firstMatch
         XCTAssertTrue(trust.waitForExistence(timeout: 15))
         trust.tap()
         XCTAssertTrue(app.staticTexts["sftp-example.txt"].waitForExistence(timeout: 15))
         XCTAssertFalse(app.textViews["native-terminal-output"].exists)
-        XCTAssertTrue(app.buttons["Upload File"].exists)
+        XCTAssertTrue(app.buttons["sftp-upload"].exists)
 
         // フォルダへ移動して親に戻り、サーバー上のファイルを選ぶと保存先選択画面が直接開くことを確認する。
         app.staticTexts["sftp-folder"].tap()
-        XCTAssertTrue(app.buttons["Parent Folder"].waitForExistence(timeout: 8))
-        app.buttons["Parent Folder"].tap()
+        XCTAssertTrue(app.buttons["sftp-parent-folder"].waitForExistence(timeout: 8))
+        app.buttons["sftp-parent-folder"].tap()
         let file = app.staticTexts["sftp-example.txt"]
         XCTAssertTrue(file.waitForExistence(timeout: 8))
         file.tap()
@@ -111,21 +242,20 @@ extension InstermUITests {
         XCTAssertTrue(file.waitForExistence(timeout: 8))
 
         // 同じSFTP専用サーバーをSSHホストとして保存し、長押しからも対話シェルを要求せずに開く。
-        app.buttons["Disconnect"].tap()
+        app.buttons["sftp-close"].tap()
         let add = app.buttons["hosts-add"]
         XCTAssertTrue(add.waitForExistence(timeout: 8))
         add.tap()
-        let editor = app.navigationBars["Add Host"]
-        XCTAssertTrue(editor.waitForExistence(timeout: 8))
-        let displayName = app.textFields["Host Name"]
+        let displayName = app.textFields["host-display-name"]
+        XCTAssertTrue(displayName.waitForExistence(timeout: 8))
         displayName.tap()
         displayName.typeText("Saved SFTP fixture\n")
-        editor.buttons["Save"].tap()
+        app.buttons["host-save"].tap()
 
         let saved = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Saved SFTP fixture")).firstMatch
         XCTAssertTrue(saved.waitForExistence(timeout: 8))
         saved.press(forDuration: 0.8)
-        app.buttons["Open Files (SFTP)"].tap()
+        app.buttons["saved-host-open-sftp"].tap()
         XCTAssertTrue(app.navigationBars["Saved SFTP fixture"].waitForExistence(timeout: 12))
         XCTAssertTrue(app.staticTexts["sftp-example.txt"].waitForExistence(timeout: 12))
         XCTAssertFalse(app.textViews["native-terminal-output"].exists)
@@ -151,7 +281,7 @@ extension InstermUITests {
         let banner = app.staticTexts["Test banner"]
         XCTAssertTrue(banner.waitForExistence(timeout: 10))
         let setupTitle = app.navigationBars["Quick Connect"].staticTexts["Quick Connect"]
-        let serverHeading = app.staticTexts["Connection Details"]
+        let serverHeading = app.staticTexts["connection-details-heading"]
         XCTAssertGreaterThanOrEqual(serverHeading.frame.minY, setupTitle.frame.maxY)
         app.buttons["Connect"].tap()
 
@@ -182,12 +312,12 @@ extension InstermUITests {
 
         expectOutput("Insterm terminal ready")
         XCTAssertTrue(banner.waitForExistence(timeout: 5))
-        // キーボードからの文字入力とは別に、特殊キー列の貼り付け経由で複数の言語を送る。
+        // キーボードからの文字入力とは別に、端末の長押しメニューの貼り付け経由で複数の言語を送る。
         // 「Input received:」はテストサーバーが付けるため、入力中のエコーだけでは合格しない。
-        let paste = app.buttons["Paste"]
         let specialKeys = app.scrollViews["native-terminal-keys"]
-        for _ in 0..<4 where !specialKeys.frame.contains(paste.frame) { specialKeys.swipeLeft() }
-        XCTAssertTrue(specialKeys.frame.contains(paste.frame) && paste.isHittable)
+        terminal.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.2)).press(forDuration: 0.8)
+        let paste = app.menuItems["Paste"]
+        XCTAssertTrue(paste.waitForExistence(timeout: 5))
         paste.tap()
         input.typeText("\n")
         expectOutput("Input received: \(utf8Sample)")
@@ -236,9 +366,12 @@ extension InstermUITests {
         // 主要な色は直接選択でき、任意色の入口も両方の行に残っている。
         let textColor = app.buttons["terminal-text-color-preset-1"]
         let backgroundColor = app.buttons["terminal-background-color-preset-1"]
+        let panel = app.scrollViews["terminal-settings-panel"]
+        for _ in 0..<3 where !textColor.isHittable { panel.swipeUp() }
         XCTAssertTrue(textColor.isHittable)
-        XCTAssertTrue(backgroundColor.isHittable)
         textColor.tap()
+        for _ in 0..<3 where !backgroundColor.isHittable { panel.swipeUp() }
+        XCTAssertTrue(backgroundColor.isHittable)
         backgroundColor.tap()
         for identifier in ["terminal-text-size", "terminal-text-color", "terminal-background-color"] {
             XCTAssertTrue(app.descendants(matching: .any).matching(identifier: identifier).firstMatch.exists)
@@ -248,7 +381,6 @@ extension InstermUITests {
         XCTAssertFalse(app.staticTexts["Input Encoding"].exists)
         XCTAssertFalse(app.staticTexts["Output Encoding"].exists)
         let advanced = app.buttons["terminal-advanced-settings"]
-        let panel = app.scrollViews["terminal-settings-panel"]
         if !advanced.isHittable { panel.swipeUp() }
         advanced.tap()
         if !app.staticTexts["Output Encoding"].isHittable { panel.swipeUp() }
@@ -305,6 +437,7 @@ extension InstermUITests {
 
         // クイック接続を切断すると、フォームを重ねたままにせずホスト一覧へ戻る。
         XCUIDevice.shared.orientation = .portrait
+        app.buttons["Terminal Settings"].tap()
         app.buttons["terminal-disconnect"].tap()
         app.alerts["Disconnect from this host?"].buttons["Disconnect"].tap()
         XCTAssertTrue(app.buttons["hosts-quick-connect"].waitForExistence(timeout: 5))

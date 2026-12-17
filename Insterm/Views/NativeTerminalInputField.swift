@@ -7,13 +7,65 @@
 
 import UIKit
 
+// ツールバーと物理キーを同じ定義にまとめ、リモート端末へ送るシーケンスを一致させる。
+struct TerminalSpecialKey {
+    let title: String
+    let input: String?
+    let sequence: String
+    var modifiers: UIKeyModifierFlags = []
+    var applicationCursor = false
+
+    func sequence(applicationCursorMode: Bool) -> String {
+        guard applicationCursor else { return sequence }
+        return (applicationCursorMode ? "\u{1B}O" : "\u{1B}[") + sequence
+    }
+
+    static let escape = Self(title: "Esc", input: UIKeyCommand.inputEscape, sequence: "\u{1B}")
+    static let tab = Self(title: "Tab", input: "\t", sequence: "\t")
+    static let insert = Self(title: "Ins", input: nil, sequence: "\u{1B}[2~")
+    static let delete = Self(title: "Del", input: nil, sequence: "\u{1B}[3~")
+    static let arrows: [Self] = [
+        .init(title: "↑", input: UIKeyCommand.inputUpArrow, sequence: "A", applicationCursor: true),
+        .init(title: "↓", input: UIKeyCommand.inputDownArrow, sequence: "B", applicationCursor: true),
+        .init(title: "←", input: UIKeyCommand.inputLeftArrow, sequence: "D", applicationCursor: true),
+        .init(title: "→", input: UIKeyCommand.inputRightArrow, sequence: "C", applicationCursor: true)
+    ]
+    static let navigation: [Self] = [
+        .init(title: "Home", input: UIKeyCommand.inputHome, sequence: "H", applicationCursor: true),
+        .init(title: "End", input: UIKeyCommand.inputEnd, sequence: "F", applicationCursor: true),
+        .init(title: "PgUp", input: UIKeyCommand.inputPageUp, sequence: "\u{1B}[5~"),
+        .init(title: "PgDn", input: UIKeyCommand.inputPageDown, sequence: "\u{1B}[6~"),
+        insert, delete, .init(title: "⇧Tab", input: "\t", sequence: "\u{1B}[Z", modifiers: .shift)
+    ]
+
+    static let functions: [Self] = {
+        let inputs = [UIKeyCommand.f1, UIKeyCommand.f2, UIKeyCommand.f3, UIKeyCommand.f4,
+                      UIKeyCommand.f5, UIKeyCommand.f6, UIKeyCommand.f7, UIKeyCommand.f8,
+                      UIKeyCommand.f9, UIKeyCommand.f10, UIKeyCommand.f11, UIKeyCommand.f12]
+        // xtermではF1〜F4と、F5以降で異なる形式を使う。
+        let suffixes = ["OP", "OQ", "OR", "OS", "[15~", "[17~", "[18~", "[19~", "[20~", "[21~", "[23~", "[24~"]
+        return zip(inputs, suffixes).enumerated().map { index, pair in
+            Self(title: "F\(index + 1)", input: pair.0, sequence: "\u{1B}" + pair.1)
+        }
+    }()
+
+    // Commandによるコピー・ペーストや、Optionを使った文字入力はUIKitに任せる。
+    static let controlKeys: [Self] = Array("abcdefghijklmnopqrstuvwxyz@[]\\^_?").map { character in
+        let input = String(character)
+        let byte = character.asciiValue ?? 0
+        let value = byte == 0x3F ? 0x7F : byte & 0x1F
+        return Self(title: input, input: input, sequence: String(UnicodeScalar(value)), modifiers: .control)
+    }
+
+    static let hardware = [escape, tab] + arrows + navigation + functions + controlKeys
+}
+
 // UIKitに変換・貼り付けを任せ、確定前のmarked textはSSHへ流さない。
 final class NativeTerminalInputField: UITextField {
+    var onPaste: (() -> Void)?
     var onCommit: ((String) -> Void)?
     var onEmptyDelete: (() -> Void)?
-    var onArrow: ((String) -> Void)?
-    var onEscape: (() -> Void)?
-    var onTab: (() -> Void)?
+    var onSpecialKey: ((TerminalSpecialKey) -> Void)?
     var hasTerminalSelection: (() -> Bool)?
     var onCopyTerminalSelection: (() -> Void)?
     var onCompositionChange: (() -> Void)?
@@ -33,22 +85,14 @@ final class NativeTerminalInputField: UITextField {
     required init?(coder: NSCoder) { nil }
 
     override var keyCommands: [UIKeyCommand]? {
-        // 入力欄がフォーカスを持つ間は、物理TabをUIKitのフォーカス移動より先に処理する。
-        let tab = UIKeyCommand(input: "\t", modifierFlags: [], action: #selector(sendHardwareTab))
-        tab.wantsPriorityOverSystemBehavior = true
-        var commands = (super.keyCommands ?? []) + [tab]
-        // iPadOSがEscapeを画面の操作に使う前にSSHへ渡す。IME変換中はUIKitにキーを任せる。
+        var commands = super.keyCommands ?? []
+        // IME変換中はUIKitが候補選択を処理する。通常入力時だけ端末のキーを優先する。
         if markedTextRange == nil {
-            let escape = UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(sendHardwareEscape))
-            escape.wantsPriorityOverSystemBehavior = true
-            commands.append(escape)
-            // 矢印もフォーカス中の入力欄で受け、UIKitによるカーソル移動より先にSSHへ渡す。
-            // 画面の矢印ボタンと同じ送信経路で、Vimなどが指定したカーソルモードに従う。
-            for input in [UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow,
-                          UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow] {
-                let arrow = UIKeyCommand(input: input, modifierFlags: [], action: #selector(arrowCommand(_:)))
-                arrow.wantsPriorityOverSystemBehavior = true
-                commands.append(arrow)
+            commands += TerminalSpecialKey.hardware.compactMap { key in
+                guard let input = key.input else { return nil }
+                let command = UIKeyCommand(input: input, modifierFlags: key.modifiers, action: #selector(sendHardwareKey(_:)))
+                command.wantsPriorityOverSystemBehavior = true
+                return command
             }
         }
         if hasTerminalSelection?() == true {
@@ -59,19 +103,35 @@ final class NativeTerminalInputField: UITextField {
         return commands
     }
 
-    @objc private func arrowCommand(_ command: UIKeyCommand) {
-        switch command.input {
-        case UIKeyCommand.inputUpArrow: onArrow?("A")
-        case UIKeyCommand.inputDownArrow: onArrow?("B")
-        case UIKeyCommand.inputRightArrow: onArrow?("C")
-        case UIKeyCommand.inputLeftArrow: onArrow?("D")
-        default: break
-        }
+    @objc private func sendHardwareKey(_ command: UIKeyCommand) {
+        guard markedTextRange == nil, let key = TerminalSpecialKey.hardware.first(where: {
+            $0.input == command.input && $0.modifiers == command.modifierFlags
+        }) else { return }
+        onSpecialKey?(key)
     }
 
-    @objc private func sendHardwareEscape() { onEscape?() }
-    @objc private func sendHardwareTab() { onTab?() }
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        guard markedTextRange == nil else { return super.pressesBegan(presses, with: event) }
+        // HIDで前方削除を区別し、通常のBackspaceは引き続きdeleteBackwardに任せる。
+        let remaining = presses.filter { press in
+            guard let key = press.key, key.modifierFlags.isEmpty else { return true }
+            switch key.keyCode {
+            case .keyboardInsert: onSpecialKey?(.insert)
+            case .keyboardDeleteForward: onSpecialKey?(.delete)
+            default: return true
+            }
+            return false
+        }
+        if !remaining.isEmpty { super.pressesBegan(remaining, with: event) }
+    }
+
     @objc private func copyTerminalSelection() { onCopyTerminalSelection?() }
+
+    override func paste(_ sender: Any?) {
+        // Command+Vと端末の長押しメニューを同じ貼り付け処理に通す。
+        guard markedTextRange == nil, let onPaste else { return super.paste(sender) }
+        onPaste()
+    }
 
     override func insertText(_ text: String) {
         if markedTextRange == nil && !hasText {

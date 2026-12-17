@@ -148,6 +148,8 @@ struct ContentView: View {
             PrivateKeysView()
         case .knownHosts:
             KnownHostsView()
+        case .terminalLogs:
+            TerminalLogsView()
         case .about:
             AppInfoView()
         }

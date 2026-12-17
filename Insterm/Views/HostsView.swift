@@ -248,6 +248,7 @@ struct HostsView: View {
                 Menu {
                     Button("Keychain", systemImage: "key") { openManagement(.privateKeys) }
                     Button("Known Hosts", systemImage: "touchid") { openManagement(.knownHosts) }
+                    Button("Terminal Logs", systemImage: "doc.text") { openManagement(.terminalLogs) }
                     Button("About App", systemImage: "info.circle") { openManagement(.about) }
                 } label: {
                     Label("More", systemImage: "ellipsis.circle")
@@ -293,7 +294,7 @@ struct HostsView: View {
                         } else {
                             let endpoint = connection.endpoint
                             let address = endpoint.username.isEmpty ? endpoint.hostname : "\(endpoint.username)@\(endpoint.hostname)"
-                            Text(verbatim: endpoint.method == .ssh ? address : "\(endpoint.method.rawValue) · \(address)")
+                            Text(verbatim: "\(endpoint.method.rawValue) · \(address)")
                         }
                     }
                     .font(.subheadline)
@@ -314,15 +315,16 @@ struct HostsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("saved-ssh-connection-row")
-        .accessibilityValue(isConnecting ? Text("Connecting...") : Text(""))
+        .accessibilityValue(isConnecting ? Text("Connecting...") : Text(verbatim: ""))
         .accessibilityAddTraits(terminal?.host?.id == connection.id ? .isSelected : [])
-        .accessibilityHint(isConnecting ? Text("Tap again to cancel the connection.") : Text(""))
+        .accessibilityHint(isConnecting ? Text("Tap again to cancel the connection.") : Text(verbatim: ""))
         .contextMenu {
             Button("New Session", systemImage: "plus.rectangle") { startConnection(to: connection, opensNewSession: true) }
             if connection.endpoint.method == .ssh {
                 Button("Open Files (SFTP)", systemImage: "folder") {
                     startConnection(to: connection, opensFiles: true)
                 }
+                .accessibilityIdentifier("saved-host-open-sftp")
             }
             Button("Edit", systemImage: "pencil") { editingHost = connection }
             Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = connection }
@@ -403,6 +405,7 @@ struct HostsView: View {
         switch destination {
         case .privateKeys: PrivateKeysView()
         case .knownHosts: KnownHostsView(profiles: connections)
+        case .terminalLogs: TerminalLogsView()
         case .about: AppInfoView()
         default: EmptyView()
         }
@@ -426,6 +429,9 @@ struct HostsView: View {
     }
 
     private func select(_ session: OpenTerminalSession) {
+        if showsTerminal, let previous = terminal, previous.id != session.id {
+            session.surface.inheritKeyboardVisibility(previous.surface.isSoftwareKeyboardVisible)
+        }
         selectedSessionID = session.id
         presentTerminal()
     }
@@ -492,10 +498,6 @@ struct HostsView: View {
             select(existing)
             return
         }
-        if host.endpoint.method == .telnet, !confirmedTelnet {
-            pendingTelnetHost = host
-            return
-        }
         cancelConnection()
         let id = UUID()
         attemptID = id
@@ -514,6 +516,11 @@ struct HostsView: View {
             }
             do {
                 var credentials = try HostCredentialModel.connectionCredentials(id: hostID, endpoint: endpoint, usesTmux: host.usesTmux && !opensFiles)
+                // 登録時に平文送信を了承した資格情報がある場合は、再接続時の確認を省く。
+                if endpoint.method == .telnet && !confirmedTelnet && TelnetLoginModel(settings: credentials) == nil {
+                    pendingTelnetHost = host
+                    return
+                }
                 credentials.opensFiles = opensFiles
                 let session: any SSHSession
                 do {

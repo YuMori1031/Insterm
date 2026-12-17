@@ -8,3 +8,5 @@
 
 NSUserTrackingUsageDescription = "「許可」すると、あなたに最適化された広告が表示されます。";
 NSLocalNetworkUsageDescription = "Instermは、同じネットワーク上のSSHサーバーに接続するためにローカルネットワークを使用します。";
+CFBundleDisplayName = "Insterm";
+CFBundleName = "Insterm";

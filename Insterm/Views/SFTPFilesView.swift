@@ -18,6 +18,7 @@ struct SFTPFilesView: View {
     }
 
     let session: Session?
+    var disconnectOnDismiss = true
     @Environment(\.dismiss) private var dismiss
     @State private var folders: [String] = []
     @State private var files: [SSHConnectionModel.RemoteFile] = []
@@ -37,6 +38,7 @@ struct SFTPFilesView: View {
                 Button("Parent Folder", systemImage: "arrow.up") {
                     load(Array(folders.dropLast()))
                 }
+                .accessibilityIdentifier("sftp-parent-folder")
             }
             ForEach(files) { file in
                 Button {
@@ -54,12 +56,15 @@ struct SFTPFilesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Disconnect") { dismiss() }
+                Button(disconnectOnDismiss ? "Disconnect" : "Close") { dismiss() }
+                    .accessibilityIdentifier("sftp-close")
+                    .disabled(!disconnectOnDismiss && isBusy)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button("Reload", systemImage: "arrow.clockwise") { load(folders) }
                     .disabled(isBusy || session == nil)
                 Button("Upload File", systemImage: "square.and.arrow.up") { isImporting = true }
+                    .accessibilityIdentifier("sftp-upload")
                     .disabled(isBusy || session == nil)
             }
         }
@@ -77,11 +82,13 @@ struct SFTPFilesView: View {
         } message: {
             Text(error ?? "")
         }
+        // 共有接続では、進行中の処理を閉じる操作で取り残さない。
+        .interactiveDismissDisabled(!disconnectOnDismiss && isBusy)
         .onAppear { load(folders) }
         .onDisappear {
             // 中断した転送が戻ってきても、閉じた画面に結果を反映しない。
             task?.cancel()
-            session?.connection.disconnect()
+            if disconnectOnDismiss { session?.connection.disconnect() }
             removeDownload()
         }
     }

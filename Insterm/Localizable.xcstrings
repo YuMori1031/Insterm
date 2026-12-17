@@ -1,6 +1,296 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Close" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を変更"
+          }
+        }
+      }
+    },
+    "Rename Terminal Log" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログの名前を変更"
+          }
+        }
+      }
+    },
+    "File Name" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル名"
+          }
+        }
+      }
+    },
+    "Enter a valid log file name." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効なログファイル名を入力してください。"
+          }
+        }
+      }
+    },
+    "Save Password and Log In Automatically" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードを保存して自動ログイン"
+          }
+        }
+      }
+    },
+    "Telnet sends your password without encryption." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telnetではパスワードが暗号化されずに送信されます。"
+          }
+        }
+      }
+    },
+    "Telnet credentials cannot contain control characters." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TelnetのユーザーIDとパスワードには制御文字を使用できません。"
+          }
+        }
+      }
+    },
+    "Generate Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鍵を作成"
+          }
+        }
+      }
+    },
+    "Key Type" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鍵の種類"
+          }
+        }
+      }
+    },
+    "Generate" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成"
+          }
+        }
+      }
+    },
+    "Import Private Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵を読み込む"
+          }
+        }
+      }
+    },
+    "Copy Public Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開鍵をコピー"
+          }
+        }
+      }
+    },
+    "Could Not Generate SSH Key" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH鍵を作成できませんでした"
+          }
+        }
+      }
+    },
+    "Terminal Logs" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルログ"
+          }
+        }
+      }
+    },
+    "Record Terminal Log Automatically" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルログを自動記録"
+          }
+        }
+      }
+    },
+    "Logs are stored on this device. Server output can include sensitive text, including echoed input." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログはこの端末に保存されます。サーバーが画面に返した入力文字など、機密情報が含まれる場合があります。"
+          }
+        }
+      }
+    },
+    "No Terminal Logs" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルログがありません"
+          }
+        }
+      }
+    },
+    "Delete Terminal Log?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルログを削除しますか？"
+          }
+        }
+      }
+    },
+    "Terminal Log Error" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルログのエラー"
+          }
+        }
+      }
+    },
+    "Stop Recording" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を停止"
+          }
+        }
+      }
+    },
+    "Record from Now" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここから記録"
+          }
+        }
+      }
+    },
+    "Export Recent Log" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近のログを書き出す"
+          }
+        }
+      }
+    },
+    "Export Log" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログを書き出す"
+          }
+        }
+      }
+    },
+    "Recording Terminal Log" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルログを記録中"
+          }
+        }
+      }
+    },
+    "Terminal Log" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルログ"
+          }
+        }
+      }
+    },
+    "Save Log and Disconnect" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログを保存して切断"
+          }
+        }
+      }
+    },
+    "Could Not Open Terminal Log" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルログを開けませんでした"
+          }
+        }
+      }
+    },
+    "Only the beginning is shown. Share the log to export the full file." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログの先頭を表示しています。全体を書き出すにはログを共有してください。"
+          }
+        }
+      }
+    },
     "Connect Using Telnet?" : {
       "localizations" : {
         "ja" : {
@@ -42,7 +332,14 @@
       }
     },
     "Done" : {
-
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
+          }
+        }
+      }
     },
     "New Session" : {
       "localizations" : {
@@ -383,9 +680,6 @@
           }
         }
       }
-    },
-    "" : {
-
     },
     "About App" : {
       "localizations" : {

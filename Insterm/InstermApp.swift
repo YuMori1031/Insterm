@@ -107,7 +107,7 @@ private struct DelayedBannerForUITests: View {
     var body: some View {
         Group {
             if hasLoaded && !isSuppressed {
-                Text("Test banner").frame(maxWidth: .infinity, minHeight: usesCompactBanner ? 50 : 100)
+                Text(verbatim: "Test banner").frame(maxWidth: .infinity, minHeight: usesCompactBanner ? 50 : 100)
             } else {
                 Color.clear.frame(height: 0)
             }
